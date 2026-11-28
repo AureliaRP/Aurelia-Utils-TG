@@ -37,7 +37,7 @@ from drafts import park_flow
 from templates import get_template
 from text_export import send_page_text
 from themes import THEMES, get_theme
-from wiki_layout import has_wide_layout
+from wiki_layout import WIDE_LAYOUT_VERSION, has_wide_layout
 from ui import (
     MY_PAGES,
     delete_kb,
@@ -122,6 +122,13 @@ async def render_saved(
     replace: int | None = None,
 ) -> Path | None:
     path = valid_preview(p.preview_path, cfg)
+    old_wide = (
+        has_wide_layout(p.type, p.theme)
+        and p.data.get("_horizontal") is True
+        and p.data.get("_wide_layout") != WIDE_LAYOUT_VERSION
+    )
+    if old_wide:
+        path = None
     if p.type == "parliament" and p.data.get("_parliament_layout") != PARLIAMENT_LAYOUT_VERSION:
         path = None
     if p.type == "superevent":
@@ -148,8 +155,10 @@ async def render_saved(
                     user_id=p.owner_id,
                 ),
             )
+            old = p.preview_path
             p.preview_path = path.name
-            await db.update_page(p)
+            if await db.update_page(p) and old_wide and old != p.preview_path:
+                safe_unlink(old, cfg.work_dir, "preview_")
             if msg.from_user:
                 spawn_created_page_log(msg.bot, cfg, p, msg.from_user, path)
         except Exception as e:

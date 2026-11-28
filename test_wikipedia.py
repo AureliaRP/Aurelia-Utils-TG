@@ -11,10 +11,27 @@ from renderer import make_html
 from templates import COUNTRY
 from themes import get_theme
 from ui import fields_kb
-from wiki_layout import country_groups
+from wiki_layout import column_groups, country_groups
 
 
 class WikipediaTests(unittest.TestCase):
+    def test_section_moves_whole_if_most_rows_would_spill(self):
+        data = {
+            "official_language": "Язык",
+            "capital": "Столица",
+            "government": "Республика",
+            "head_of_state": "Президент",
+            "parliament": "Парламент",
+            "area": "100 км²",
+            "water_percent": "5 %",
+            "highest_point": "Гора",
+            "population": "1 000 человек",
+        }
+        left, right = column_groups(COUNTRY, data, "light")
+        self.assertEqual(len(left[0][1]), 5)
+        self.assertEqual([name for name, _ in right], ["Территория", "Население"])
+        self.assertEqual([field.value for field in right[0][1]], ["100 км²", "5 %", "Гора"])
+
     def test_country_keeps_every_populated_template_field(self):
         data = {f.key: f.key for f in COUNTRY.fields}
         visible = {f.key for _, fields in country_groups(COUNTRY, data) for f in fields}
@@ -81,6 +98,12 @@ class WikipediaBrowserTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(await col.locator("h2").inner_text(), "Свой раздел")
                         self.assertEqual(await col.locator(".label").all_text_contents(), [f"Поле {i}" for i in numbers])
                     self.assertEqual(await tab.locator(".description-text").inner_text(), data["description"])
+                    rules = await tab.locator(".wiki-rule").evaluate_all(
+                        'els => els.map(e => [e.offsetWidth, e.offsetHeight, getComputedStyle(e).backgroundColor])'
+                    )
+                    self.assertEqual(len(rules), 2)
+                    self.assertEqual(rules[0], rules[1])
+                    self.assertEqual(rules[0][1:], [1, "rgb(200, 204, 209)"])
                     png = Path(tmp) / "browser.png"
                     await tab.locator("#infobox").screenshot(path=png)
                     with Image.open(png) as image:

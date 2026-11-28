@@ -11,7 +11,7 @@ from models import Page
 from templates import Field, Template, get_template
 from themes import Theme, get_theme
 from fonts_catalog import resolve_font_files, resolve_user_font
-from wiki_layout import COLUMN_GAP, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
+from wiki_layout import COLUMN_GAP, WIKI_RULE_COLOR, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
 from parliament_layout import hemicycle_layout as _hemicycle_layout, fitted_hemicycle, seat_colors
 
 
@@ -1419,6 +1419,10 @@ def render_pillow(
     inner_w = card_w - bw * 2
     media_w = min(inner_w, int(360 * s) - bw * 2)
     blocks = [_header(inner_w, s, tpl, page, theme)]
+    if horizontal:
+        rule = Image.new("RGB", (inner_w, max(1, round(s))), WIKI_RULE_COLOR if theme.key == "light" else theme.border)
+        spacing = Image.new("RGB", (inner_w, int(6 * s)), theme.panel)
+        blocks[:0] = [rule, spacing]
 
     row_index = 0
     flags1, flags2 = [], []
@@ -1503,6 +1507,8 @@ def render_pillow(
     if d.get("description"):
         blocks.append(_section_title(inner_w, s, "Описание", theme))
         blocks.append(_description(inner_w, s, d["description"], theme))
+    if horizontal:
+        blocks.extend((spacing, rule))
     if watermark:
         blocks.append(_footer(inner_w, s, theme))
 

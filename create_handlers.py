@@ -48,7 +48,7 @@ from stats import spawn_milestone_broadcast
 from templates import get_template
 from text_export import send_page_text
 from themes import get_theme, theme_allowed
-from wiki_layout import has_wide_layout
+from wiki_layout import WIDE_LAYOUT_VERSION, has_wide_layout
 from ui import (
     CREATE,
     NO_IMAGE_TYPES,
@@ -108,7 +108,10 @@ async def wizard_screen(target, state: FSMContext, db: Db, cfg: Config, text: st
     box.data = dict(box.data)
     s = await db.get_settings(uid)
     font = s.font or "default"
-    key = sha256(json.dumps([box.type, box.theme, data, font, s.watermark], sort_keys=True).encode()).hexdigest()
+    params = [box.type, box.theme, data, font, s.watermark]
+    if has_wide_layout(box.type, box.theme) and data.get("_horizontal") is True:
+        params.append(WIDE_LAYOUT_VERSION)
+    key = sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
     old = draft.get("wizard_png")
     path = cfg.work_dir / old if old else None
     fresh = key != draft.get("wizard_key") or not path or not path.is_file()

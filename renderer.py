@@ -13,7 +13,7 @@ from models import Page
 from templates import Field, Template, get_template
 from themes import Theme, get_theme
 from fonts_catalog import css_family_name, font_css_for_family
-from wiki_layout import COLUMN_GAP, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
+from wiki_layout import COLUMN_GAP, WIDE_LAYOUT_VERSION, WIKI_RULE_COLOR, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
 from parliament_layout import fitted_hemicycle, hemicycle_layout, seat_colors, PARLIAMENT_LAYOUT_VERSION
 
 QUALITY_SCALE = {"standard": 1.5, "high": 2.0, "ultra": 2.5}
@@ -826,6 +826,9 @@ def make_html(
         # override theme fonts
         vars_ = vars_ + f"--font:'{fam}',sans-serif;--heading-font:'{fam}',serif;"
     footer = '<div class="footer">INFOBOX BOT</div>' if watermark else ""
+    top_rule = '<div class="wiki-rule top" aria-hidden="true"></div>' if horizontal else ""
+    bottom_rule = '<div class="wiki-rule" aria-hidden="true"></div>' if horizontal else ""
+    layout_class = " horizontal" if horizontal else ""
 
     return f"""<!doctype html>
 <html lang="ru">
@@ -854,6 +857,8 @@ body {{ padding: 12px; font-family: var(--font); font-size: 16px; line-height: 1
   content: ""; position: absolute; inset: 0 auto 0 -{COLUMN_GAP // 2}px;
   border-left: 1px solid var(--border);
 }}
+.wiki-rule {{ height: 1px; margin-top: 6px; background: var(--border); }}
+.wiki-rule.top {{ margin: 0 0 6px; }}
 body:has(.wiki-columns) {{ min-width: max-content; }}
 header {{ padding: 8px 10px 6px; text-align: center; background: var(--panel); border-bottom: 0; }}
 .kind {{ margin-bottom: 2px; color: var(--text-secondary); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: none; }}
@@ -964,16 +969,20 @@ section h2 {{
 .sheet[data-theme="light"] .anthem-player {{ background: #eaecf0; border-radius: 0; }}
 .sheet[data-theme="light"] .anthem-play {{ border-left-color: #000; }}
 .sheet[data-theme="light"] .anthem-time {{ color: #000; background: transparent; }}
-.sheet[data-theme="light"] .footer {{ margin-top: 6px; padding-top: 6px; border-top: 1px solid #c8ccd1; }}
+.sheet[data-theme="light"] .footer {{ margin-top: 6px; padding-top: 6px; border-top: 1px solid {WIKI_RULE_COLOR}; }}
+.sheet[data-theme="light"] .wiki-rule {{ background: {WIKI_RULE_COLOR}; }}
+.sheet[data-theme="light"].horizontal .footer {{ margin-top: 0; border-top: 0; }}
 </style>
 </head>
 <body>
-<article class="sheet" id="infobox" data-theme="{esc(theme.key)}" data-type="{esc(tpl.key)}">
+<article class="sheet{layout_class}" id="infobox" data-theme="{esc(theme.key)}" data-type="{esc(tpl.key)}">
+  {top_rule}
   <header>{kind_html}<h1>{esc(title)}</h1>{subtitle_html}</header>
   {gallery}
   {anthem_html}
   {map_html}
   {body}
+  {bottom_rule}
   {footer}
 </article>
 </body>
@@ -1004,6 +1013,8 @@ async def render_page(
         page.data = {}
     page.data["_font_key"] = font_key or "default"
     page.data["_font_user_id"] = user_id
+    if has_wide_layout(page.type, page.theme) and page.data.get("_horizontal") is True:
+        page.data["_wide_layout"] = WIDE_LAYOUT_VERSION
     if page.type == "stamp":
         from stamp_renderer import render_stamp, STAMP_LAYOUT_VERSION
         page.data["_stamp_layout"] = STAMP_LAYOUT_VERSION

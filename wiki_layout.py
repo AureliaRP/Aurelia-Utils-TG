@@ -5,6 +5,8 @@ from templates import Field, Template
 ROWS_IN_COLUMN = 6
 COLUMN_WIDTH = 360
 COLUMN_GAP = 12
+WIDE_LAYOUT_VERSION = 2
+WIKI_RULE_COLOR = "#c8ccd1"
 WIDE_TYPES = frozenset({"country", "region", "person", "battle"})
 
 
@@ -99,6 +101,9 @@ def column_groups(tpl: Template, data: dict, theme: str) -> list[list[WikiGroup]
     cols: list[list[WikiGroup]] = []
     free = 0
     for name, rows in groups:
+        spill = len(rows) - free
+        if name and free and len(rows) <= ROWS_IN_COLUMN and spill > free:
+            free = 0
         start = 0
         while start < len(rows):
             if not free:
