@@ -10,7 +10,7 @@ from aiogram.types import BotCommand
 from bot import make_dispatcher
 from config import load_config
 from db import Db
-from version import __version__
+from version import BOT_NAME, __version__
 
 log = logging.getLogger("infobox")
 TOKEN_ERROR = "Telegram отклонил BOT_TOKEN. Проверь токен в BotHost или файле .env"
@@ -52,10 +52,11 @@ async def main() -> None:
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     )
 
-    log.info("InfoBox Bot %s", __version__)
+    log.info("%s %s", BOT_NAME, __version__)
 
     db = Db(cfg.db_path)
     await db.init()
+    log.info("SQLite: %s", db.path)
     bot = Bot(cfg.bot_token)
     dp = make_dispatcher(db, cfg)
 

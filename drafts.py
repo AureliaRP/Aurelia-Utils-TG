@@ -69,15 +69,18 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
             parts = callback.split(":")
             is_draft = len(parts) > 2 and parts[2] == "d"
         state, db = data.get("state"), data.get("db")
-        if state and callback.startswith(("wiz:", "img:", "imgcap:", "pimg:", "dt:", "draft:wide:")):
+        step_action = callback in {"compose:finish", "draft:back"} or callback.startswith(
+            ("wiz:", "img:", "imgcap:", "pimg:", "dt:", "draft:wide:", "stamp:pick:d:")
+        ) or (callback.startswith("hoi4:") and is_draft)
+        if state and (step_action or is_draft):
             current = await state.get_data()
+        if state and step_action:
             mid = current.get("wizard_message_id")
             msg = event.message
-            if mid and (getattr(msg, "photo", None) or getattr(msg, "document", None)) and msg.message_id != mid:
+            if mid and (msg.chat.id, msg.message_id) != (current.get("wizard_chat_id"), mid):
                 await event.answer("Эта кнопка от другого шага", show_alert=True)
                 return
         if is_draft and state and db:
-            current = await state.get_data()
             if not current.get("type"):
                 stored = await db.get_draft(event.from_user.id)
                 if stored:

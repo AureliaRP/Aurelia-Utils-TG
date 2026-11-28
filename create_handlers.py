@@ -71,6 +71,7 @@ from ui import (
     page_actions_kb,
     progress_text,
     quick_kb,
+    remember_step,
     render_progress,
     send_png,
     themes_kb,
@@ -126,21 +127,10 @@ async def wizard_screen(target, state: FSMContext, db: Db, cfg: Config, text: st
         if path.name != old:
             safe_unlink(old, cfg.work_dir, "preview_")
 
-    mid = draft.get("wizard_message_id")
-    if draft.get("wizard_chat_id") != msg.chat.id:
-        mid = None
-    if not mid and draft.get("flow_chat_id") == msg.chat.id:
-        mid = draft.get("flow_message_id")
-    if not mid and getattr(target, "data", None) == "draft:resume":
-        mid = msg.message_id
     if button := layout_button("draft:wide", box.type, box.theme, data.get("_horizontal") is True):
         markup = InlineKeyboardMarkup(inline_keyboard=[*markup.inline_keyboard, [button]])
-    sent = await send_png(msg, path, text, markup, replace=mid, parse_mode="HTML")
-    if mid and mid != sent.message_id and callable(getattr(msg.bot, "edit_message_reply_markup", None)):
-        with suppress(TelegramBadRequest):
-            await msg.bot.edit_message_reply_markup(chat_id=msg.chat.id, message_id=mid)
-    await state.update_data(wizard_message_id=sent.message_id, wizard_chat_id=sent.chat.id)
-    return sent
+    sent = await send_png(msg, path, text, markup, parse_mode="HTML")
+    return await remember_step(msg, state, sent)
 
 
 async def ask_field(msg: Message | CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
@@ -293,8 +283,6 @@ async def show_preview(
     cfg: Config,
     bot: Bot,
     user,
-    *,
-    replace: int | None = None,
 ) -> Page | None:
     d = await state.get_data()
     if not d.get("type"):
@@ -338,13 +326,10 @@ async def show_preview(
             path,
             tr("draft_caption", title=p.title, theme=get_theme(p.theme).name),
             draft_kb(p.type, p.theme, horizontal=p.data.get("_horizontal") is True),
-            replace=replace or (d.get("wizard_message_id") if d.get("wizard_chat_id") == msg.chat.id else None),
             parse_mode="HTML",
         )
-        if old_id := d.get("wizard_message_id"):
-            if d.get("wizard_chat_id") == msg.chat.id and old_id != sent_preview.message_id:
-                with suppress(TelegramBadRequest):
-                    await bot.edit_message_reply_markup(chat_id=msg.chat.id, message_id=old_id)
+        if d.get("wizard_message_id"):
+            await remember_step(msg, state, sent_preview)
         safe_unlink(d.get("wizard_png"), cfg.work_dir, "preview_")
         await state.update_data(wizard_png=None, wizard_key=None, wizard_stage=None, wizard_message_id=None, wizard_chat_id=None)
 
@@ -392,7 +377,6 @@ async def begin_new_page(msg: Message, state: FSMContext, db: Db, cfg: Config, u
     except ValueError:
         return
     s = await db.get_settings(user_id)
-    # сохраняем id текущего сообщения мастера, если оно уже есть
     prev = await state.get_data()
     flow_mid = prev.get("flow_message_id") or (msg.message_id if msg else None)
     flow_cid = prev.get("flow_chat_id") or (msg.chat.id if msg else None)
@@ -933,7 +917,7 @@ async def draft_layout(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config,
     draft["page_data"] = data
     if await resume_wizard(q, state, db, cfg, draft):
         return
-    await show_preview(q.message, state, db, cfg, bot, q.from_user, replace=q.message.message_id)
+    await show_preview(q.message, state, db, cfg, bot, q.from_user)
 
 
 @router.callback_query(F.data.startswith("df:"))

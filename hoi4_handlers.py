@@ -12,7 +12,7 @@ from media import BadImage, save_image, set_page_images
 from templates import HOI4_MODES
 from hoi4_renderer import image_roles, media_roles, crop_settings
 from hoi4_icons import entry_for, matching, catalog, icon_sheet, PAGE_SIZE
-from ui import ib, flow_show
+from ui import ib, flow_show, remember_step
 from states import NewPage
 from aiogram.dispatcher.event.bases import SkipHandler
 
@@ -237,13 +237,16 @@ async def show_icons(target, state, scope, role, data, offset=0):
         await flow_show(target, state, "Ничего не нашел. Попробуй другое название", markup)
         return
     image = BufferedInputFile(await asyncio.to_thread(icon_sheet, selected), filename="hoi4_icons.png")
-    if hasattr(target, "message") and msg.photo:
+    wizard = scope == "d" and (await state.get_data()).get("wizard_stage") == "hoi4"
+    if not wizard and hasattr(target, "message") and msg.photo:
         try:
             await msg.edit_media(InputMediaPhoto(media=image, caption=caption), reply_markup=markup)
             return
         except TelegramBadRequest:
             pass
-    await msg.answer_photo(image, caption=caption, reply_markup=markup)
+    sent = await msg.answer_photo(image, caption=caption, reply_markup=markup)
+    if wizard:
+        await remember_step(msg, state, sent)
 
 
 @router.callback_query(F.data.startswith("hoi4:icons:"))
@@ -493,7 +496,8 @@ async def crop_preview(q, state, db, cfg, scope, role, page, data):
         await render_page(sample, cfg.work_dir, output=path.name, watermark=False)
         caption = f"{label}\nМасштаб: {settings['zoom']}%\nЦеликом сохраняет всю картинку. Заполнить окно обрезает лишние края"
         markup = crop_kb(scope, role, data)
-        if q.message.photo:
+        wizard = scope == "d" and (await state.get_data()).get("wizard_stage") == "hoi4"
+        if not wizard and q.message.photo:
             try:
                 await q.message.edit_media(
                     InputMediaPhoto(media=FSInputFile(path), caption=caption),
@@ -505,7 +509,9 @@ async def crop_preview(q, state, db, cfg, scope, role, page, data):
         sent = await q.message.answer_photo(
             FSInputFile(path), caption=caption, reply_markup=markup
         )
-        if scope == "d":
+        if wizard:
+            await remember_step(q.message, state, sent)
+        elif scope == "d":
             from drafts import remember_preview
 
             await remember_preview(state, sent)

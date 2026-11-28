@@ -5,6 +5,7 @@ __pycache__/
 *.db
 *.db-shm
 *.db-wal
+/data/
 demo_output/
 bot_runtime_state.json
 bot_runtime_state.tmp

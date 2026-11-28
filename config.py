@@ -31,8 +31,11 @@ def load_config(require_token: bool = True) -> Config:
     here = Path(__file__).resolve().parent
     _load_dotenv(here / ".env")
 
-    work_dir = (here / Path(os.getenv("INFOBOX_WORK_DIR", ".")).expanduser()).resolve()
-    db_path = (work_dir / Path(os.getenv("INFOBOX_DB_PATH", "infobox.db")).expanduser()).resolve()
+    data_dir = os.getenv("DATA_DIR")
+    work_dir = (here / Path(os.getenv("INFOBOX_WORK_DIR") or data_dir or ".").expanduser()).resolve()
+    db_name = "cards.db" if data_dir else "infobox.db"
+    db_file = os.getenv("DATABASE_PATH") or os.getenv("INFOBOX_DB_PATH") or db_name
+    db_path = (work_dir / Path(db_file).expanduser()).resolve()
     token = os.getenv("BOT_TOKEN", "").strip()
     log_chat = os.getenv("INFOBOX_LOG_CHAT_ID", "").strip()
 

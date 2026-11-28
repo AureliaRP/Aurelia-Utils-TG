@@ -116,6 +116,14 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
             await self.dp.feed_update(self.bot, Update(update_id=self.updates, message=msg))
 
     async def callback(self, data, photo=False):
+        draft = await self.state.get_data()
+        if mid := draft.get("wizard_message_id"):
+            current = self.session.messages[(self.uid, mid)]
+            if current.reply_markup and any(
+                b.callback_data == data for row in current.reply_markup.inline_keyboard for b in row
+            ):
+                await self.click_message(current, data)
+                return
         self.updates += 1
         msg = Message(message_id=10, date=datetime.now(UTC), chat=Chat(id=self.uid, type="private"), from_user=User(id=self.bot.id, is_bot=True, first_name="InfoBox"), text=None if photo else "Экран", photo=[PhotoSize(file_id="preview",file_unique_id="preview",width=800,height=600)] if photo else None)
         q = CallbackQuery(id=str(self.updates), from_user=User(id=self.uid, is_bot=False, first_name="Тест"), chat_instance="test", message=msg, data=data)
@@ -129,7 +137,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertNoLogs("handlers", level="ERROR"):
             await self.dp.feed_update(self.bot,Update(update_id=self.updates,callback_query=q))
 
-    async def test_wiki_wizard_updates_the_same_photo_and_resumes_the_step(self):
+    async def test_wiki_wizard_sends_new_messages_and_resumes_the_step(self):
         await self.message("/start")
         root = list(self.session.messages.values())[-1]
         labels = {b.text for row in root.reply_markup.inline_keyboard for b in row}
@@ -137,26 +145,42 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
 
         await self.click_message(root, "nav:wiki")
         await self.click_message(root, "compose:country")
+        before = len(self.session.calls)
         await self.click_message(root, "build:country:wizard")
+        calls = self.session.calls[before:]
+        self.assertTrue(any(isinstance(c, SendMessage) for c in calls))
+        self.assertFalse(any(isinstance(c, EditMessageText) for c in calls))
+        prompt = self.session.messages[(self.uid, (await self.state.get_data())["wizard_message_id"])]
+        self.assertNotEqual(prompt.message_id, root.message_id)
         await self.message("Кефирстан")
         draft = await self.state.get_data()
         mid = draft["wizard_message_id"]
         panel = self.session.messages[(self.uid, mid)]
+        self.assertIsNone(self.session.messages[(self.uid, prompt.message_id)].reply_markup)
         self.assertTrue(panel.photo)
         self.assertIn("Официальное название", panel.caption)
         first = (self.root / draft["wizard_png"]).read_bytes()
 
         await self.message("Союз Автономных Республик Кефирстан")
         draft = await self.state.get_data()
-        self.assertEqual(draft["wizard_message_id"], mid)
-        self.assertIn("Столица", self.session.messages[(self.uid, mid)].caption)
+        self.assertNotEqual(draft["wizard_message_id"], mid)
+        current = self.session.messages[(self.uid, draft["wizard_message_id"])]
+        self.assertIn("Столица", current.caption)
+        old = self.session.messages[(self.uid, mid)]
+        self.assertIn("Официальное название", old.caption)
+        self.assertIsNone(old.reply_markup)
         self.assertNotEqual(first, (self.root / draft["wizard_png"]).read_bytes())
         self.assertEqual(await self.db.get_generation_stats(self.uid), (0, 0))
 
         await self.click_message(panel, "wiz:skip")
-        self.assertEqual((await self.state.get_data())["wizard_png"], draft["wizard_png"])
-        self.assertIn("Население", self.session.messages[(self.uid, mid)].caption)
-        await self.click_message(panel, "menu:home")
+        self.assertEqual((await self.state.get_data())["i"], draft["i"])
+        await self.click_message(current, "wiz:skip")
+        skipped = await self.state.get_data()
+        self.assertEqual(skipped["wizard_png"], draft["wizard_png"])
+        self.assertNotEqual(skipped["wizard_message_id"], current.message_id)
+        current = self.session.messages[(self.uid, skipped["wizard_message_id"])]
+        self.assertIn("Население", current.caption)
+        await self.click_message(current, "menu:home")
         await self.state.clear()
         home = list(self.session.messages.values())[-1]
         await self.click_message(home, "draft:resume")
@@ -165,7 +189,9 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         current = self.session.messages[(self.uid, resumed["wizard_message_id"])]
         self.assertIn("Население", current.caption)
         await self.click_message(current, "compose:finish")
-        current = self.session.messages[(self.uid, current.message_id)]
+        review = next(m for m in reversed(list(self.session.messages.values())) if m.photo)
+        self.assertNotEqual(review.message_id, current.message_id)
+        current = review
         self.assertIn("draft:save", {b.callback_data for row in current.reply_markup.inline_keyboard for b in row})
         await self.click_message(current, "draft:save")
         pages = await self.db.get_user_pages(self.uid)
@@ -184,14 +210,16 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
 
         await self.click_message(panel, "draft:wide:1")
         draft = await self.state.get_data()
-        self.assertEqual(draft["wizard_message_id"], mid)
+        self.assertNotEqual(draft["wizard_message_id"], mid)
+        panel = self.session.messages[(self.uid, draft["wizard_message_id"])]
         self.assertEqual(draft["i"], 1)
         self.assertTrue(draft["page_data"]["_horizontal"])
-        self.assertIn("Официальное название", self.session.messages[(self.uid, mid)].caption)
+        self.assertIn("Официальное название", panel.caption)
         with Image.open(self.root / draft["wizard_png"]) as image:
             self.assertGreater(image.width, narrow)
 
         await self.click_message(panel, "compose:finish")
+        panel = next(m for m in reversed(list(self.session.messages.values())) if m.photo)
         await self.click_message(panel, "draft:save")
         p = (await self.db.get_user_pages(self.uid))[0]
         self.assertTrue(p.data["_horizontal"])
@@ -798,7 +826,8 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         before=(await self.state.get_data())["i"]
         await self.message("А"*401)
         self.assertEqual((await self.state.get_data())["i"],before)
-        self.assertIn("401/400",self.session.calls[-1].text)
+        error = next(c.text for c in reversed(self.session.calls) if isinstance(c, SendMessage))
+        self.assertIn("401/400", error)
 
     async def test_hoi4_paste_keeps_style_and_mode(self):
         await self.message("/start")

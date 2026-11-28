@@ -1,15 +1,18 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import sqlite3
 import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
 from battle_sides import normalize_sides, save_sides
+from config import load_config
 from db import Db
 from media import (
     BadImage,
@@ -296,6 +299,53 @@ class DbTests(unittest.IsolatedAsyncioTestCase):
 
 
 class DbMigrationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_bothost_data_survives_a_new_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            env = {"DATA_DIR": str(data_dir), "INFOBOX_WORK_DIR": "",
+                   "INFOBOX_DB_PATH": "", "DATABASE_PATH": ""}
+            with patch.dict(os.environ, env):
+                with patch("config.__file__", str(root / "checkout1" / "config.py")):
+                    cfg = load_config(require_token=False)
+                self.assertEqual(cfg.work_dir, data_dir)
+                self.assertEqual(cfg.db_path, data_dir / "cards.db")
+                db = Db(cfg.db_path)
+                await db.init()
+
+                buf = BytesIO()
+                Image.new("RGB", (64, 48), "white").save(buf, format="PNG")
+                info = await save_image(buf.getvalue(), 1, cfg.work_dir)
+                card = {"title": "Кефирстан", "images": [info.path.name]}
+                page = Page(owner_id=1, type="country", title=card["title"], data=card)
+                rendered = await render_page(page, cfg.work_dir, "standard")
+                page.preview_path = rendered.name
+                await db.save_page(page)
+                await db.save_draft(1, {"type": "country", "page_data": card})
+
+                with patch("config.__file__", str(root / "checkout2" / "config.py")):
+                    cfg = load_config(require_token=False)
+                db = Db(cfg.db_path)
+                await db.init()
+                saved = await db.get_page(page.id, 1)
+                self.assertTrue((cfg.work_dir / saved.data["images"][0]).is_file())
+                self.assertTrue((cfg.work_dir / saved.preview_path).is_file())
+                self.assertEqual((await db.get_draft(1))["page_data"], card)
+
+    def test_bothost_respects_old_and_new_database_variables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = {"DATA_DIR": str(root / "data"), "INFOBOX_WORK_DIR": str(root / "work"),
+                   "INFOBOX_DB_PATH": "legacy.db"}
+            with patch("config.__file__", str(root / "config.py")):
+                with patch.dict(os.environ, env, clear=True):
+                    cfg = load_config(require_token=False)
+                    self.assertEqual(cfg.work_dir, root / "work")
+                    self.assertEqual(cfg.db_path, cfg.work_dir / "legacy.db")
+                    with patch.dict(os.environ, {"DATABASE_PATH": str(root / "data" / "cards.db")}):
+                        cfg = load_config(require_token=False)
+                        self.assertEqual(cfg.db_path, root / "data" / "cards.db")
+
     async def test_old_settings_table_gets_watermark_column(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "old.db"
