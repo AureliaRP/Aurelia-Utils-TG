@@ -10,6 +10,7 @@ from media import battle_image_groups, image_caption, map_image_caption, map_ima
 from models import Page
 from templates import Field, Template, get_template
 from themes import Theme, get_theme
+from version import BOT_NAME
 from fonts_catalog import resolve_font_files, resolve_user_font
 from wiki_layout import COLUMN_GAP, WIKI_RULE_COLOR, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
 from parliament_layout import hemicycle_layout as _hemicycle_layout, fitted_hemicycle, seat_colors
@@ -885,7 +886,7 @@ def _footer(w: int, s: float, theme: Theme) -> Image.Image:
     pad = int(5 * s)
     lh = _line_h(tmp, font)
     img = Image.new("RGB", (w, pad * 2 + lh), theme.panel)
-    _draw_lines(ImageDraw.Draw(img), ["INFOBOX BOT"], (pad, pad), font, theme.text_secondary, lh, w - pad * 2, "right")
+    _draw_lines(ImageDraw.Draw(img), [BOT_NAME], (pad, pad), font, theme.text_secondary, lh, w - pad * 2, "right")
     return img
 
 

@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageChops
 
 from media import page_images
 from templates import hoi4_mode
+from version import BOT_NAME
 
 ASSETS = Path(__file__).resolve().parent / "assets" / "hoi4"
 LAYOUT_VERSION = 20
@@ -687,7 +688,7 @@ def render_hoi4(page, root, output, quality="high"):
             focus_overhang_above_news(result, data, root, style, (0, 0), state.size)
         # Both combined layouts leave this corner black and clear of cards.
         ImageDraw.Draw(result).text(
-            (32 if style == "tno" else 1000, result.height - 48), "Aurelia INFOBOX",
+            (32 if style == "tno" else 1000, result.height - 48), BOT_NAME,
             font=font(style, 24), fill="#737b80",
         )
     if quality == "standard" and result.width > 1280:

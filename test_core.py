@@ -140,7 +140,8 @@ class TemplateTests(unittest.TestCase):
         self.assertNotIn("<script>alert(1)</script>", s)
         self.assertIn("&lt;script&gt;", s)
         self.assertIn("A&amp;B", s)
-        self.assertNotIn("INFOBOX BOT", make_html(p, watermark=False))
+        self.assertIn('<div class="footer">Aurelia Utils</div>', s)
+        self.assertNotIn("Aurelia Utils", make_html(p, watermark=False))
 
 
     def test_wikipedia_like_light_layout_and_battle_labels(self):

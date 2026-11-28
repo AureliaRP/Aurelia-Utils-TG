@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 
 from renderer import font_css
 from test_navigation import NavigationTests
-from version import __version__
+from version import BOT_NAME, __version__
 
 
 async def main():
@@ -28,7 +28,7 @@ async def main():
         buttons = []
         for row in response.reply_markup.inline_keyboard:
             buttons.append('<div class="buttons">' + ''.join('<div class="button">' + html.escape(b.text) + '</div>' for b in row) + '</div>')
-        screens.append('<section><h2>' + label + '</h2><div class="phone"><div class="bar">InfoBox Bot</div><div class="chat"><div class="message">' + response.text.replace('\n', '<br>') + '</div>' + ''.join(buttons) + '</div></div></section>')
+        screens.append('<section><h2>' + label + '</h2><div class="phone"><div class="bar">' + BOT_NAME + '</div><div class="chat"><div class="message">' + response.text.replace('\n', '<br>') + '</div>' + ''.join(buttons) + '</div></div></section>')
 
     try:
         await scenario.message("/start")
@@ -52,7 +52,7 @@ h2 {font-size:17px;font-weight:400;margin:0 0 12px;}
 .chat {padding:14px 10px;} .message {padding:15px 13px;background:#fff;border:1px solid #d5d8dc;margin-bottom:6px;overflow-wrap:anywhere;}
 .buttons {display:flex;gap:5px;margin-top:5px;} .button {flex:1;text-align:center;padding:11px 6px;background:#fff;border:1px solid #b9bec4;font-size:13px;line-height:1.35;}
 blockquote {margin:12px 0 0;border-left:2px solid #72777d;padding-left:10px;}
-</style><h1>InfoBox Bot - '''+__version__+'''</h1><p class="note">Схема экранов. Тексты и кнопки взяты из ответов обработчиков бота. Цвета Telegram зависят от темы приложения</p><main>'''+''.join(screens)+'''</main></html>'''
+</style><h1>'''+BOT_NAME+' - '+__version__+'''</h1><p class="note">Схема экранов. Тексты и кнопки взяты из ответов обработчиков бота. Цвета Telegram зависят от темы приложения</p><main>'''+''.join(screens)+'''</main></html>'''
     (dest / "Interface.html").write_text(markup, encoding="utf-8")
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])

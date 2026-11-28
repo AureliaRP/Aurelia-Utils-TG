@@ -48,6 +48,7 @@ from stats import spawn_milestone_broadcast
 from templates import get_template
 from text_export import send_page_text
 from themes import get_theme, theme_allowed
+from version import BOT_NAME
 from wiki_layout import WIDE_LAYOUT_VERSION, has_wide_layout
 from ui import (
     CREATE,
@@ -108,7 +109,7 @@ async def wizard_screen(target, state: FSMContext, db: Db, cfg: Config, text: st
     box.data = dict(box.data)
     s = await db.get_settings(uid)
     font = s.font or "default"
-    params = [box.type, box.theme, data, font, s.watermark]
+    params = [box.type, box.theme, data, font, s.watermark, BOT_NAME]
     if has_wide_layout(box.type, box.theme) and data.get("_horizontal") is True:
         params.append(WIDE_LAYOUT_VERSION)
     key = sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
@@ -1181,12 +1182,18 @@ async def export_draft(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config,
 
     raw = Path(d.get("preview_path") or "")
     path = raw.resolve() if raw.is_absolute() else (cfg.work_dir / raw).resolve()
-    stale_parliament = d.get("type") == "parliament" and (d.get("page_data") or {}).get("_parliament_layout") != PARLIAMENT_LAYOUT_VERSION
+    data = d.get("page_data") or {}
+    stale_brand = data.get("_render_brand") != BOT_NAME
+    stale_parliament = d.get("type") == "parliament" and data.get("_parliament_layout") != PARLIAMENT_LAYOUT_VERSION
     from hoi4_renderer import LAYOUT_VERSION
     from stamp_renderer import STAMP_LAYOUT_VERSION
-    stale_stamp = d.get("type") == "stamp" and (d.get("page_data") or {}).get("_stamp_layout") != STAMP_LAYOUT_VERSION
-    stale_hoi4 = d.get("type") == "superevent" and (d.get("page_data") or {}).get("_hoi4_layout") != LAYOUT_VERSION
-    if stale_parliament or stale_hoi4 or stale_stamp or path.parent != cfg.work_dir.resolve() or not path.name.startswith("preview_") or not path.is_file():
+    stale_stamp = d.get("type") == "stamp" and data.get("_stamp_layout") != STAMP_LAYOUT_VERSION
+    stale_hoi4 = d.get("type") == "superevent" and data.get("_hoi4_layout") != LAYOUT_VERSION
+    if (
+        stale_brand or stale_parliament or stale_hoi4 or stale_stamp
+        or path.parent != cfg.work_dir.resolve()
+        or not path.name.startswith("preview_") or not path.is_file()
+    ):
         p = await show_preview(q.message, state, db, cfg, bot, q.from_user)
         if not p:
             return

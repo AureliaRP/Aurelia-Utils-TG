@@ -206,6 +206,32 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         with Image.open(sent.document.path) as image:
             self.assertLess(image.width, wide)
 
+    async def test_exports_replace_pre_rename_cached_previews(self):
+        saved_path = self.root / "preview_old_saved.png"
+        draft_path = self.root / "preview_old_draft.png"
+        for path in (saved_path, draft_path):
+            Image.new("RGB", (25, 25), "white").save(path)
+
+        page = await self.db.save_page(Page(self.uid, "country", "Кефирстан", preview_path=saved_path.name))
+        await self.callback(f"p:x:{page.id}")
+        fresh = await self.db.get_page(page.id, self.uid)
+        self.assertEqual(fresh.data["_render_brand"], "Aurelia Utils")
+        self.assertNotEqual(fresh.preview_path, saved_path.name)
+        self.assertFalse(saved_path.exists())
+
+        await self.state.set_data({
+            "type": "country",
+            "theme": "light",
+            "page_data": {"title": "Кефирстан"},
+            "preview_path": draft_path.name,
+        })
+        await self.callback("draft:export")
+        fresh = await self.state.get_data()
+        self.assertEqual(fresh["page_data"]["_render_brand"], "Aurelia Utils")
+        sent = [c for c in self.session.calls if isinstance(c, SendDocument)]
+        self.assertEqual(Path(sent[-1].document.path).name, fresh["preview_path"])
+        self.assertFalse(draft_path.exists())
+
     async def test_preview_photo_buttons_survive_home_restart_and_save(self):
         await self.message("/start")
         await self.callback("hoi4:mode:new:tfr:event")

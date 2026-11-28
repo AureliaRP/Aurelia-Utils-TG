@@ -12,6 +12,7 @@ from media import battle_image_groups, image_caption, map_image_caption, map_ima
 from models import Page
 from templates import Field, Template, get_template
 from themes import Theme, get_theme
+from version import BOT_NAME
 from fonts_catalog import css_family_name, font_css_for_family
 from wiki_layout import COLUMN_GAP, WIDE_LAYOUT_VERSION, WIKI_RULE_COLOR, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
 from parliament_layout import fitted_hemicycle, hemicycle_layout, seat_colors, PARLIAMENT_LAYOUT_VERSION
@@ -825,7 +826,7 @@ def make_html(
     if fam:
         # override theme fonts
         vars_ = vars_ + f"--font:'{fam}',sans-serif;--heading-font:'{fam}',serif;"
-    footer = '<div class="footer">INFOBOX BOT</div>' if watermark else ""
+    footer = f'<div class="footer">{BOT_NAME}</div>' if watermark else ""
     top_rule = '<div class="wiki-rule top" aria-hidden="true"></div>' if horizontal else ""
     bottom_rule = '<div class="wiki-rule" aria-hidden="true"></div>' if horizontal else ""
     layout_class = " horizontal" if horizontal else ""
@@ -1013,6 +1014,7 @@ async def render_page(
         page.data = {}
     page.data["_font_key"] = font_key or "default"
     page.data["_font_user_id"] = user_id
+    page.data["_render_brand"] = BOT_NAME
     if has_wide_layout(page.type, page.theme) and page.data.get("_horizontal") is True:
         page.data["_wide_layout"] = WIDE_LAYOUT_VERSION
     if page.type == "stamp":

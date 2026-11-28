@@ -12,6 +12,7 @@ from media import battle_image_groups, image_caption, map_image_caption, map_ima
 from models import Page
 from templates import Field, Template, get_template
 from themes import Theme, get_theme
+from version import BOT_NAME
 
 HERE = Path(__file__).resolve().parent
 # Textures live next to the bot sources (root folder), not in a subfolder.
@@ -859,7 +860,7 @@ def render_olddoc(
         h = int(28 * s)
         img = Image.new("RGBA", (card_w, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        draw_lines(d, ["INFOBOX BOT"], (pad, int(6 * s)), wf, sep, _line_h(tmp, wf), content_w, "right", 1.0)
+        draw_lines(d, [BOT_NAME], (pad, int(6 * s)), wf, sep, _line_h(tmp, wf), content_w, "right", 1.0)
         foot_parts.append(img)
 
     gap_y = int(10 * s)
