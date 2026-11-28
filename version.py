@@ -1,4 +1,4 @@
 """Public release version shared by the UI and diagnostics."""
 
-__version__ = "1.12.2"
+__version__ = "1.13.0"
 BOT_NAME = "Aurelia Utils"

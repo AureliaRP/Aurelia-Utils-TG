@@ -6,10 +6,14 @@ from io import BytesIO
 import numpy as np
 from PIL import Image
 
+from map_details import add_details, details
+
 SIZES = (2048, 4096, 8192)
 WATER = (36, 83, 143)
 LAND = (255, 255, 255)
-POLAR_LIMIT = 0.239
+POLAR_LIMIT = 0.220
+OCEAN_EDGE = 0.060
+POLAR_FIT = (0.5 - POLAR_LIMIT) / (0.5 - OCEAN_EDGE)
 
 
 class Shum:
@@ -45,61 +49,76 @@ def _massivy(rng):
     promezh *= 2 / promezh.sum()
     dolgoty = rng.uniform(0, 2) + np.cumsum(promezh)
     shiroty = rng.permutation(np.linspace(0.28, 0.71, n))
-    scales = rng.permutation(np.linspace(0.72, 1.26, n))
+    scales = rng.permutation(np.linspace(0.60, 1.31, n))
     massivy = []
+    zalivy = []
 
-    def lobe(cx, cy, rx, ry, angle):
-        massivy.append(tuple(float(v) for v in (cx, cy, rx, ry, np.cos(angle), np.sin(angle))))
+    def oval(group, cx, cy, rx, ry, angle):
+        group.append(tuple(float(v) for v in (cx, cy, rx, ry, np.cos(angle), np.sin(angle))))
 
     for cx, cy, gap, scale in zip(dolgoty, shiroty, promezh, scales):
         cy += rng.uniform(-0.069, 0.069)
         angle = rng.uniform(-np.pi, np.pi)
-        rx = (rng.uniform(0.142, 0.213) + gap * 0.115) * scale
-        ry = rng.uniform(0.105, 0.187) * scale ** 0.75
-        lobe(cx, cy, rx, ry, angle)
-        # Продолжения оси материка гнутся и сужаются к концам.
+        rx = (rng.uniform(0.144, 0.215) + gap * 0.12) * scale
+        ry = rng.uniform(0.094, 0.168) * scale ** 0.75
+        oval(massivy, cx, cy, rx, ry, angle)
         for sign in (-1, 1):
-            a = angle + rng.uniform(-0.95, 0.95)
-            dist = sign * rx * rng.uniform(0.62, 1.02)
-            lobe(cx + np.cos(a) * dist, cy + np.sin(a) * dist * 0.83,
-                 rx * rng.uniform(0.46, 0.87), ry * rng.uniform(0.55, 0.89), a)
-        if rng.random() < 0.8:
-            a = angle + rng.uniform(0.9, 2.0)
-            lobe(cx + np.cos(a) * ry, cy + np.sin(a) * ry,
-                 rx * rng.uniform(0.44, 0.72), ry * rng.uniform(0.46, 0.77), a)
+            a = angle + rng.uniform(-0.72, 0.72)
+            d = sign * rx * rng.uniform(0.52, 0.91)
+            hx, hy = cx + np.cos(a) * d, cy + np.sin(a) * d * 0.86
+            oval(massivy, hx, hy, rx * rng.uniform(0.54, 0.82), ry * rng.uniform(0.49, 0.92), a)
+            # Полуостров у одной из ветвей, с узким основанием и изгибом.
+            if rng.random() < 0.83:
+                a += sign * rng.uniform(0.54, 2.06)
+                d = ry * rng.uniform(0.61, 1.17)
+                hx += np.cos(a) * d
+                hy += np.sin(a) * d
+                oval(massivy, hx, hy, ry * rng.uniform(0.64, 1.24), ry * rng.uniform(0.22, 0.49), a)
+                a += rng.uniform(-0.7, 0.7)
+                oval(massivy, hx + np.cos(a) * d * 0.55, hy + np.sin(a) * d * 0.55,
+                     ry * rng.uniform(0.36, 0.73), ry * rng.uniform(0.15, 0.31), a)
 
-    for _ in range(3):
-        cx, cy = rng.uniform(0, 2), rng.uniform(0.22, 0.78)
-        angle = rng.uniform(0, 2 * np.pi)
-        step = rng.uniform(0.027, 0.053)
-        for _ in range(int(rng.integers(5, 9))):
-            r = rng.uniform(0.013, 0.049)
-            lobe(cx, cy, r * rng.uniform(1, 1.8), r * rng.uniform(0.52, 0.94), angle)
-            angle += rng.uniform(-0.32, 0.32)
-            cx += np.cos(angle) * step * rng.uniform(0.8, 1.3)
-            cy += np.sin(angle) * step * rng.uniform(0.65, 1.05)
-    return massivy
-
-
-def _pole(rng, south):
-    cx = rng.uniform(0.70, 1.30)
-    cy = rng.uniform(0.116, 0.124)
-    rx, ry = rng.uniform(0.225, 0.335), rng.uniform(0.051, 0.060)
-    chastoty = (2, 3, 5, 8, 13, 21, 37, 53)
-    amplitudy = (0.125, 0.098, 0.085, 0.052, 0.035, 0.022, 0.013, 0.006)
-    fazy = rng.uniform(0, 2 * np.pi, len(chastoty) + 1)
-    return cx, 1 - cy if south else cy, rx, ry, fazy[-1], tuple(zip(chastoty, amplitudy, fazy))
+        for _ in range(int(rng.integers(1, 4))):
+            a = angle + rng.uniform(0, 2 * np.pi)
+            d = ry * rng.uniform(0.78, 1.52)
+            oval(zalivy, cx + np.cos(a) * d, cy + np.sin(a) * d,
+                 rng.uniform(0.059, 0.153), rng.uniform(0.020, 0.058), a + rng.uniform(-0.49, 0.49))
+    return massivy, zalivy
 
 
-def _polar_land(x, y, pole):
-    cx, cy, rx, ry, faza, waves = pole
-    dx = (x[None, :] - cx) / rx
-    dy = (y[:, None] - cy - 0.017 * np.sin(2.8 * dx + faza)) / ry
-    a = np.arctan2(dy, dx)
-    coast = np.ones_like(a)
-    for n, amp, faza in waves:
-        coast += amp * np.sin(n * a + faza)
-    return dx * dx + dy * dy < coast * coast
+def _polar_coast(rng, x):
+    a = x * np.pi
+    bereg = np.zeros_like(x)
+    for n, amp in ((1, .47), (2, .42), (3, .29), (5, .17), (8, .13),
+                   (13, .085), (23, .055), (43, .034), (83, .017), (167, .007)):
+        bereg += amp * np.sin(n * a + rng.uniform(0, 2 * np.pi))
+
+    for amp, span in ((1.02, .068), (.55, .17), (-.74, .21), (-.47, .11)):
+        dx = (x - rng.uniform(0, 2) + 1) % 2 - 1
+        bereg += amp * np.exp(-(dx / span) ** 2)
+
+    # На крайней широте все меридианы сходятся в одной точке.
+    return .113 + .088 * np.tanh(bereg)
+
+
+def _na_polosu(ovaly, x):
+    return [
+        ((x - cx + 1) % 2 - 1, cy, rx, ry, c, s, np.hypot(rx * s, ry * c) * 1.40 + .20)
+        for cx, cy, rx, ry, c, s in ovaly
+    ]
+
+
+def _obrysy(x_warp, y_warp, y, ovaly):
+    pole = np.full(x_warp.shape, -8.0, dtype=np.float32)
+    for dist_x, cy, rx, ry, c, s, reach in ovaly:
+        if y[-1] < cy - reach or y[0] > cy + reach:
+            continue
+        dx = x_warp + dist_x
+        dy = y_warp - cy
+        u = (c * dx + s * dy) / rx
+        v = (c * dy - s * dx) / ry
+        np.maximum(pole, 1 - u * u - v * v, out=pole)
+    return pole
 
 
 def _raster(seed, width, north=False, south=False, meridian=0.0):
@@ -107,59 +126,49 @@ def _raster(seed, width, north=False, south=False, meridian=0.0):
     height = width // 2
     lon = (np.arange(width, dtype=np.float32) + 0.5) / height
     x = (lon + meridian) % 2
-    massivy = _massivy(rng)
-    massivy = [
-        ((x - cx + 1) % 2 - 1, cy, rx, ry, c, s, np.hypot(rx * s, ry * c) * 1.36 + 0.137)
-        for cx, cy, rx, ry, c, s in massivy
-    ]
+    massivy, zalivy = (_na_polosu(gruppa, x) for gruppa in _massivy(rng))
     warp_x = Shum(rng, 7, 4, x), Shum(rng, 19, 9, x)
     warp_y = Shum(rng, 8, 5, x), Shum(rng, 21, 11, x)
     detail = [
         (Shum(rng, nx, ny, x), amp)
         for nx, ny, amp in (
-            (17, 9, 0.31), (33, 17, 0.20), (67, 34, 0.12),
-            (137, 69, 0.073), (277, 139, 0.040), (557, 279, 0.020),
-            (1117, 559, 0.010),
+            (17, 9, 0.35), (33, 17, 0.23), (67, 34, 0.15),
+            (137, 69, 0.095), (277, 139, 0.054), (557, 279, 0.023),
+            (1117, 559, 0.011),
         )
     ]
-    poles = [_pole(rng, False), _pole(rng, True)]
+    north_coast = _polar_coast(rng, x)
+    south_coast = _polar_coast(rng, x)
     result = np.empty((height, width), dtype=np.uint8)
     lat = (np.arange(height, dtype=np.float32) + 0.5) / height
     main_lat = lat.copy()
     # Сдвигаем широты целиком, чтобы добавление полюса не срезало берег.
-    fit = 0.44 / (0.5 - POLAR_LIMIT)
     half = height // 2
     if north:
-        main_lat[:half] = 0.5 + (lat[:half] - 0.5) * fit
+        main_lat[:half] = 0.5 + (lat[:half] - 0.5) / POLAR_FIT
     if south:
-        main_lat[half:] = 0.5 + (lat[half:] - 0.5) * fit
+        main_lat[half:] = 0.5 + (lat[half:] - 0.5) / POLAR_FIT
     np.clip(main_lat, 0, 1, out=main_lat)
 
     for top in range(0, height, 64):
         bottom = min(top + 64, height)
         y = main_lat[top:bottom]
-        xx = 0.090 * warp_x[0](y) + 0.039 * warp_x[1](y)
-        yy = y[:, None] + 0.101 * warp_y[0](y) + 0.035 * warp_y[1](y)
-        shore = np.full(xx.shape, -5.0, dtype=np.float32)
-        for dist_x, cy, rx, ry, c, s, reach in massivy:
-            if y[-1] < cy - reach or y[0] > cy + reach:
-                continue
-            dx = xx + dist_x
-            dy = yy - cy
-            u = (c * dx + s * dy) / rx
-            v = (c * dy - s * dx) / ry
-            np.maximum(shore, 1 - u * u - v * v, out=shore)
+        xx = 0.113 * warp_x[0](y) + 0.050 * warp_x[1](y)
+        yy = y[:, None] + 0.110 * warp_y[0](y) + 0.047 * warp_y[1](y)
+        shore = _obrysy(xx, yy, y, massivy)
+        inlets = _obrysy(xx, yy, y, zalivy)
+        shore -= 1.15 * np.maximum(inlets, 0)
         for noise, amp in detail:
             shore += amp * noise(y)
 
-        dist = np.minimum(y - 0.06, 0.94 - y)[:, None]
+        dist = np.minimum(y - OCEAN_EDGE, 1 - OCEAN_EDGE - y)[:, None]
         taper = 2.25 * (1 - np.clip(dist / 0.107, 0, 1)) ** 2
         land = (shore > taper) & (dist > 0)
-        real_lat = lat[top:bottom]
-        if north and real_lat[0] < POLAR_LIMIT:
-            land |= _polar_land(lon, real_lat, poles[0])
-        if south and real_lat[-1] > 1 - POLAR_LIMIT:
-            land |= _polar_land(lon, real_lat, poles[1])
+        real_lat = lat[top:bottom, None]
+        if north and real_lat[0, 0] < POLAR_LIMIT:
+            land |= real_lat < north_coast
+        if south and real_lat[-1, 0] > 1 - POLAR_LIMIT:
+            land |= 1 - real_lat < south_coast
         result[top:bottom] = land
     return result
 
@@ -171,10 +180,13 @@ def maska(sid: str, width: int, *, north=False, south=False) -> np.ndarray:
     digest = blake2b(sid.encode("utf-8"), digest_size=16).digest()
     seed = int.from_bytes(digest, "little")
     # Ставим стык на океанском меридиане и держим его при смене размера или полюсов.
-    chart = _raster(seed, 256)
+    chart = _raster(seed, 640)
     columns = chart.sum(axis=0)
-    cut = sum(np.roll(columns, k) for k in range(-6, 7)).argmin()
-    return _raster(seed, width, north, south, (int(cut) + 0.5) * 2 / len(columns))
+    cut = sum(np.roll(columns, k) for k in range(-15, 16)).argmin()
+    meridian = (int(cut) + 0.5) * 2 / len(columns)
+    islands, lakes = details(seed, chart)
+    mapa = _raster(seed, width, north, south, meridian)
+    return add_details(mapa, islands, lakes, meridian, POLAR_FIT if north else 1, POLAR_FIT if south else 1)
 
 
 def render_map(sid: str, width: int, *, north=False, south=False) -> tuple[bytes, bytes]:

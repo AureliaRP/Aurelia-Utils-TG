@@ -234,8 +234,8 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Оба", photo.caption)
         with Image.open(BytesIO(doc.document.data)) as img:
             self.assertEqual(img.size, (2048, 1024))
-            self.assertTrue(img.crop((0, 14, 2048, 165)).getbbox())
-            self.assertTrue(img.crop((0, 859, 2048, 1010)).getbbox())
+            self.assertEqual(img.crop((0, 0, 2048, 1)).getextrema(), (1, 1))
+            self.assertEqual(img.crop((0, 1023, 2048, 1024)).getextrema(), (1, 1))
 
     async def test_layout_button_updates_wizard_and_saved_png(self):
         await self.callback("build:country:wizard")
