@@ -70,6 +70,7 @@ class WikipediaBrowserTests(unittest.IsolatedAsyncioTestCase):
 
         data = {
             "_horizontal": True,
+            "images": ["media_flag.png"],
             "description": "Описание остается внизу",
             "sections": [{
                 "title": "Свой раздел",
@@ -80,6 +81,7 @@ class WikipediaBrowserTests(unittest.IsolatedAsyncioTestCase):
         }
         page = Page(1, "country", "Кефирстан", data=data)
         with tempfile.TemporaryDirectory() as tmp:
+            Image.new("RGB", (180, 100), "#ffcc00").save(Path(tmp) / "media_flag.png")
             fallback = render_pillow(page, tmp, "standard", Path(tmp) / "preview.png", False)
             with Image.open(fallback) as image:
                 self.assertGreater(image.width, 1_600)
@@ -104,6 +106,7 @@ class WikipediaBrowserTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(len(rules), 2)
                     self.assertEqual(rules[0], rules[1])
                     self.assertEqual(rules[0][1:], [1, "rgb(200, 204, 209)"])
+                    self.assertEqual(await tab.locator("header + .wiki-rule + .gallery img").count(), 1)
                     png = Path(tmp) / "browser.png"
                     await tab.locator("#infobox").screenshot(path=png)
                     with Image.open(png) as image:

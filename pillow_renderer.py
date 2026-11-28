@@ -1422,7 +1422,7 @@ def render_pillow(
     if horizontal:
         rule = Image.new("RGB", (inner_w, max(1, round(s))), WIKI_RULE_COLOR if theme.key == "light" else theme.border)
         spacing = Image.new("RGB", (inner_w, int(6 * s)), theme.panel)
-        blocks[:0] = [rule, spacing]
+        blocks.extend((rule, spacing))
 
     row_index = 0
     flags1, flags2 = [], []

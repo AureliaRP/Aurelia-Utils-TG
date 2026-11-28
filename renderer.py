@@ -976,8 +976,8 @@ section h2 {{
 </head>
 <body>
 <article class="sheet{layout_class}" id="infobox" data-theme="{esc(theme.key)}" data-type="{esc(tpl.key)}">
-  {top_rule}
   <header>{kind_html}<h1>{esc(title)}</h1>{subtitle_html}</header>
+  {top_rule}
   {gallery}
   {anthem_html}
   {map_html}
