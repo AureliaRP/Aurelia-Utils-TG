@@ -869,10 +869,14 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         # Existing users also see the notice once after upgrading.
         await self.db.touch_user(self.uid)
         await self.message("/start")
-        notices = [c for c in self.session.calls if isinstance(c, SendMessage) and "@Aurelia_Infobox" in c.text]
-        self.assertEqual(len(notices), 1)
-        self.assertIn("@Aurelia_Infobox", notices[0].text)
-        self.assertIn("@AureliaAOH2", notices[0].text)
+        messages = [c for c in self.session.calls if isinstance(c, SendMessage)]
+        self.assertEqual([c.text for c in messages], [
+            "Рекомендуем подписаться (необязательно)\n\n"
+            "@Aurelia_Infobox - новости о боте и уведомления о нововведениях\n\n"
+            "@AureliaAOH2 - канал про вымышленный мир Аурелия",
+            "<b>Aurelia Utils bot</b>",
+        ])
+        self.assertTrue(messages[-1].reply_markup.inline_keyboard)
         self.assertTrue(await self.db.channels_recommended(self.uid))
         self.dp["db"] = self.db = Db(self.root / "test.db")
         await self.db.init()
