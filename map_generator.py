@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from hashlib import blake2b
 from io import BytesIO
 
@@ -14,6 +15,23 @@ LAND = (255, 255, 255)
 POLAR_LIMIT = 0.220
 OCEAN_EDGE = 0.060
 POLAR_FIT = (0.5 - POLAR_LIMIT) / (0.5 - OCEAN_EDGE)
+PREVIEW_WIDTH = 1280
+MAX_CONTINENTS = 8
+MAX_ISLANDS = 160
+MAX_LAKES = 70
+
+
+@dataclass(frozen=True, slots=True)
+class MapCounts:
+    continents: int | None = None
+    islands: int | None = None
+    lakes: int | None = None
+
+    def __post_init__(self):
+        for count, lo, hi in ((self.continents, 1, MAX_CONTINENTS),
+                              (self.islands, 0, MAX_ISLANDS), (self.lakes, 0, MAX_LAKES)):
+            if count is not None and (not isinstance(count, int) or not lo <= count <= hi):
+                raise ValueError("Количество вне диапазона")
 
 
 class Shum:
@@ -43,13 +61,15 @@ class Shum:
         return a + (c - a) * ty
 
 
-def _massivy(rng):
+def _massivy(rng, continents=None):
     n = int(rng.integers(4, 7))
+    if continents is not None:
+        n = continents
     promezh = rng.uniform(0.58, 1.58, n)
     promezh *= 2 / promezh.sum()
     dolgoty = rng.uniform(0, 2) + np.cumsum(promezh)
-    shiroty = rng.permutation(np.linspace(0.28, 0.71, n))
-    scales = rng.permutation(np.linspace(0.60, 1.31, n))
+    shiroty = rng.permutation(np.linspace(0.28, 0.71, n)) if n > 1 else (.5,)
+    scales = rng.permutation(np.linspace(0.60, 1.31, n)) if n > 1 else (1.3,)
     massivy = []
     zalivy = []
 
@@ -121,12 +141,12 @@ def _obrysy(x_warp, y_warp, y, ovaly):
     return pole
 
 
-def _raster(seed, width, north=False, south=False, meridian=0.0):
+def _raster(seed, width, north=False, south=False, meridian=0.0, continents=None):
     rng = np.random.default_rng(seed)
     height = width // 2
     lon = (np.arange(width, dtype=np.float32) + 0.5) / height
     x = (lon + meridian) % 2
-    massivy, zalivy = (_na_polosu(gruppa, x) for gruppa in _massivy(rng))
+    massivy, zalivy = (_na_polosu(gruppa, x) for gruppa in _massivy(rng, continents))
     warp_x = Shum(rng, 7, 4, x), Shum(rng, 19, 9, x)
     warp_y = Shum(rng, 8, 5, x), Shum(rng, 21, 11, x)
     detail = [
@@ -173,32 +193,53 @@ def _raster(seed, width, north=False, south=False, meridian=0.0):
     return result
 
 
-def maska(sid: str, width: int, *, north=False, south=False) -> np.ndarray:
-    if width not in SIZES:
-        raise ValueError("Недоступный размер карты")
-
+def _maska(sid, width, north, south, counts):
     digest = blake2b(sid.encode("utf-8"), digest_size=16).digest()
     seed = int.from_bytes(digest, "little")
     # Ставим стык на океанском меридиане и держим его при смене размера или полюсов.
-    chart = _raster(seed, 640)
+    chart = _raster(seed, 640, continents=counts.continents)
     columns = chart.sum(axis=0)
     cut = sum(np.roll(columns, k) for k in range(-15, 16)).argmin()
     meridian = (int(cut) + 0.5) * 2 / len(columns)
-    islands, lakes = details(seed, chart)
-    mapa = _raster(seed, width, north, south, meridian)
+    islands, lakes = details(seed, chart, islands=counts.islands, lakes=counts.lakes)
+    mapa = _raster(seed, width, north, south, meridian, counts.continents)
     return add_details(mapa, islands, lakes, meridian, POLAR_FIT if north else 1, POLAR_FIT if south else 1)
 
 
-def render_map(sid: str, width: int, *, north=False, south=False) -> tuple[bytes, bytes]:
-    img = Image.fromarray(maska(sid, width, north=north, south=south))
+def maska(sid: str, width: int, *, north=False, south=False, counts=MapCounts()) -> np.ndarray:
+    if width not in SIZES:
+        raise ValueError("Недоступный размер карты")
+    return _maska(sid, width, north, south, counts)
+
+
+def _preview(mapa):
     # В превью сглаживаем маску, не разворачивая большую карту в RGB.
-    small_mask = img.point([0] + [255] * 255).resize((1280, 640), Image.Resampling.LANCZOS)
+    small_mask = Image.fromarray(mapa).point([0] + [255] * 255)
+    if small_mask.width != PREVIEW_WIDTH:
+        small_mask = small_mask.resize((PREVIEW_WIDTH, PREVIEW_WIDTH // 2), Image.Resampling.LANCZOS)
     preview = Image.new("RGB", small_mask.size, WATER)
     preview.paste(LAND, mask=small_mask)
     small = BytesIO()
     preview.save(small, "JPEG", quality=92, subsampling=0)
+    return small.getvalue()
 
+
+def _png(mapa):
+    img = Image.fromarray(mapa)
     img.putpalette(bytes((*WATER, *LAND)))
     full = BytesIO()
     img.save(full, "PNG", bits=1)
-    return small.getvalue(), full.getvalue()
+    return full.getvalue()
+
+
+def render_map_preview(sid: str, *, north=False, south=False, counts=MapCounts()) -> bytes:
+    return _preview(_maska(sid, PREVIEW_WIDTH, north, south, counts))
+
+
+def render_map_png(sid: str, width: int, *, north=False, south=False, counts=MapCounts()) -> bytes:
+    return _png(maska(sid, width, north=north, south=south, counts=counts))
+
+
+def render_map(sid: str, width: int, *, north=False, south=False, counts=MapCounts()) -> tuple[bytes, bytes]:
+    mapa = maska(sid, width, north=north, south=south, counts=counts)
+    return _preview(mapa), _png(mapa)

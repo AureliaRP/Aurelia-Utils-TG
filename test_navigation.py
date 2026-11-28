@@ -219,23 +219,46 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         await self.message("/start")
         home = list(self.session.messages.values())[-1]
         self.assertIn("maps:open", {b.callback_data for row in home.reply_markup.inline_keyboard for b in row})
+        before = len(self.session.calls)
         await self.click_message(home, "maps:open")
-        options = list(self.session.messages.values())[-1]
-        await self.click_message(options, "maps:pole:both")
-        options = list(self.session.messages.values())[-1]
-        await self.click_message(options, "maps:seed")
+        size = list(self.session.messages.values())[-1]
+        self.assertIn("1/7", size.caption)
+        await self.click_message(size, "maps:width:4096")
+        first = list(self.session.messages.values())[-1]
+        self.assertNotEqual(first.message_id, size.message_id)
+        await self.click_message(size, "maps:width:8192")
+        self.assertTrue(self.session.calls[-1].show_alert)
+        await self.click_message(first, "maps:next")
         await self.message("2057")
-        options = list(self.session.messages.values())[-1]
-        await self.click_message(options, "maps:render")
+        seed = list(self.session.messages.values())[-1]
+        self.assertIn("2057", seed.caption)
+        await self.click_message(seed, "maps:next")
+        continents = list(self.session.messages.values())[-1]
+        await self.click_message(continents, "maps:continents:3")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:next")
+        await self.message("1600")
+        self.assertIn("160", list(self.session.messages.values())[-1].text)
+        await self.message("12")
+        islands = list(self.session.messages.values())[-1]
+        self.assertIn("Острова - до 12", islands.caption)
+        await self.click_message(islands, "maps:next")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:lakes:0")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:next")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:pole:both")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:next")
+        review = list(self.session.messages.values())[-1]
+        self.assertIn("7/7", review.caption)
+        self.assertIn("Оба", review.caption)
+        await self.click_message(review, "maps:render")
+        edits = (EditMessageText, EditMessageMedia, EditMessageReplyMarkup)
+        self.assertFalse(any(isinstance(c, edits) for c in self.session.calls[before:]))
         self.assertEqual((await self.db.get_draft(self.uid))["page_data"]["title"], "Кефирстан")
-        photo = next(c for c in self.session.calls if isinstance(c, SendPhoto))
         doc = next(c for c in self.session.calls if isinstance(c, SendDocument))
-        self.assertIn("2057", photo.caption)
-        self.assertIn("Оба", photo.caption)
+        self.assertIn("Озера - 0", doc.caption)
         with Image.open(BytesIO(doc.document.data)) as img:
-            self.assertEqual(img.size, (2048, 1024))
-            self.assertEqual(img.crop((0, 0, 2048, 1)).getextrema(), (1, 1))
-            self.assertEqual(img.crop((0, 1023, 2048, 1024)).getextrema(), (1, 1))
+            self.assertEqual(img.size, (4096, 2048))
+            self.assertEqual(img.crop((0, 0, 4096, 1)).getextrema(), (1, 1))
+            self.assertEqual(img.crop((0, 2047, 4096, 2048)).getextrema(), (1, 1))
 
     async def test_layout_button_updates_wizard_and_saved_png(self):
         await self.callback("build:country:wizard")

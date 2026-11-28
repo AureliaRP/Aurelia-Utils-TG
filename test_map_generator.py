@@ -4,7 +4,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw
 
-from map_generator import LAND, WATER, maska, render_map
+from map_generator import LAND, WATER, MapCounts, maska, render_map
 
 
 class MapGeneratorTests(unittest.TestCase):
@@ -61,3 +61,14 @@ class MapGeneratorTests(unittest.TestCase):
             colors = img.convert("RGB").getcolors(2)
             self.assertIsNotNone(colors)
             self.assertEqual({color for _, color in colors}, {LAND, WATER})
+
+    def test_map_counts_control_each_kind_of_geography(self):
+        base = maska("2057", 2048, counts=MapCounts(3, 0, 0))
+        continents = maska("2057", 2048, counts=MapCounts(5, 0, 0))
+        islands = maska("2057", 2048, counts=MapCounts(3, 30, 0))
+        lakes = maska("2057", 2048, counts=MapCounts(3, 0, 10))
+        self.assertFalse(np.array_equal(base, continents))
+        self.assertTrue((islands >= base).all())
+        self.assertTrue((lakes <= base).all())
+        self.assertGreater(np.count_nonzero(islands != base), 100)
+        self.assertGreater(np.count_nonzero(lakes != base), 100)

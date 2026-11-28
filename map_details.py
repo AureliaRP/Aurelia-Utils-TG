@@ -63,7 +63,7 @@ def _ozera(rng, land):
     group = Gruppa(dist, margin=4, min_radius=.0044)
     h = land.shape[0]
     if not len(spots):
-        return group.polygons
+        return group
 
     systems = []
     for system in range(6):
@@ -89,7 +89,7 @@ def _ozera(rng, land):
             across = rng.normal(0, .014 if rift else .030)
             y1, x1 = y + s * along + c * across, x + c * along - s * across
             group.add(rng, x1, y1, rng.uniform(.0045, .021), a + rng.normal(0, .44), rng.uniform(.33, .91))
-    return group.polygons
+    return group
 
 
 def _ostrova(rng, land):
@@ -98,7 +98,7 @@ def _ostrova(rng, land):
     group = Gruppa(dist, margin=2, min_radius=.0028)
     h = land.shape[0]
     if not len(shelf):
-        return group.polygons
+        return group
 
     for _ in range(10):
         py, px = shelf[rng.integers(len(shelf))]
@@ -113,13 +113,41 @@ def _ostrova(rng, land):
             length = rng.uniform(.065, 1) ** 2 * .035 + .003
             group.add(rng, x + c * along - s * across, y + s * along + c * across,
                       length, a + rng.normal(0, .72), rng.uniform(.40, .96))
-    return group.polygons
+    return group
 
 
-def details(seed, chart):
+def _kolichestvo(rng, group, count, max_clearance, size, ratio):
+    polys = group.polygons
+    if count is None:
+        return polys
+    if count <= len(polys):
+        if count == 0:
+            return []
+        step = len(polys) / count
+        return [polys[int((i + .5) * step)] for i in range(count)]
+
+    lo = group.margin + 3
+    spots = np.argwhere((group.coast >= lo) & (group.coast <= max_clearance))
+    if len(spots):
+        for i in rng.integers(len(spots), size=(count - len(polys)) * 40):
+            y, x = spots[i]
+            h = group.height
+            group.add(rng, (x + .5) / h, (y + .5) / h,
+                      rng.uniform(*size), rng.uniform(0, 2 * np.pi), rng.uniform(*ratio))
+            if len(polys) == count:
+                break
+    return polys
+
+
+def details(seed, chart, *, islands=None, lakes=None):
     rng = np.random.default_rng(seed)
     land = chart.astype(bool)
-    return _ostrova(rng, land), _ozera(rng, land)
+    ostrova = _ostrova(rng, land)
+    ozera = _ozera(rng, land)
+    return (
+        _kolichestvo(np.random.default_rng(seed ^ 37), ostrova, islands, 53, (.003, .023), (.4, .92)),
+        _kolichestvo(np.random.default_rng(seed ^ 142), ozera, lakes, 51, (.005, .015), (.28, .80)),
+    )
 
 
 def add_details(mapa, islands, lakes, meridian, north_fit, south_fit):

@@ -15,7 +15,7 @@ from aiogram.types import BufferedInputFile, CallbackQuery, InlineKeyboardMarkup
 
 from db import Db
 from drafts import park_flow
-from map_generator import SIZES, render_map
+from map_generator import MAX_CONTINENTS, MAX_ISLANDS, MAX_LAKES, SIZES, MapCounts, render_map_png, render_map_preview
 from ui import ib
 
 router = Router(name="maps")
@@ -26,46 +26,110 @@ POLYUSA = {
     "south": ("Южный", False, True),
     "both": ("Оба", True, True),
 }
+STEPS = (
+    ("width", "Размер PNG", "Выбери разрешение для скачивания"),
+    ("seed", "Сид", "Пришли число или слово в 1 строку. Тот же сид с теми же настройками повторит карту"),
+    ("continents", "Материковые массивы", "Выбери число крупных массивов. Соседние берега могут соединяться"),
+    ("islands", "Острова", "Сколько островов добавить вдоль берегов и в архипелагах?"),
+    ("lakes", "Озера", "Сколько озер добавить внутри материков?"),
+    ("pole", "Полярные материки", "Выбери, у каких полюсов будет суша у края карты"),
+    ("review", "Проверка карты", "Скачай PNG или вернись к нужному шагу"),
+)
+COUNTS = {
+    "continents": (1, MAX_CONTINENTS, (1, 3, 5, MAX_CONTINENTS)),
+    "islands": (0, MAX_ISLANDS, (0, 30, 80, MAX_ISLANDS)),
+    "lakes": (0, MAX_LAKES, (0, 10, 30, MAX_LAKES)),
+}
+LAST_STEP = len(STEPS) - 1
 
 
 class MapSetup(StatesGroup):
     options = State()
-    seed = State()
 
 
 def novyi_sid() -> str:
     return str(100_000_000 + randbelow(900_000_000))
 
 
-def opisanie(sid: str, width: int, pole: str) -> str:
-    return f"{width} × {width // 2} PNG\n{POLYUSA[pole][0]}\nСид <code>{escape(sid)}</code>"
+def _amount(n, prefix=""):
+    if n is None:
+        return "авто"
+    return (prefix if n else "") + str(n)
 
 
-async def show_map_options(msg: Message, state: FSMContext) -> None:
-    d = await state.get_data()
-    sid, width, pole = d["map_seed"], d["map_width"], d["map_pole"]
-    sizes = [
-        ib(("✓ " if w == width else "") + f"{w // 1024}К", f"maps:size:{w}")
-        for w in SIZES
-    ]
-    poles = [
-        ib(("✓ " if key == pole else "") + value[0], f"maps:pole:{key}")
-        for key, value in POLYUSA.items()
-    ]
-    markup = InlineKeyboardMarkup(inline_keyboard=[
-        sizes,
-        poles[:2],
-        poles[2:],
-        [ib("Свой сид", "maps:seed"), ib("Другой сид", "maps:random")],
-        [ib("Сгенерировать", "maps:render")],
-        [ib("В меню", "menu:home")],
-    ])
-    sent = await msg.answer(
-        "<b>Карта с нуля</b>\n\n" + opisanie(sid, width, pole),
-        reply_markup=markup, parse_mode="HTML",
+def opisanie(d: dict) -> str:
+    width = d["map_width"]
+    counts = (
+        f'Материковые массивы - {_amount(d["map_continents"])}'
+        f' · Острова - {_amount(d["map_islands"], "до ")}'
+        f' · Озера - {_amount(d["map_lakes"], "до ")}'
     )
-    await state.set_state(MapSetup.options)
-    await state.update_data(map_message_id=sent.message_id, map_chat_id=sent.chat.id)
+    return (
+        f'{width:,} × {width // 2:,} PNG · Полюса - {POLYUSA[d["map_pole"]][0]}'.replace(",", " ")
+        + f'\n{counts}\nСид <code>{escape(d["map_seed"])}</code>'
+    )
+
+
+def _render_args(d):
+    _, north, south = POLYUSA[d["map_pole"]]
+    return dict(north=north, south=south, counts=MapCounts(
+        continents=d["map_continents"], islands=d["map_islands"], lakes=d["map_lakes"],
+    ))
+
+
+def _choice(label, action, value, active):
+    return ib(("✓ " if active else "") + label, f"maps:{action}:{value}")
+
+
+def _step_markup(d, key, step):
+    rows = []
+    if key == "width":
+        rows.append([_choice(f"{w // 1024}К", key, w, d["map_width"] == w) for w in SIZES])
+    elif key == "seed":
+        rows.append([ib("Другой сид", "maps:random")])
+    elif key in COUNTS:
+        _, _, presets = COUNTS[key]
+        current = d[f"map_{key}"]
+        buttons = [_choice(str(n), key, n, n == current) for n in presets]
+        rows.extend([buttons, [_choice("Авто", key, "auto", current is None)]])
+    elif key == "pole":
+        poles = [_choice(v[0], key, p, d["map_pole"] == p) for p, v in POLYUSA.items()]
+        rows.extend([poles[:2], poles[2:]])
+
+    nav = []
+    if step:
+        nav.append(ib("Назад", "maps:back"))
+    if step < LAST_STEP:
+        nav.append(ib("Дальше", "maps:next"))
+    else:
+        nav.append(ib("Скачать PNG", "maps:render"))
+    return InlineKeyboardMarkup(inline_keyboard=[*rows, nav, [ib("В меню", "menu:home")]])
+
+
+async def show_map_step(msg: Message, state: FSMContext, **changes) -> None:
+    d = await state.get_data()
+    d.update(changes)
+    step = d["map_step"]
+    key, title, hint = STEPS[step]
+    if key in COUNTS:
+        lo, hi, _ = COUNTS[key]
+        hint += f" Пришли число от {lo} до {hi} или выбери кнопку"
+    caption = f"<b>{step + 1}/{len(STEPS)} · {title}</b>\n{hint}\n\n{opisanie(d)}"
+    args = _render_args(d)
+    preview_key = (d["map_seed"], args["north"], args["south"], args["counts"])
+    preview = d.get("map_preview") if preview_key == d.get("map_preview_key") else None
+    if preview is None:
+        async with map_lock:
+            preview = await asyncio.to_thread(render_map_preview, d["map_seed"], **args)
+    kwargs = dict(caption=caption, reply_markup=_step_markup(d, key, step), parse_mode="HTML")
+    try:
+        sent = await msg.answer_photo(BufferedInputFile(preview, filename="map.jpg"), **kwargs)
+    except TelegramBadRequest:
+        sent = await msg.answer_document(BufferedInputFile(preview, filename="map.jpg"), **kwargs)
+    await state.update_data(
+        **changes, map_preview=preview, map_preview_key=preview_key,
+        map_message_id=sent.message_id, map_chat_id=sent.chat.id,
+    )
 
 
 @router.message(Command("maps"))
@@ -77,75 +141,98 @@ async def open_maps(target: Message | CallbackQuery, state: FSMContext, db: Db) 
     else:
         msg = target
     await park_flow(state, target.from_user.id, db)
-    await state.set_data(dict(map_seed=novyi_sid(), map_width=SIZES[0], map_pole="none"))
-    await show_map_options(msg, state)
+    await state.set_data(dict(
+        map_step=0, map_seed=novyi_sid(), map_width=SIZES[0], map_pole="none",
+        map_continents=None, map_islands=None, map_lakes=None,
+    ))
+    await state.set_state(MapSetup.options)
+    await show_map_step(msg, state)
 
 
-@router.callback_query(MapSetup.seed, F.data == "maps:options")
-async def seed_back(q: CallbackQuery, state: FSMContext) -> None:
-    await q.answer()
-    await show_map_options(q.message, state)
+def _parse_count(key, raw):
+    if raw == "auto":
+        return None
+    lo, hi, _ = COUNTS[key]
+    if len(raw) <= 3 and raw.isascii() and raw.isdecimal() and lo <= int(raw) <= hi:
+        return int(raw)
+    raise ValueError
 
 
-@router.message(MapSetup.seed, F.text, ~F.text.startswith("/"))
-async def set_seed(msg: Message, state: FSMContext) -> None:
-    sid = msg.text.strip()
-    if not sid or len(sid) > 48 or not sid.isprintable():
-        await msg.answer("Пришли сид в 1 строку, до 48 знаков")
+@router.message(MapSetup.options, F.text, ~F.text.startswith("/"))
+async def set_map_value(msg: Message, state: FSMContext) -> None:
+    d = await state.get_data()
+    key = STEPS[d["map_step"]][0]
+    raw = msg.text.strip()
+    if key == "seed":
+        if not raw or len(raw) > 48 or not raw.isprintable():
+            await msg.answer("Пришли сид в 1 строку, до 48 знаков")
+            return
+        value = raw
+    elif key in COUNTS:
+        lo, hi, _ = COUNTS[key]
+        try:
+            value = _parse_count(key, raw)
+        except ValueError:
+            await msg.answer(f"Пришли число от {lo} до {hi}")
+            return
+    else:
+        await msg.answer("Выбери вариант кнопкой под картой")
         return
-    await state.update_data(map_seed=sid)
-    await show_map_options(msg, state)
+    await show_map_step(msg, state, **{f"map_{key}": value})
 
 
 @router.callback_query(MapSetup.options, F.data.startswith("maps:"))
 async def options(q: CallbackQuery, state: FSMContext) -> None:
     d = await state.get_data()
-    if (q.message.chat.id, q.message.message_id) != (d["map_chat_id"], d["map_message_id"]):
+    if not q.message or (q.message.chat.id, q.message.message_id) != (d.get("map_chat_id"), d.get("map_message_id")):
         await q.answer("Выбери на последнем экране", show_alert=True)
         return
 
-    _, action, *args = q.data.split(":")
-    if action == "render":
-        if map_lock.locked():
-            await q.answer("Сейчас собирается другая карта. Нажми еще раз через пару секунд", show_alert=True)
-            return
-        async with map_lock:
-            await q.answer()
-            await sdelat_kartu(q.message, state, d)
-        return
-
     await q.answer()
-    if action == "seed":
-        await q.message.answer(
-            "Пришли число или слово. Тот же сид повторит карту",
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[ib("Назад", "maps:options")]]),
-        )
-        await state.set_state(MapSetup.seed)
+    _, action, *args = q.data.split(":")
+    step = d["map_step"]
+    key = STEPS[step][0]
+    if action == "render" and step == LAST_STEP:
+        await sdelat_kartu(q.message, state, d)
         return
-    if action == "size" and args and args[0] in {str(w) for w in SIZES}:
-        await state.update_data(map_width=int(args[0]))
-    elif action == "pole" and args and args[0] in POLYUSA:
-        await state.update_data(map_pole=args[0])
-    elif action == "random":
-        await state.update_data(map_seed=novyi_sid())
-    await show_map_options(q.message, state)
+    changes = {}
+    if action == "next" and step < LAST_STEP:
+        changes["map_step"] = step + 1
+    elif action == "back" and step:
+        changes["map_step"] = step - 1
+    elif action == "options" and step == LAST_STEP:
+        changes["map_step"] = 0
+    elif action == "random" and key in {"seed", "review"}:
+        changes.update(map_seed=novyi_sid(), map_step=1)
+    elif action == key and len(args) == 1:
+        value = args[0]
+        if key == "width" and value in {str(w) for w in SIZES}:
+            changes["map_width"] = int(value)
+        elif key == "pole" and value in POLYUSA:
+            changes["map_pole"] = value
+        elif key in COUNTS:
+            try:
+                count = _parse_count(key, value)
+            except ValueError:
+                return
+            changes[f"map_{key}"] = count
+    if changes:
+        await show_map_step(q.message, state, **changes)
 
 
 async def sdelat_kartu(msg: Message, state: FSMContext, d: dict) -> None:
-    sid, width, pole = d["map_seed"], d["map_width"], d["map_pole"]
-    _, north, south = POLYUSA[pole]
-    wait = await msg.answer("Рисую берега")
+    sid, width = d["map_seed"], d["map_width"]
+    args = _render_args(d)
+    wait = await msg.answer("Готовлю PNG")
     try:
-        preview, png = await asyncio.to_thread(render_map, sid, width, north=north, south=south)
-        short = blake2b(sid.encode("utf-8"), digest_size=4).hexdigest()
-        await msg.answer_photo(
-            BufferedInputFile(preview, filename="map.jpg"),
-            caption=opisanie(sid, width, pole), parse_mode="HTML",
-        )
+        async with map_lock:
+            png = await asyncio.to_thread(render_map_png, sid, width, **args)
+        short = blake2b(png, digest_size=4).hexdigest()
         sent = await msg.answer_document(
             BufferedInputFile(png, filename=f"map_{width}_{short}.png"),
+            caption=opisanie(d), parse_mode="HTML",
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                [ib("Настройки карты", "maps:options"), ib("Другой сид", "maps:random")],
+                [ib("К настройкам", "maps:options"), ib("Другой сид", "maps:random")],
                 [ib("В меню", "menu:home")],
             ]),
         )
