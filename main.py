@@ -20,6 +20,7 @@ async def setup_telegram(bot: Bot) -> None:
     commands = [
         BotCommand(command="start", description="Главное меню"),
         BotCommand(command="create", description="Вики карточки"),
+        BotCommand(command="maps", description="Генератор карт"),
         BotCommand(command="my_pages", description="Мои карточки"),
         BotCommand(command="stats", description="Статистика"),
         BotCommand(command="settings", description="Настройки"),

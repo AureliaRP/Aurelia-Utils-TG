@@ -214,6 +214,29 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(await self.db.get_user_pages(self.uid)), 1)
         self.assertTrue(self.session.calls[-1].show_alert)
 
+    async def test_map_generator_from_home_preserves_draft_and_sends_png(self):
+        await self.db.save_draft(self.uid, {"type": "country", "page_data": {"title": "Кефирстан"}})
+        await self.message("/start")
+        home = list(self.session.messages.values())[-1]
+        self.assertIn("maps:open", {b.callback_data for row in home.reply_markup.inline_keyboard for b in row})
+        await self.click_message(home, "maps:open")
+        options = list(self.session.messages.values())[-1]
+        await self.click_message(options, "maps:pole:both")
+        options = list(self.session.messages.values())[-1]
+        await self.click_message(options, "maps:seed")
+        await self.message("2057")
+        options = list(self.session.messages.values())[-1]
+        await self.click_message(options, "maps:render")
+        self.assertEqual((await self.db.get_draft(self.uid))["page_data"]["title"], "Кефирстан")
+        photo = next(c for c in self.session.calls if isinstance(c, SendPhoto))
+        doc = next(c for c in self.session.calls if isinstance(c, SendDocument))
+        self.assertIn("2057", photo.caption)
+        self.assertIn("Оба", photo.caption)
+        with Image.open(BytesIO(doc.document.data)) as img:
+            self.assertEqual(img.size, (2048, 1024))
+            self.assertTrue(img.crop((0, 14, 2048, 165)).getbbox())
+            self.assertTrue(img.crop((0, 859, 2048, 1010)).getbbox())
+
     async def test_layout_button_updates_wizard_and_saved_png(self):
         await self.callback("build:country:wizard")
         await self.message("Кефирстан")

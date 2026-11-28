@@ -57,6 +57,7 @@ def home_kb(has_draft: bool = False) -> InlineKeyboardMarkup:
         rows.append([ib("Продолжить черновик", "draft:resume")])
     rows += [
         [ib(CREATE, "nav:wiki")],
+        [ib("Генератор карт", "maps:open")],
         [ib("Газеты и HOI4", "nav:hoi4"), ib("Печати", "compose:stamp")],
         [ib(MY_PAGES, "pages:list")],
         [ib(SETTINGS, "nav:settings"), ib(HELP, "nav:help"), ib(STATS, "nav:stats")],
