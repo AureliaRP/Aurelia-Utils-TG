@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import logging
 from contextlib import suppress
+from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 
@@ -77,9 +79,63 @@ from ui import (
 router = Router(name="create")
 log = logging.getLogger(__name__)
 IMAGE_CAPTION_LIMIT = 500
+FIELD_QUESTIONS = {
+    "official_name": "Как страна называется в документах?",
+    "capital": "Как называется столица?",
+    "population": "Сколько человек живет на этой территории?",
+    "administrative_center": "Из какого города управляют регионом?",
+    "full_name": "Как записать полное имя?",
+    "part_of": "В ходе какой войны или кампании произошла битва?",
+    "description": "Что стоит знать с первого взгляда?",
+}
 
 
-async def ask_field(msg: Message, state: FSMContext) -> None:
+async def wizard_screen(target, state: FSMContext, db: Db, cfg: Config, text: str, markup, *, stage=None):
+    draft = await state.get_data()
+    if draft.get("creation_mode") != "wizard":
+        return await flow_show(target, state, text, markup)
+
+    await state.update_data(wizard_stage=stage or await state.get_state())
+    data = draft.get("page_data") or {}
+    if not data.get("title"):
+        return await flow_show(target, state, text, markup)
+
+    msg = target.message if hasattr(target, "message") else target
+    uid = state.key.user_id
+    box = make_draft(draft, uid)
+    box.data = dict(box.data)
+    s = await db.get_settings(uid)
+    font = s.font or "default"
+    key = sha256(json.dumps([box.type, box.theme, data, font, s.watermark], sort_keys=True).encode()).hexdigest()
+    old = draft.get("wizard_png")
+    path = cfg.work_dir / old if old else None
+    fresh = key != draft.get("wizard_key") or not path or not path.is_file()
+    if fresh:
+        try:
+            path = await render_page(box, cfg.work_dir, "standard", watermark=s.watermark, font_key=font, user_id=uid)
+        except Exception:
+            log.exception("wizard preview failed for user %s", uid)
+            return await flow_show(target, state, tr("step_render_failed") + "\n\n" + text, markup, as_new=True)
+        await state.update_data(wizard_png=path.name, wizard_key=key)
+        if path.name != old:
+            safe_unlink(old, cfg.work_dir, "preview_")
+
+    mid = draft.get("wizard_message_id")
+    if draft.get("wizard_chat_id") != msg.chat.id:
+        mid = None
+    if not mid and draft.get("flow_chat_id") == msg.chat.id:
+        mid = draft.get("flow_message_id")
+    if not mid and getattr(target, "data", None) == "draft:resume":
+        mid = msg.message_id
+    sent = await send_png(msg, path, text, markup, replace=mid, parse_mode="HTML")
+    if mid and mid != sent.message_id and callable(getattr(msg.bot, "edit_message_reply_markup", None)):
+        with suppress(TelegramBadRequest):
+            await msg.bot.edit_message_reply_markup(chat_id=msg.chat.id, message_id=mid)
+    await state.update_data(wizard_message_id=sent.message_id, wizard_chat_id=sent.chat.id)
+    return sent
+
+
+async def ask_field(msg: Message | CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
     d = await state.get_data()
     tpl = get_template(d["type"], d.get("page_data") or {})
     i = int(d.get("i", 0))
@@ -88,13 +144,15 @@ async def ask_field(msg: Message, state: FSMContext) -> None:
         ptype = d.get("type") or ""
         if ptype == "superevent":
             from hoi4_handlers import show_media
-            await show_media(msg, state, "d", d.get("page_data") or {})
+            await show_media(msg, state, "d", d.get("page_data") or {}, db, cfg, wizard=True)
             return
         if ptype in NO_IMAGE_TYPES:
             await state.set_state(NewPage.theme)
-            await flow_show(
+            await wizard_screen(
                 msg,
                 state,
+                db,
+                cfg,
                 tr("choose_theme"),
                 themes_kb("dt", d.get("theme", "light"), ptype),
             )
@@ -102,42 +160,21 @@ async def ask_field(msg: Message, state: FSMContext) -> None:
         await state.set_state(NewPage.image)
         if ptype == "parliament":
             await state.update_data(image_mode="parliament_assets")
-            await _show_parliament_assets(msg, state, return_to="theme")
+            await _show_parliament_assets(msg, state, db, cfg, return_to="theme")
             return
         await state.update_data(image_mode="initial")
-        count = len(page_images(d.get("page_data") or {}))
-        max_count = 1 if ptype in ("news", "superevent", "mirotorets", "stamp") else MAX_PAGE_IMAGES
-        if ptype in ("news", "superevent", "mirotorets", "stamp"):
-            text = (
-                f""
-                f"Картинка\n"
-                f""
-                f"Кинь фотографию или не кинь\n"
-                f"PNG JPEG WEBP до {d.get('max_image_mb', 12)} МБ\n"
-                f"Сейчас: {count}/{max_count}"
-            )
-        else:
-            text = tr(
-                "send_image",
-                label=tpl.image_label.lower(),
-                max_mb=d.get("max_image_mb", 12),
-                count=count,
-                max_count=max_count,
-            )
-        await flow_show(msg, state, text, image_kb(count, ptype))
+        await ask_images(msg, state, db, cfg)
         return
 
     f = tpl.get_field(tpl.wizard[i])
-    hint = tr("field_hint") if f.multiline else ""
+    hint = FIELD_QUESTIONS.get(f.key, tr("field_hint") if f.multiline else "Напиши значение")
     s = tr("field_prompt", label=f.label, hint=hint, step=i + 1, total=len(tpl.wizard))
     if f.key == "title":
         s = tr("superevent_name_prompt" if tpl.key == "superevent" else "stamp_name_prompt" if tpl.key == "stamp" else "name_prompt")
     current = (d.get("page_data") or {}).get(f.key)
     s += field_prompt(d["type"],f.key,current)
     if current:
-        # value в current_value уже в blockquote - экранируем HTML
-        from html import escape
-        s += "\n\n" + tr("current_value", value=str(current)[:500])
+        s += "\n\n" + tr("current_value", value=str(current)[:260])
     await state.set_state(NewPage.field)
     markup = wizard_kb(can_skip=f.key != "title")
     if tpl.key == "stamp":
@@ -145,7 +182,46 @@ async def ask_field(msg: Message, state: FSMContext) -> None:
         markup = option_kb(f.key, "d", markup)
         if f.key in ("stamp_shape", "stamp_color", "stamp_wear"):
             s = f"{f.label}\n\nВыбери кнопкой или напиши свое значение" + field_prompt("stamp", f.key, current)
-    await flow_show(msg, state, s, markup)
+    await wizard_screen(msg, state, db, cfg, s, markup)
+
+
+async def ask_images(msg, state, db, cfg, note=""):
+    draft = await state.get_data()
+    kind = draft["type"]
+    count = len(page_images(draft.get("page_data") or {}))
+    tpl = get_template(kind, draft.get("page_data") or {})
+    limit = 1 if kind in ("news", "superevent", "mirotorets", "stamp") else MAX_PAGE_IMAGES
+    text = tr("send_image", label=tpl.image_label.lower(), max_mb=cfg.max_image_mb, count=count, max_count=limit)
+    await wizard_screen(msg, state, db, cfg, (note + "\n\n" if note else "") + text, image_kb(count, kind))
+
+
+async def resume_wizard(q, state, db, cfg, draft):
+    if draft.get("creation_mode") != "wizard":
+        return False
+    stage = draft.get("wizard_stage")
+    if stage == NewPage.field.state:
+        await ask_field(q, state, db, cfg)
+    elif stage == NewPage.image.state:
+        await state.set_state(NewPage.image)
+        if draft.get("image_mode") == "parliament_assets":
+            await _show_parliament_assets(q, state, db, cfg)
+        else:
+            await ask_images(q, state, db, cfg)
+    elif stage == NewPage.image_caption.state:
+        await state.set_state(NewPage.image_caption)
+        text = tr("image_caption_prompt", number=(draft.get("caption_i") or 0) + 1, limit=IMAGE_CAPTION_LIMIT)
+        await wizard_screen(q, state, db, cfg, text, image_caption_kb())
+    elif stage == NewPage.map_image.state:
+        await ask_map_images(q, state, db, cfg)
+    elif stage == NewPage.theme.state:
+        await state.set_state(NewPage.theme)
+        await wizard_screen(q, state, db, cfg, tr("choose_theme"), themes_kb("dt", draft["theme"], draft["type"]))
+    elif stage == "hoi4":
+        from hoi4_handlers import show_media
+        await show_media(q, state, "d", draft["page_data"], db, cfg, wizard=True)
+    else:
+        return False
+    return True
 
 
 def _parliament_asset_state(data: dict) -> tuple[bool, list[tuple[str, bool]], dict[str, str], dict[str, str]]:
@@ -169,19 +245,15 @@ def _parliament_asset_state(data: dict) -> tuple[bool, list[tuple[str, bool]], d
     return bool(flag_path), rows, party_map, captions
 
 
-async def _show_parliament_assets(msg: Message, state: FSMContext, note: str | None = None, return_to: str | None = None) -> None:
+async def _show_parliament_assets(msg, state: FSMContext, db: Db, cfg: Config, note: str | None = None, return_to: str | None = None) -> None:
     d = await state.get_data()
     data = d.get("page_data") or {}
     flag_set, rows, _party_map, _captions = _parliament_asset_state(data)
     total = len(rows)
     ready = sum(1 for _, ok in rows if ok)
     text = (
-        "Картинки парламента\n\n"
-        "Выбери что заполнить\n"
-        "Сначала нажми кнопку\n"
-        "Потом пришли картинку\n\n"
-        "Флаг страны 1 шт\n"
-        f"Логотипы партий {ready}/{total}"
+        f"Флаг страны и эмблемы партий ({ready}/{total})\n"
+        "Нажми на нужную строку и пришли изображение"
     )
     if note:
         text = note + "\n\n" + text
@@ -190,7 +262,7 @@ async def _show_parliament_assets(msg: Message, state: FSMContext, note: str | N
     if return_to is not None:
         update["parliament_return"] = return_to
     await state.update_data(**update)
-    await flow_show(msg, state, text, parliament_assets_kb(flag_set, rows))
+    await wizard_screen(msg, state, db, cfg, text, parliament_assets_kb(flag_set, rows))
 
 
 def make_draft(d: dict, user_id: int) -> Page:
@@ -226,7 +298,6 @@ async def show_preview(
     wait = await msg.answer(progress_text(8))
 
     try:
-        safe_unlink(d.get("preview_path"), cfg.work_dir, "preview_")
         path = await render_progress(
             wait,
             render_page(
@@ -240,6 +311,8 @@ async def show_preview(
         )
         p.preview_path = path.name
         await state.update_data(preview_path=path.name, page_data=p.data)
+        if path.name != d.get("preview_path"):
+            safe_unlink(d.get("preview_path"), cfg.work_dir, "preview_")
 
         # Новая карточка считается один раз при первом успешном рендере.
         # Сохранение не требуется, а повторные предпросмотры этот счётчик не крутят.
@@ -255,7 +328,15 @@ async def show_preview(
             path,
             tr("draft_caption", title=p.title, theme=get_theme(p.theme).name),
             draft_kb(p.type, p.theme),
+            replace=d.get("wizard_message_id") if d.get("wizard_chat_id") == msg.chat.id else None,
+            parse_mode="HTML",
         )
+        if old_id := d.get("wizard_message_id"):
+            if d.get("wizard_chat_id") == msg.chat.id and old_id != sent_preview.message_id:
+                with suppress(TelegramBadRequest):
+                    await bot.edit_message_reply_markup(chat_id=msg.chat.id, message_id=old_id)
+        safe_unlink(d.get("wizard_png"), cfg.work_dir, "preview_")
+        await state.update_data(wizard_png=None, wizard_key=None, wizard_stage=None, wizard_message_id=None, wizard_chat_id=None)
 
         from drafts import remember_preview
         await remember_preview(state, sent_preview)
@@ -291,7 +372,7 @@ async def show_quick(msg: Message, state: FSMContext) -> None:
     await msg.answer(d.get("quick_text", tr("draft_missing")), reply_markup=quick_kb())
 
 
-async def begin_new_page(msg: Message, state: FSMContext, db: Db, cfg: Config, user_id: int, kind: str, user=None, initial_data=None) -> None:
+async def begin_new_page(msg: Message, state: FSMContext, db: Db, cfg: Config, user_id: int, kind: str, user=None, initial_data=None, *, mode="wizard") -> None:
     try:
         get_template(kind)
     except ValueError:
@@ -316,6 +397,7 @@ async def begin_new_page(msg: Message, state: FSMContext, db: Db, cfg: Config, u
         theme = s.theme if theme_allowed(s.theme, kind) else "light"
     await state.update_data(
         type=kind,
+        creation_mode=mode,
         page_data=dict(initial_data or {}),
         i=0,
         theme=theme,
@@ -329,7 +411,7 @@ async def begin_new_page(msg: Message, state: FSMContext, db: Db, cfg: Config, u
     await state.set_state(NewPage.field)
     if user is not None:
         spawn_create_started(msg.bot, cfg, user, kind)
-    await ask_field(msg, state)
+    await ask_field(msg, state, db, cfg)
 
 
 @router.callback_query(F.data.startswith("new:"))
@@ -345,7 +427,7 @@ async def start_new(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) ->
 
 
 @router.message(NewPage.field)
-async def take_field(msg: Message, state: FSMContext) -> None:
+async def take_field(msg: Message, state: FSMContext, db: Db, cfg: Config) -> None:
     if not msg.text:
         await flow_show(msg, state, tr("text_only"), wizard_kb())
         return
@@ -354,7 +436,7 @@ async def take_field(msg: Message, state: FSMContext) -> None:
     tpl = get_template(d["type"], d.get("page_data") or {})
     i = int(d.get("i", 0))
     if i >= len(tpl.wizard):
-        await ask_field(msg, state)
+        await ask_field(msg, state, db, cfg)
         return
 
     f = tpl.get_field(tpl.wizard[i])
@@ -381,11 +463,11 @@ async def take_field(msg: Message, state: FSMContext) -> None:
         await state.set_state(NewPage.review)
         await flow_show(msg, state, tr("fields_title"), field_sections_kb(tpl, data))
         return
-    await ask_field(msg, state)
+    await ask_field(msg, state, db, cfg)
 
 
 @router.callback_query(NewPage.field, F.data == "wiz:skip")
-async def skip_field(q: CallbackQuery, state: FSMContext) -> None:
+async def skip_field(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
     d = await state.get_data()
     tpl = get_template(d["type"], d.get("page_data") or {})
     i = int(d.get("i", 0))
@@ -395,27 +477,27 @@ async def skip_field(q: CallbackQuery, state: FSMContext) -> None:
         return
     await q.answer()
     await state.update_data(i=i + 1)
-    await ask_field(q.message, state)
+    await ask_field(q, state, db, cfg)
 
 
 @router.callback_query(NewPage.field, F.data == "wiz:back")
-async def back_field(q: CallbackQuery, state: FSMContext) -> None:
+async def back_field(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
     await q.answer()
     d = await state.get_data()
     i = int(d.get("i", 0))
     if i <= 0:
-        from admin import is_admin
-        await state.clear()
+        from drafts import park_flow
+        await park_flow(state, q.from_user.id, db)
         await flow_show(
             q,
             state,
             tr("choose_type"),
-            types_kb(admin=is_admin(q.from_user.id if q.from_user else None)),
+            types_kb("wiki"),
             as_new=True,
         )
         return
     await state.update_data(i=i - 1)
-    await ask_field(q.message, state)
+    await ask_field(q, state, db, cfg)
 
 
 async def go_theme_or_preview(msg: Message, state: FSMContext, db: Db, cfg: Config, bot: Bot, user) -> None:
@@ -429,15 +511,17 @@ async def go_theme_or_preview(msg: Message, state: FSMContext, db: Db, cfg: Conf
         await show_preview(msg, state, db, cfg, bot, user)
         return
     await state.set_state(NewPage.theme)
-    await flow_show(
+    await wizard_screen(
         msg,
         state,
+        db,
+        cfg,
         tr("choose_theme"),
         themes_kb("dt", d.get("theme", "light"), ptype),
     )
 
 
-async def ask_map_images(msg: Message, state: FSMContext) -> None:
+async def ask_map_images(msg, state: FSMContext, db: Db, cfg: Config) -> None:
     d = await state.get_data()
     count = len(map_images(d.get("page_data") or {}))
     max_count = MAX_PAGE_IMAGES
@@ -448,7 +532,7 @@ async def ask_map_images(msg: Message, state: FSMContext) -> None:
         count=count,
         max_count=max_count,
     )
-    await flow_show(msg, state, text, image_kb(count, d.get("type") or ""))
+    await wizard_screen(msg, state, db, cfg, text, image_kb(count, d.get("type") or "", captions=False))
 
 
 async def after_image(msg: Message, state: FSMContext, db: Db, cfg: Config, bot: Bot, user) -> None:
@@ -459,7 +543,7 @@ async def after_image(msg: Message, state: FSMContext, db: Db, cfg: Config, bot:
     ptype = d.get("type") or ""
     # для страны/региона - шаг с картой территорий
     if ptype in ("country", "region"):
-        await ask_map_images(msg, state)
+        await ask_map_images(msg, state, db, cfg)
         return
     await go_theme_or_preview(msg, state, db, cfg, bot, user)
 
@@ -507,14 +591,14 @@ async def parliament_remove_asset(q: CallbackQuery, state: FSMContext, db: Db, c
         if 0 <= i < len(parties):
             target_path = party_map.get(parties[i].casefold().replace("ё", "е"))
     if not target_path:
-        await _show_parliament_assets(q.message, state)
+        await _show_parliament_assets(q, state, db, cfg)
         return
     new_images = [x for x in images if x != target_path]
     set_page_images(data, new_images)
     await state.update_data(page_data=data)
     if await db.drop_unattached_media(target_path, q.from_user.id):
         safe_unlink(target_path, cfg.work_dir, "media_")
-    await _show_parliament_assets(q.message, state, "Удалил")
+    await _show_parliament_assets(q, state, db, cfg)
 
 
 @router.callback_query(NewPage.image, F.data == "pimg:done")
@@ -547,7 +631,7 @@ async def back_image(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config, b
         return
     tpl = get_template(d["type"], d.get("page_data") or {})
     await state.update_data(i=max(0, len(tpl.wizard) - 1), parliament_target=None, parliament_return=None)
-    await ask_field(q.message, state)
+    await ask_field(q, state, db, cfg)
 
 
 @router.callback_query(NewPage.image, F.data.startswith("img:rm:"))
@@ -564,11 +648,11 @@ async def remove_draft_image(q: CallbackQuery, state: FSMContext, db: Db, cfg: C
     await state.update_data(page_data=data)
     if await db.drop_unattached_media(old, q.from_user.id):
         safe_unlink(old, cfg.work_dir, "media_")
-    await q.message.answer(tr('image_removed', number=i + 1, count=len(images)), reply_markup=image_kb(len(images), d.get('type') or ''), parse_mode='HTML')
+    await ask_images(q, state, db, cfg, tr("image_removed", number=i + 1, count=len(images)))
 
 
 @router.callback_query(NewPage.image, F.data.startswith("img:cap:"))
-async def edit_draft_image_caption(q: CallbackQuery, state: FSMContext) -> None:
+async def edit_draft_image_caption(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
     await q.answer()
     d = await state.get_data()
     data = d.get("page_data") or {}
@@ -584,7 +668,7 @@ async def edit_draft_image_caption(q: CallbackQuery, state: FSMContext) -> None:
     current = image_caption(data, path, i)
     if current:
         s += "\n\n" + tr("current_value", value=current[:500])
-    await q.message.answer(s, reply_markup=image_caption_kb())
+    await wizard_screen(q, state, db, cfg, s, image_caption_kb())
 
 
 @router.message(NewPage.image)
@@ -597,12 +681,12 @@ async def take_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg: Con
     if ptype == "parliament" and d.get("image_mode") == "parliament_assets":
         target = str(d.get("parliament_target") or "").strip()
         if not target:
-            await _show_parliament_assets(msg, state, "Сначала выбери флаг страны или партию")
+            await _show_parliament_assets(msg, state, db, cfg, "Сначала выбери флаг страны или партию")
             return
     # для news/superevent при новой фотке просто заменяем, не блокируем
     if len(images) >= max_count and ptype not in ("news", "superevent", "mirotorets", "stamp"):
         if ptype == "parliament" and d.get("image_mode") == "parliament_assets":
-            await _show_parliament_assets(msg, state, f"Достигнут лимит {max_count}")
+            await _show_parliament_assets(msg, state, db, cfg, f"Достигнут лимит {max_count}")
         else:
             await msg.answer(tr('image_limit', max_count=max_count), reply_markup=image_kb(len(images), ptype), parse_mode='HTML')
         return
@@ -610,7 +694,7 @@ async def take_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg: Con
     f = msg.photo[-1] if msg.photo else msg.document
     if not f:
         if ptype == "parliament" and d.get("image_mode") == "parliament_assets":
-            await _show_parliament_assets(msg, state, "Нужна картинка")
+            await _show_parliament_assets(msg, state, db, cfg, "Нужна картинка")
         else:
             await msg.answer(tr('image_only'), reply_markup=image_kb(len(images), ptype), parse_mode='HTML')
         return
@@ -618,7 +702,7 @@ async def take_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg: Con
     size = getattr(f, "file_size", 0) or 0
     if size > cfg.max_image_mb * 1024 * 1024:
         if ptype == "parliament" and d.get("image_mode") == "parliament_assets":
-            await _show_parliament_assets(msg, state, f"Файл больше {cfg.max_image_mb} МБ")
+            await _show_parliament_assets(msg, state, db, cfg, f"Файл больше {cfg.max_image_mb} МБ")
         else:
             await msg.answer(tr('image_bad', error=f'файл больше {cfg.max_image_mb} МБ'), reply_markup=image_kb(len(images), ptype), parse_mode='HTML')
         return
@@ -629,14 +713,14 @@ async def take_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg: Con
         info = await save_image(buf.getvalue(), msg.from_user.id, cfg.work_dir, cfg.max_image_mb)
     except BadImage as e:
         if ptype == "parliament" and d.get("image_mode") == "parliament_assets":
-            await _show_parliament_assets(msg, state, str(e))
+            await _show_parliament_assets(msg, state, db, cfg, str(e))
         else:
             await msg.answer(tr('image_bad', error=str(e)), reply_markup=image_kb(len(images), ptype), parse_mode='HTML')
         return
     except Exception:
         log.exception("telegram image download failed for user %s", msg.from_user.id)
         if ptype == "parliament" and d.get("image_mode") == "parliament_assets":
-            await _show_parliament_assets(msg, state, "Не удалось скачать файл")
+            await _show_parliament_assets(msg, state, db, cfg, "Не удалось скачать файл")
         else:
             await msg.answer(tr('image_bad', error='не удалось скачать файл'), reply_markup=image_kb(len(images), ptype), parse_mode='HTML')
         return
@@ -676,17 +760,12 @@ async def take_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg: Con
                 safe_unlink(replace_path, cfg.work_dir, "media_")
         await state.update_data(page_data=data, parliament_target=None)
         label = "Флаг страны" if target == "flag" else target.split(":", 1)[1].strip()
-        await _show_parliament_assets(msg, state, f"Сохранил\n{label}")
+        await _show_parliament_assets(msg, state, db, cfg, f"Сохранил\n{label}")
         return
 
     if ptype in ("news", "superevent", "mirotorets", "stamp"):
         await state.update_data(caption_path=None, caption_i=None)
-        await flow_show(
-            msg,
-            state,
-            f"Картинка стоит {len(images)}/{max_count}\nЖми Готово или кинь другую - заменю",
-            image_kb(len(images), ptype),
-        )
+        await ask_images(msg, state, db, cfg, tr("image_saved", count=len(images), max_count=max_count))
         return
 
     await state.update_data(
@@ -694,16 +773,12 @@ async def take_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg: Con
         caption_i=len(images) - 1,
     )
     await state.set_state(NewPage.image_caption)
-    await msg.answer(
-        tr("image_saved", count=len(images), max_count=max_count)
-        + "\n\n"
-        + tr("image_caption_prompt", number=len(images), limit=IMAGE_CAPTION_LIMIT),
-        reply_markup=image_caption_kb(),
-    )
+    text = tr("image_caption_prompt", number=len(images), limit=IMAGE_CAPTION_LIMIT)
+    await wizard_screen(msg, state, db, cfg, text, image_caption_kb())
 
 
 @router.message(NewPage.image_caption)
-async def take_draft_image_caption(msg: Message, state: FSMContext) -> None:
+async def take_draft_image_caption(msg: Message, state: FSMContext, db: Db, cfg: Config) -> None:
     if not msg.text:
         await msg.answer(tr('text_only'), reply_markup=image_caption_kb(), parse_mode='HTML')
         return
@@ -719,20 +794,19 @@ async def take_draft_image_caption(msg: Message, state: FSMContext) -> None:
     data = d.get("page_data") or {}
     images = page_images(data)
     path = str(d.get("caption_path") or "")
-    ptype = d.get("type") or ""
     if path not in images:
         await state.set_state(NewPage.image)
-        await msg.answer(tr('images_continue'), reply_markup=image_kb(len(images), ptype), parse_mode='HTML')
+        await ask_images(msg, state, db, cfg)
         return
 
     set_image_caption(data, path, s)
     await state.update_data(page_data=data, caption_path=None, caption_i=None)
     await state.set_state(NewPage.image)
-    await msg.answer(tr('image_caption_saved'), reply_markup=image_kb(len(images), ptype), parse_mode='HTML')
+    await ask_images(msg, state, db, cfg)
 
 
 @router.callback_query(NewPage.image_caption, F.data.startswith("imgcap:"))
-async def draft_image_caption_action(q: CallbackQuery, state: FSMContext) -> None:
+async def draft_image_caption_action(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
     await q.answer()
     action = q.data.split(":", 1)[1]
     d = await state.get_data()
@@ -743,13 +817,10 @@ async def draft_image_caption_action(q: CallbackQuery, state: FSMContext) -> Non
     if action == "skip" and path in images:
         set_image_caption(data, path, "")
         await state.update_data(page_data=data)
-        text = tr("image_caption_skipped")
-    else:
-        text = tr("images_continue")
 
     await state.update_data(caption_path=None, caption_i=None)
     await state.set_state(NewPage.image)
-    await q.message.answer(text, reply_markup=image_kb(len(images), d.get("type") or ""))
+    await ask_images(q, state, db, cfg)
 
 
 @router.callback_query(F.data.startswith("dt:"))
@@ -767,16 +838,17 @@ async def draft_theme(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config, 
             ptype = d.get("type") or ""
             if ptype in NO_IMAGE_TYPES:
                 await state.update_data(i=max(0, len(tpl.wizard) - 1))
-                await ask_field(q.message, state)
+                await ask_field(q, state, db, cfg)
                 return
             await state.set_state(NewPage.image)
             if ptype == "parliament":
-                await _show_parliament_assets(q.message, state, return_to="theme")
+                await _show_parliament_assets(q, state, db, cfg, return_to="theme")
+                return
+            if ptype in ("country", "region"):
+                await ask_map_images(q, state, db, cfg)
                 return
             await state.update_data(image_mode="initial")
-            cnt = len(page_images(d.get("page_data") or {}))
-            max_c = 1 if ptype in ("news", "superevent", "mirotorets", "stamp") else MAX_PAGE_IMAGES
-            await q.message.answer(tr('send_image', label=tpl.image_label.lower(), max_mb=cfg.max_image_mb, count=cnt, max_count=max_c), reply_markup=image_kb(cnt, ptype), parse_mode='HTML')
+            await ask_images(q, state, db, cfg)
         elif cur == NewPage.quick.state:
             await show_quick(q.message, state)
         else:
@@ -1010,39 +1082,19 @@ async def draft_section(msg: Message, state: FSMContext, db: Db, cfg: Config, bo
 
 
 @router.callback_query(F.data == "draft:image")
-async def replace_draft_image(q: CallbackQuery, state: FSMContext, cfg: Config) -> None:
+async def replace_draft_image(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
     await q.answer()
     d = await state.get_data()
     if not d.get("type"):
         await q.message.answer(tr('draft_missing'), parse_mode='HTML')
         return
-    tpl = get_template(d["type"], d.get("page_data") or {})
     ptype = d.get("type") or ""
     if ptype == "parliament":
-        await _show_parliament_assets(q.message, state, return_to="preview")
+        await _show_parliament_assets(q, state, db, cfg, return_to="preview")
         return
-    count = len(page_images(d.get("page_data") or {}))
-    max_c = 1 if ptype in ("news", "superevent", "mirotorets", "stamp") else MAX_PAGE_IMAGES
     await state.update_data(image_mode="draft")
     await state.set_state(NewPage.image)
-    if ptype in ("news", "superevent", "mirotorets", "stamp"):
-        text = (
-            f""
-            f"Картинка\n"
-            f""
-            f"Кинь фотографию или не кинь\n"
-            f"PNG JPEG или WEBP до {cfg.max_image_mb} МБ\n"
-            f"Сейчас: {count}/{max_c}"
-        )
-    else:
-        text = tr(
-            "send_image",
-            label=tpl.image_label.lower(),
-            max_mb=cfg.max_image_mb,
-            count=count,
-            max_count=max_c,
-        )
-    await q.message.answer(text, reply_markup=image_kb(count, ptype))
+    await ask_images(q, state, db, cfg)
 
 
 @router.callback_query(F.data == "draft:save")
@@ -1073,6 +1125,7 @@ async def save_draft(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -
         except TelegramBadRequest:
             # Deleted previews cannot be updated; the saved card is still valid.
             pass
+    safe_unlink(d.get("wizard_png"), cfg.work_dir, "preview_")
     await db.delete_draft(q.from_user.id)
     await state.clear()
     await q.message.answer(tr("saved", title=p.title), reply_markup=page_actions_kb(p.id, p.type, p.theme), parse_mode="HTML")
@@ -1367,21 +1420,10 @@ async def skip_map_image(q: CallbackQuery, state: FSMContext, db: Db, cfg: Confi
 
 
 @router.callback_query(NewPage.map_image, F.data == "img:back")
-async def back_map_image(q: CallbackQuery, state: FSMContext) -> None:
+async def back_map_image(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
     await q.answer()
-    d = await state.get_data()
     await state.set_state(NewPage.image)
-    tpl = get_template(d["type"], d.get("page_data") or {})
-    count = len(page_images(d.get("page_data") or {}))
-    max_count = MAX_PAGE_IMAGES
-    text = tr(
-        "send_image",
-        label=tpl.image_label.lower(),
-        max_mb=d.get("max_image_mb", 12),
-        count=count,
-        max_count=max_count,
-    )
-    await flow_show(q.message, state, text, image_kb(count, d.get("type") or ""))
+    await ask_images(q, state, db, cfg)
 
 
 @router.message(NewPage.map_image, F.photo | F.document)
@@ -1392,7 +1434,7 @@ async def take_map_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg:
     ptype = d.get("type") or ""
     max_count = MAX_PAGE_IMAGES
     if len(images) >= max_count:
-        await flow_show(msg, state, tr("image_limit", max_count=max_count), image_kb(len(images), ptype))
+        await flow_show(msg, state, tr("image_limit", max_count=max_count), image_kb(len(images), ptype, captions=False))
         return
     f = msg.photo[-1] if msg.photo else msg.document
     if not f:
@@ -1421,11 +1463,7 @@ async def take_map_image(msg: Message, state: FSMContext, bot: Bot, db: Db, cfg:
     images = list(images) + [info.path.name]
     set_map_images(data, images)
     await state.update_data(page_data=data)
-    await flow_show(
-        msg, state,
-        tr("send_map_image", max_mb=d.get("max_image_mb", 12), count=len(images), max_count=max_count),
-        image_kb(len(images), ptype),
-    )
+    await ask_map_images(msg, state, db, cfg)
 
 
 @router.callback_query(NewPage.map_image, F.data.startswith("img:rm:"))
@@ -1439,12 +1477,9 @@ async def remove_map_image(q: CallbackQuery, state: FSMContext, db: Db, cfg: Con
     except ValueError:
         return
     if 0 <= i < len(images):
-        images.pop(i)
+        old = images.pop(i)
         set_map_images(data, images)
         await state.update_data(page_data=data)
-    await flow_show(
-        q.message,
-        state,
-        tr("send_map_image", max_mb=d.get("max_image_mb", 12), count=len(images), max_count=MAX_PAGE_IMAGES),
-        image_kb(len(images), d.get("type") or ""),
-    )
+        if await db.drop_unattached_media(old, q.from_user.id):
+            safe_unlink(old, cfg.work_dir, "media_")
+    await ask_map_images(q, state, db, cfg)

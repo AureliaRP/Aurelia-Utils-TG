@@ -53,7 +53,7 @@ def fake_message(user_id: int = 10, text: str | None = None):
     return SimpleNamespace(
         message_id=1,
         chat=SimpleNamespace(id=user_id),
-        bot=SimpleNamespace(),
+        bot=SimpleNamespace(edit_message_reply_markup=AsyncMock()),
         from_user=SimpleNamespace(id=user_id, first_name="Тест", full_name="Тест", username="test"),
         text=text,
         photo=None,
@@ -107,7 +107,7 @@ class BotFlowTests(unittest.IsolatedAsyncioTestCase):
         ]
         for s in values:
             msg.text = s
-            await take_field(msg, self.state)
+            await take_field(msg, self.state, self.db, self.cfg)
 
         self.assertEqual(await self.state.get_state(), NewPage.image.state)
         await skip_image(fake_callback("img:skip", msg), self.state, self.db, self.cfg, msg.bot)
@@ -119,7 +119,7 @@ class BotFlowTests(unittest.IsolatedAsyncioTestCase):
         path.write_bytes(b"png")
         with (
             patch("create_handlers.render_page", AsyncMock(return_value=path)),
-            patch("create_handlers.send_png", AsyncMock()),
+            patch("create_handlers.send_png", AsyncMock(return_value=msg.answer.return_value)),
             patch("log_sink.spawn_created_page_log"),
         ):
             await draft_theme(fake_callback("dt:dark", msg), self.state, self.db, self.cfg, msg.bot)
@@ -182,11 +182,11 @@ class BotFlowTests(unittest.IsolatedAsyncioTestCase):
         await take_image(msg, self.state, bot, self.db, self.cfg)
         self.assertEqual(await self.state.get_state(), NewPage.image_caption.state)
         msg.text = "Первая картинка"
-        await take_draft_image_caption(msg, self.state)
+        await take_draft_image_caption(msg, self.state, self.db, self.cfg)
 
         msg.text = None
         await take_image(msg, self.state, bot, self.db, self.cfg)
-        await draft_image_caption_action(fake_callback("imgcap:skip", msg), self.state)
+        await draft_image_caption_action(fake_callback("imgcap:skip", msg), self.state, self.db, self.cfg)
 
         d = await self.state.get_data()
         self.assertEqual(len(d["page_data"]["images"]), 2)

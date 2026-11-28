@@ -252,7 +252,7 @@ async def pick(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config):
         p.data[key] = value
         await state.update_data(page_data=p.data, i=i+1)
         from create_handlers import ask_field
-        await ask_field(q.message, state)
+        await ask_field(q, state, db, cfg)
         return
     await q.answer()
     candidate = dict(p.data, **{key:value})

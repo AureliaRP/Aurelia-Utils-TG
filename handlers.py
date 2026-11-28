@@ -77,7 +77,7 @@ async def start(msg: Message, state: FSMContext, db: Db, cfg: Config, bot: Bot) 
 
 
 @router.message(Command("help"))
-@router.message(F.text.in_({HELP, 'ℹ️ Помощь'}))
+@router.message(F.text.in_({HELP, 'Как пользоваться', 'ℹ️ Помощь'}))
 async def help_message(msg: Message) -> None:
     await msg.answer(tr("help"), reply_markup=home_kb(), parse_mode="HTML")
 
@@ -85,11 +85,10 @@ async def help_message(msg: Message) -> None:
 
 
 @router.message(Command("create"))
-@router.message(F.text.in_({CREATE, '➕ Создать'}))
+@router.message(F.text.in_({CREATE, 'Собрать карточку', '➕ Создать'}))
 async def create(msg: Message, state: FSMContext, db: Db, cfg: Config) -> None:
-    from admin import is_admin
     await park_flow(state, msg.from_user.id, db, cfg)
-    await flow_show(msg, state, tr("choose_type"), types_kb(admin=is_admin(msg.from_user.id)), as_new=True)
+    await flow_show(msg, state, tr("choose_type"), types_kb("wiki"), as_new=True)
 
 
 @router.message(Command("cancel"))
@@ -98,17 +97,15 @@ async def cancel(msg: Message, state: FSMContext, db: Db, cfg: Config) -> None:
 
 
 @router.message(Command("stats"))
-@router.message(F.text.in_({STATS, '🥰Статистика'}))
+@router.message(F.text.in_({STATS, 'Счетчик карточек', '🥰Статистика'}))
 async def statistics(msg: Message, db: Db, user_id: int | None = None) -> None:
     if user_id is None:
         user_id = msg.from_user.id
         await db.touch_user(user_id, msg.from_user.first_name or "", msg.from_user.username or "")
     total, own = await db.get_generation_stats(user_id)
     await msg.answer(
-        "<b>Счетчик карточек</b>\n\n"
-        f"Твоих: <b>{format_count(own)}</b>\n"
-        f"У всех: <b>{format_count(total)}</b>\n\n"
-        "Считаю 1 успешный рендер новой карточки. Повторные правки счетчик не крутят",
+        f"Ты собрал <b>{format_count(own)}</b>\n"
+        f"Всего собрано <b>{format_count(total)}</b>",
         reply_markup=home_kb(),
         parse_mode="HTML",
     )

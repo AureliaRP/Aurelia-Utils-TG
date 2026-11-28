@@ -43,9 +43,10 @@ async def navigate(q: CallbackQuery, state: FSMContext, db, cfg):
     from handlers import show_settings, statistics
     await q.answer()
     action = q.data.split(":")[1]
-    if action == "create":
+    if action in {"create", "wiki", "hoi4"}:
         await park_flow(state, q.from_user.id, db)
-        await screen(q, tr("choose_type"), types_kb())
+        family = "all" if action == "create" else action
+        await screen(q, tr("choose_hoi4" if family == "hoi4" else "choose_type"), types_kb(family))
     elif action == "settings":
         await park_flow(state, q.from_user.id, db)
         await show_settings(q.message, db, q.from_user.id)
@@ -57,14 +58,14 @@ async def navigate(q: CallbackQuery, state: FSMContext, db, cfg):
 
 
 @router.callback_query(F.data == "compose:finish")
-async def finish_wizard(q: CallbackQuery, state: FSMContext):
+async def finish_wizard(q: CallbackQuery, state: FSMContext, db, cfg, bot):
     d = await state.get_data()
     if not d.get("type") or not (d.get("page_data") or {}).get("title"):
         await q.answer(tr("title_required"), show_alert=True)
         return
     await q.answer()
-    await state.set_state(NewPage.review)
-    await flow_show(q, state, tr("fields_title"), field_sections_kb(get_template(d["type"], d.get("page_data") or {}), d["page_data"]))
+    from create_handlers import show_preview
+    await show_preview(q.message, state, db, cfg, bot, q.from_user)
 
 
 @router.callback_query(F.data.startswith("compose:"))
@@ -74,8 +75,8 @@ async def choose_method(q: CallbackQuery, state: FSMContext):
     if kind == "more":
         from ui import SPECIAL_TYPES
         rows = [[ib(TEMPLATES[k].label, f"compose:{k}")] for k in TEMPLATES if k in SPECIAL_TYPES and k != "news"]
-        rows.append([ib("К основным форматам", "nav:create")])
-        await screen(q, "<b>Еще форматы</b>\nВыбери что собираешь", InlineKeyboardMarkup(inline_keyboard=rows))
+        rows.append([ib("В меню", "menu:home")])
+        await screen(q, "Еще форматы", InlineKeyboardMarkup(inline_keyboard=rows))
         return
     if kind not in TEMPLATES:
         return
@@ -85,19 +86,19 @@ async def choose_method(q: CallbackQuery, state: FSMContext):
         return
     if kind == "superevent":
         from hoi4_handlers import style_kb
-        await screen(q, "<b>HOI4 Карточка (бета)</b>\nВыбери стиль", style_kb("new"))
+        await screen(q, "Выбери стиль карточки HOI4", style_kb("new"))
         return
     await method_screen(q, kind)
 
 
 async def method_screen(q, kind):
     text = tr("method_choice", type=get_template(kind).label)
+    back = "nav:hoi4" if kind == "superevent" else "menu:home" if kind == "stamp" else "nav:wiki"
     await screen(q, text, InlineKeyboardMarkup(inline_keyboard=[
         *([[ib("Готовые штампы", "stamp:presets:new")]] if kind == "stamp" else []),
-        [ib("Пройти по шагам", f"build:{kind}:wizard")],
-        [ib("Вставить готовый текст", f"build:{kind}:paste")],
-        [ib("Открыть редактор", f"build:{kind}:editor")],
-        [ib("Другой тип", "nav:create"), ib("В меню", "menu:home")],
+        [ib("Собрать по шагам", f"build:{kind}:wizard")],
+        [ib("Вставить текст", f"build:{kind}:paste"), ib("Заполнить по разделам", f"build:{kind}:editor")],
+        [ib("Назад", back)],
     ]))
 
 
@@ -116,8 +117,8 @@ async def begin_method(q: CallbackQuery, state: FSMContext, db, cfg):
     draft = await db.get_draft(q.from_user.id)
     if draft and prefix != "replace":
         await screen(q, tr("draft_exists"), InlineKeyboardMarkup(inline_keyboard=[
-            [ib("Продолжить старый", "draft:resume")],
-            [ib("Удалить его и начать новый", f"replace:{kind}:{method}")],
+            [ib("Продолжить черновик", "draft:resume")],
+            [ib("Удалить черновик и начать заново", f"replace:{kind}:{method}")],
             [ib("В меню", "menu:home")],
         ]))
         return
@@ -133,9 +134,7 @@ async def begin_method(q: CallbackQuery, state: FSMContext, db, cfg):
         await flow_show(q, state, tr("paste_prompt"), InlineKeyboardMarkup(inline_keyboard=[[ib("Другой способ", f"compose:{kind}"), ib("В меню", "menu:home")]]))
         return
     from create_handlers import begin_new_page
-    await begin_new_page(q.message, state, db, cfg, q.from_user.id, kind, user=q.from_user, initial_data=selection)
-    if method == "editor":
-        await state.update_data(creation_mode="editor")
+    await begin_new_page(q.message, state, db, cfg, q.from_user.id, kind, user=q.from_user, initial_data=selection, mode=method)
 
 
 @router.message(Navigation.paste, F.text)
@@ -171,6 +170,9 @@ async def resume_draft(q: CallbackQuery, state: FSMContext, db, cfg):
         await screen(q, tr("draft_missing"), home_kb())
         return
     await state.set_data(draft)
+    from create_handlers import resume_wizard
+    if await resume_wizard(q, state, db, cfg, draft):
+        return
     await state.set_state(NewPage.review)
     tpl = get_template(draft["type"], draft.get("page_data") or {})
     await flow_show(q, state, tr("draft_resumed"), field_sections_kb(tpl, draft.get("page_data") or {}))

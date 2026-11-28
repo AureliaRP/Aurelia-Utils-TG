@@ -9,7 +9,7 @@ async def checkpoint(state, db, user_id: int) -> None:
         payload = {
             k: v
             for k, v in data.items()
-            if k not in {"flow_message_id", "flow_chat_id"}
+            if k not in {"flow_message_id", "flow_chat_id", "wizard_message_id", "wizard_chat_id"}
         }
         await db.save_draft(user_id, payload)
 
@@ -27,7 +27,9 @@ async def invalidate_previews(db, cfg, user_id):
     draft = await db.get_draft(user_id)
     if draft:
         safe_unlink(draft.get("preview_path"), cfg.work_dir, "preview_")
+        safe_unlink(draft.get("wizard_png"), cfg.work_dir, "preview_")
         draft["preview_path"] = None
+        draft["wizard_png"] = None
         await db.save_draft(user_id, draft)
 
 
@@ -65,6 +67,13 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
             parts = callback.split(":")
             is_draft = len(parts) > 2 and parts[2] == "d"
         state, db = data.get("state"), data.get("db")
+        if state and callback.startswith(("wiz:", "img:", "imgcap:", "pimg:", "dt:")):
+            current = await state.get_data()
+            mid = current.get("wizard_message_id")
+            msg = event.message
+            if mid and (getattr(msg, "photo", None) or getattr(msg, "document", None)) and msg.message_id != mid:
+                await event.answer("Эта кнопка от другого шага", show_alert=True)
+                return
         if is_draft and state and db:
             current = await state.get_data()
             if not current.get("type"):

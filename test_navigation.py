@@ -58,7 +58,7 @@ class LocalTelegram(BaseSession):
             self.messages[key]=updated
             return updated
         if isinstance(method, EditMessageMedia):
-            msg=Message(message_id=method.message_id or 10,date=datetime.now(UTC),chat=Chat(id=int(method.chat_id),type="private"),photo=[PhotoSize(file_id="preview",file_unique_id="preview",width=800,height=600)],reply_markup=method.reply_markup).as_(bot)
+            msg=Message(message_id=method.message_id or 10,date=datetime.now(UTC),chat=Chat(id=int(method.chat_id),type="private"),photo=[PhotoSize(file_id="preview",file_unique_id="preview",width=800,height=600)],caption=method.media.caption,reply_markup=method.reply_markup).as_(bot)
             self.messages[(msg.chat.id,msg.message_id)]=msg
             return msg
         if isinstance(method, (SendMessage, EditMessageText, SendPhoto, SendDocument)):
@@ -129,6 +129,49 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertNoLogs("handlers", level="ERROR"):
             await self.dp.feed_update(self.bot,Update(update_id=self.updates,callback_query=q))
 
+    async def test_wiki_wizard_updates_the_same_photo_and_resumes_the_step(self):
+        await self.message("/start")
+        root = list(self.session.messages.values())[-1]
+        labels = {b.text for row in root.reply_markup.inline_keyboard for b in row}
+        self.assertTrue({"Вики карточки", "Газеты и HOI4", "Печати"} <= labels)
+
+        await self.click_message(root, "nav:wiki")
+        await self.click_message(root, "compose:country")
+        await self.click_message(root, "build:country:wizard")
+        await self.message("Кефирстан")
+        draft = await self.state.get_data()
+        mid = draft["wizard_message_id"]
+        panel = self.session.messages[(self.uid, mid)]
+        self.assertTrue(panel.photo)
+        self.assertIn("Официальное название", panel.caption)
+        first = (self.root / draft["wizard_png"]).read_bytes()
+
+        await self.message("Союз Автономных Республик Кефирстан")
+        draft = await self.state.get_data()
+        self.assertEqual(draft["wizard_message_id"], mid)
+        self.assertIn("Столица", self.session.messages[(self.uid, mid)].caption)
+        self.assertNotEqual(first, (self.root / draft["wizard_png"]).read_bytes())
+        self.assertEqual(await self.db.get_generation_stats(self.uid), (0, 0))
+
+        await self.click_message(panel, "wiz:skip")
+        self.assertEqual((await self.state.get_data())["wizard_png"], draft["wizard_png"])
+        self.assertIn("Население", self.session.messages[(self.uid, mid)].caption)
+        await self.click_message(panel, "menu:home")
+        await self.state.clear()
+        home = list(self.session.messages.values())[-1]
+        await self.click_message(home, "draft:resume")
+        resumed = await self.state.get_data()
+        self.assertEqual(await self.state.get_state(), NewPage.field.state)
+        current = self.session.messages[(self.uid, resumed["wizard_message_id"])]
+        self.assertIn("Население", current.caption)
+        await self.click_message(current, "compose:finish")
+        current = self.session.messages[(self.uid, current.message_id)]
+        self.assertIn("draft:save", {b.callback_data for row in current.reply_markup.inline_keyboard for b in row})
+        await self.click_message(current, "draft:save")
+        pages = await self.db.get_user_pages(self.uid)
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(pages[0].data["official_name"], "Союз Автономных Республик Кефирстан")
+
     async def test_preview_photo_buttons_survive_home_restart_and_save(self):
         await self.message("/start")
         await self.callback("hoi4:mode:new:tfr:event")
@@ -189,7 +232,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
             calls = self.session.calls[before:]
             self.assertTrue(any(isinstance(c, SendMessage) for c in calls), callback)
             self.assertFalse(any(isinstance(c, EditMessageText) for c in calls), callback)
-            expected = "Картинки HOI4" if callback in ("hoi4:media:d", "draft:image") else "Выбери стиль"
+            expected = "Выбери место для изображения" if callback in ("hoi4:media:d", "draft:image") else "Выбери стиль"
             self.assertTrue(any(isinstance(c, SendMessage) and expected in c.text for c in calls), callback)
         await self.click_message(document,"draft:save")
         page=(await self.db.get_user_pages(self.uid))[0]
@@ -373,7 +416,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         # Even the historical single-image buttons must use the role picker.
         await self.callback(f"pa:{page.id}:image")
         self.assertIsNone(await self.state.get_state())
-        self.assertTrue(any((getattr(c,"text",None) or "").startswith("<b>Картинки HOI4") for c in self.session.calls))
+        self.assertTrue(any((getattr(c,"text",None) or "").startswith("Выбери место для изображения") for c in self.session.calls))
         await self.callback(f"hoi4:upload:p{page.id}:flag")
         await self.message("/cancel")
         self.assertIsNone(await self.state.get_state())
@@ -404,7 +447,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
                             for c in self.session.calls if getattr(c, "reply_markup", None)
                             for row in c.reply_markup.inline_keyboard for b in row))
 
-    async def test_hoi4_title_step_says_superevent_in_both_styles(self):
+    async def test_hoi4_title_step_asks_for_the_release_name_in_both_styles(self):
         await self.message("/start")
         for style in ("tfr", "tno"):
             await self.state.clear()
@@ -413,7 +456,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
             before = len(self.session.calls)
             await self.callback("build:superevent:wizard")
             texts = [c.text for c in self.session.calls[before:] if isinstance(c, (SendMessage, EditMessageText))]
-            self.assertTrue(any("Название суперэвента" in text for text in texts), style)
+            self.assertTrue(any("Название выпуска" in text for text in texts), style)
             self.assertFalse(any("Как назовем карточку" in text for text in texts), style)
 
     async def test_stamp_button_wizard_options_presets_and_document(self):
@@ -712,9 +755,8 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         # Existing users also see the notice once after upgrading.
         await self.db.touch_user(self.uid)
         await self.message("/start")
-        notices = [c for c in self.session.calls if isinstance(c, SendMessage) and "Рекомендуем подписаться" in c.text]
+        notices = [c for c in self.session.calls if isinstance(c, SendMessage) and "@Aurelia_Infobox" in c.text]
         self.assertEqual(len(notices), 1)
-        self.assertIn("(необязательно)", notices[0].text)
         self.assertIn("@Aurelia_Infobox", notices[0].text)
         self.assertIn("@AureliaAOH2", notices[0].text)
         self.assertTrue(await self.db.channels_recommended(self.uid))
@@ -722,7 +764,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         await self.db.init()
         await self.state.clear()
         await self.message("/start")
-        notices = [c for c in self.session.calls if isinstance(c, SendMessage) and "Рекомендуем подписаться" in c.text]
+        notices = [c for c in self.session.calls if isinstance(c, SendMessage) and "@Aurelia_Infobox" in c.text]
         self.assertEqual(len(notices), 1)
         await self.callback("compose:country")
         await self.callback("build:country:editor")
@@ -803,7 +845,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         page = await self.db.save_page(Page(self.uid + 1, "country", "Чужая"))
         await self.callback(f"group:p{page.id}:g:0:0")
         texts = [getattr(c, "text", "") for c in self.session.calls]
-        self.assertTrue(any("другому человеку" in text for text in texts if text))
+        self.assertTrue(any("нет в твоем списке" in text for text in texts if text))
 
     async def test_font_search_retries_and_returns_to_settings(self):
         preview = self.root / "preview_cached.png"

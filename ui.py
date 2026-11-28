@@ -10,6 +10,7 @@ from aiogram.types import (
     FSInputFile,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    InputMediaPhoto,
     KeyboardButton,
     Message,
     ReplyKeyboardMarkup,
@@ -20,12 +21,12 @@ from locales import tr
 from templates import TEMPLATES, Template
 from themes import THEMES
 
-CREATE = "Собрать карточку"
+CREATE = "Вики карточки"
 MY_PAGES = "Мои карточки"
 THEMES_BTN = "Оформление"
 SETTINGS = "Настройки"
-HELP = "Как пользоваться"
-STATS = "Счетчик карточек"
+HELP = "Справка"
+STATS = "Статистика"
 NEWS = "📰 Новость"
 SUPEREVENT = "🎮 HOI4 Карточка (бета)"
 T = TypeVar("T")
@@ -33,6 +34,7 @@ T = TypeVar("T")
 # типы с одной картинкой без своих полей
 TFR_SIMPLE_TYPES = frozenset({"news", "superevent", "mirotorets", "stamp"})
 SPECIAL_TYPES = frozenset({"news", "mirotorets"})
+WIKI_TYPES = ("country", "region", "person", "battle", "parliament", "mirotorets")
 NO_IMAGE_TYPES = frozenset()
 
 
@@ -44,9 +46,12 @@ def home_kb(has_draft: bool = False) -> InlineKeyboardMarkup:
     rows = []
     if has_draft:
         rows.append([ib("Продолжить черновик", "draft:resume")])
-    rows += [[ib("Собрать карточку", "nav:create")],
-             [ib("Мои карточки", "pages:list"), ib("Настройки", "nav:settings")],
-             [ib("Как пользоваться", "nav:help"), ib("Счетчик карточек", "nav:stats")]]
+    rows += [
+        [ib(CREATE, "nav:wiki")],
+        [ib("Газеты и HOI4", "nav:hoi4"), ib("Печати", "compose:stamp")],
+        [ib(MY_PAGES, "pages:list")],
+        [ib(SETTINGS, "nav:settings"), ib(HELP, "nav:help"), ib(STATS, "nav:stats")],
+    ]
     if has_draft:
         rows.append([ib("Удалить черновик", "draft:discard")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -68,7 +73,7 @@ def field_sections_kb(tpl: Template, data: dict, page_id: int | None = None) -> 
         rows.append([ib("Добавить поле", "draft:custom" if page_id is None else f"pa:{page_id}:custom"), ib("Добавить раздел", "draft:section" if page_id is None else f"pa:{page_id}:section")])
     if tpl.key == "superevent":
         rows.append([ib("Картинки", f"hoi4:media:{scope}"), ib("Оформление", f"hoi4:options:{scope}")])
-    rows.append([ib("Посмотреть карточку", "draft:back" if page_id is None else f"p:o:{page_id}"), ib("В меню", "menu:home")])
+    rows.append([ib("К карточке", "draft:back" if page_id is None else f"p:o:{page_id}"), ib("В меню", "menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -120,10 +125,17 @@ def main_menu() -> ReplyKeyboardMarkup:
     )
 
 
-def types_kb(*, admin: bool = False) -> InlineKeyboardMarkup:
-    ordinary = [ib(x.label, f"compose:{x.key}") for x in TEMPLATES.values() if x.key not in SPECIAL_TYPES and x.key != "news"]
+def types_kb(family: str = "all") -> InlineKeyboardMarkup:
+    if family == "hoi4":
+        return InlineKeyboardMarkup(inline_keyboard=[
+            [ib("Газета", "compose:news"), ib("Карточка HOI4", "compose:superevent")],
+            [ib("В меню", "menu:home")],
+        ])
+    keys = WIKI_TYPES if family == "wiki" else (k for k in TEMPLATES if k not in SPECIAL_TYPES)
+    ordinary = [ib(TEMPLATES[k].label, f"compose:{k}") for k in keys]
     rows = [ordinary[i:i + 2] for i in range(0, len(ordinary), 2)]
-    rows.append([ib("Еще форматы", "compose:more")])
+    if family == "all":
+        rows.append([ib("Еще форматы", "compose:more")])
     rows.append([ib("В меню", "menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -131,34 +143,34 @@ def types_kb(*, admin: bool = False) -> InlineKeyboardMarkup:
 def wizard_kb(can_back: bool = True, can_skip: bool = True) -> InlineKeyboardMarkup:
     row = []
     if can_back:
-        row.append(ib("Предыдущий шаг", "wiz:back"))
+        row.append(ib("Назад", "wiz:back"))
     if can_skip:
-        row.append(ib("Пока пропустить", "wiz:skip"))
+        row.append(ib("Пропустить", "wiz:skip"))
     rows = [row] if row else []
     if can_skip:
-        rows.append([ib("Дальше заполню сам", "compose:finish")])
-    rows.append([ib("Закрыть редактор", "menu:home")])
+        rows.append([ib("К проверке карточки", "compose:finish")])
+    rows.append([ib("Отложить в черновики", "menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def image_kb(count: int = 0, page_type: str = "") -> InlineKeyboardMarkup:
+def image_kb(count: int = 0, page_type: str = "", *, captions: bool = True) -> InlineKeyboardMarkup:
     rows = []
     single = page_type in TFR_SIMPLE_TYPES
     if count:
-        rows.append([ib(f"Готово ({count})", "img:done")])
+        rows.append([ib("Дальше", "img:done")])
         for i in range(count):
-            if single:
-                rows.append([ib("Убрать картинку", f"img:rm:{i}")])
+            if single or not captions:
+                rows.append([ib("Убрать" if single else f"Убрать {i + 1}", f"img:rm:{i}")])
             else:
                 rows.append(
                     [
                         ib(f"Подпись {i + 1}", f"img:cap:{i}"),
-                        ib(f"Убрать картинку {i + 1}", f"img:rm:{i}"),
+                        ib(f"Убрать {i + 1}", f"img:rm:{i}"),
                     ]
                 )
     else:
-        rows.append([ib("Пока без картинки" if single else "Пока без картинок", "img:done")])
-    rows += [[ib("Назад", "img:back")], [ib("Закрыть редактор", "menu:home")]]
+        rows.append([ib("Пропустить", "img:done")])
+    rows += [[ib("Назад", "img:back")], [ib("Отложить в черновики", "menu:home")]]
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -293,9 +305,9 @@ def olddoc_options_kb(
 
 def draft_kb(page_type: str | None = None, theme: str = "") -> InlineKeyboardMarkup:
     rows = [[ib("Сохранить карточку", "draft:save")],
-            [ib("Добавить или править", "draft:fields")],
-            [ib("Картинки", "hoi4:media:d" if page_type == "superevent" else "draft:image"), ib("Оформление", "hoi4:options:d" if page_type == "superevent" else "stamp:options:d" if page_type == "stamp" else "draft:theme")],
-            [ib("Скачать PNG", "draft:export"), ib("Забрать текст", "draft:text")]]
+            [ib("Изменить данные", "draft:fields")],
+            [ib("Иллюстрации", "hoi4:media:d" if page_type == "superevent" else "draft:image"), ib("Оформление", "hoi4:options:d" if page_type == "superevent" else "stamp:options:d" if page_type == "stamp" else "draft:theme")],
+            [ib("PNG", "draft:export"), ib("Текст", "draft:text")]]
     if page_type == "stamp":
         rows.insert(3, [ib("Шрифт печати", "stamp:fonts:d:0"), ib("Новая потертость", "stamp:reroll:d")])
         rows.insert(4, [ib("На документ", "stamp:document:d"), ib("Готовые штампы", "stamp:presets:d")])
@@ -303,15 +315,15 @@ def draft_kb(page_type: str | None = None, theme: str = "") -> InlineKeyboardMar
         rows.insert(3, [ib("Стороны и участники", "draft:sides")])
     if theme == "olddoc":
         rows.insert(3, [ib("Бумага и эффекты", "draft:olddoc")])
-    rows.append([ib("Закрыть редактор", "menu:home")])
+    rows.append([ib("Отложить в черновики", "menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def quick_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [ib("Посмотреть карточку", "quick:preview")],
-        [ib("Разобрать по разделам", "quick:fields"), ib("Оформление", "quick:theme")],
-        [ib("Забрать текст", "quick:text"), ib("Закрыть редактор", "menu:home")],
+        [ib("Посмотреть результат", "quick:preview")],
+        [ib("Изменить данные", "quick:fields"), ib("Оформление", "quick:theme")],
+        [ib("Текст", "quick:text"), ib("Отложить в черновики", "menu:home")],
     ])
 
 
@@ -391,10 +403,10 @@ def edit_value_kb(back: str, cancel: str = "menu:home") -> InlineKeyboardMarkup:
 
 
 def page_actions_kb(page_id: int, page_type: str | None = None, theme: str = "") -> InlineKeyboardMarkup:
-    rows = [[ib("Добавить или править", f"p:e:{page_id}")],
-            [ib("Картинки", f"hoi4:media:p{page_id}" if page_type == "superevent" else f"pa:{page_id}:image"), ib("Оформление", f"hoi4:options:p{page_id}" if page_type == "superevent" else f"stamp:options:p{page_id}" if page_type == "stamp" else f"p:t:{page_id}")],
-            [ib("Скачать PNG", f"p:x:{page_id}"), ib("Забрать текст", f"p:txt:{page_id}")],
-            [ib("Сделать копию", f"p:c:{page_id}"), ib("Удалить карточку", f"p:d:{page_id}")]]
+    rows = [[ib("Изменить данные", f"p:e:{page_id}")],
+            [ib("Иллюстрации", f"hoi4:media:p{page_id}" if page_type == "superevent" else f"pa:{page_id}:image"), ib("Оформление", f"hoi4:options:p{page_id}" if page_type == "superevent" else f"stamp:options:p{page_id}" if page_type == "stamp" else f"p:t:{page_id}")],
+            [ib("PNG", f"p:x:{page_id}"), ib("Текст", f"p:txt:{page_id}")],
+            [ib("Копировать", f"p:c:{page_id}"), ib("Удалить", f"p:d:{page_id}")]]
     if page_type == "stamp":
         rows.insert(2, [ib("Шрифт печати", f"stamp:fonts:p{page_id}:0"), ib("Новая потертость", f"stamp:reroll:p{page_id}")])
         rows.insert(3, [ib("На документ", f"stamp:document:p{page_id}"), ib("Готовые штампы", f"stamp:presets:p{page_id}")])
@@ -453,7 +465,7 @@ def pages_kb(pages: list[Page], offset: int = 0, has_more: bool = False) -> Inli
         nav.append(ib("Следующие", f"cards:{offset + 8}"))
     if nav:
         rows.append(nav)
-    rows += [[ib("Найти по названию", "cards:search"), ib("Собрать еще", "nav:create")], [ib("В меню", "menu:home")]]
+    rows += [[ib("Найти карточку", "cards:search"), ib("В меню", "menu:home")]]
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -547,10 +559,20 @@ async def send_png(
     caption: str,
     markup: InlineKeyboardMarkup | None = None,
     document: bool = False,
+    *,
+    replace: int | None = None,
+    parse_mode: str | None = None,
 ) -> Message:
-    f = FSInputFile(path)
     if document:
-        return await msg.answer_document(f, caption=caption[:1024], reply_markup=markup)
+        return await msg.answer_document(FSInputFile(path), caption=caption[:1024], reply_markup=markup)
+    if len(caption) > 1024 and parse_mode == "HTML":
+        from html import unescape
+        from re import sub
+
+        caption = unescape(sub(r"<[^>]+>", "", caption))
+        parse_mode = None
+    caption = caption[:1024]
+    f = FSInputFile(path)
     # Telegram photos flatten alpha; put a white page behind the preview only.
     # The download above continues to send the original transparent PNG.
     from PIL import Image
@@ -566,11 +588,21 @@ async def send_png(
                 f = BufferedInputFile(stream.getvalue(), filename="preview.png")
     except OSError:
         pass
+    if replace is not None and callable(getattr(msg.bot, "edit_message_media", None)):
+        try:
+            return await msg.bot.edit_message_media(
+                chat_id=msg.chat.id,
+                message_id=replace,
+                media=InputMediaPhoto(media=f, caption=caption, parse_mode=parse_mode),
+                reply_markup=markup,
+            )
+        except TelegramBadRequest:
+            pass
     try:
-        return await msg.answer_photo(f, caption=caption[:1024], reply_markup=markup)
+        return await msg.answer_photo(f, caption=caption, reply_markup=markup, parse_mode=parse_mode)
     except TelegramBadRequest:
         return await msg.answer_document(
-            FSInputFile(path), caption=caption[:1024], reply_markup=markup
+            FSInputFile(path), caption=caption, reply_markup=markup, parse_mode=parse_mode
         )
 
 

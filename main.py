@@ -19,12 +19,12 @@ TOKEN_ERROR = "Telegram отклонил BOT_TOKEN. Проверь токен в
 async def setup_telegram(bot: Bot) -> None:
     commands = [
         BotCommand(command="start", description="Главное меню"),
-        BotCommand(command="create", description="Создать карточку"),
+        BotCommand(command="create", description="Вики карточки"),
         BotCommand(command="my_pages", description="Мои карточки"),
         BotCommand(command="stats", description="Статистика"),
         BotCommand(command="settings", description="Настройки"),
-        BotCommand(command="help", description="Помощь"),
-        BotCommand(command="cancel", description="Отменить текущее действие"),
+        BotCommand(command="help", description="Справка"),
+        BotCommand(command="cancel", description="Свернуть редактор"),
     ]
 
     try:

@@ -93,7 +93,7 @@ def back_callback(scope):
     return "draft:back" if scope == "d" else f"p:o:{scope[1:]}"
 
 
-async def show_media(target, state, scope, data):
+async def show_media(target, state, scope, data, db, cfg, *, wizard=False):
     await state.set_state(NewPage.review if scope == "d" else None)
     await state.update_data(hoi4_upload_scope=None, hoi4_upload_role=None, hoi4_icon_query="")
     rows = []
@@ -107,15 +107,16 @@ async def show_media(target, state, scope, data):
             rows.append(row)
             row = [ib("Расположение", f"hoi4:crop:{scope}:{key}"), ib("Убрать", f"hoi4:remove:{scope}:{key}")]
         rows.append(row)
-    rows.append(
-        [ib("Посмотреть карточку", back_callback(scope)), ib("В меню", "menu:home")]
-    )
-    await flow_show(
-        target,
-        state,
-        '<b>Картинки HOI4</b>\nВыбери изображение\n\n"Из шаблона" - шаблонные значки',
-        InlineKeyboardMarkup(inline_keyboard=rows),
-    )
+    live = scope == "d" and (wizard or (await state.get_data()).get("wizard_stage") == "hoi4")
+    rows.append([ib("К проверке" if live else "К карточке", back_callback(scope)), ib("В меню", "menu:home")])
+    text = "Выбери место для изображения. Для идеологии и фокуса есть значки из шаблона"
+    markup = InlineKeyboardMarkup(inline_keyboard=rows)
+    if live:
+        from create_handlers import wizard_screen
+
+        await wizard_screen(target, state, db, cfg, text, markup, stage="hoi4")
+    else:
+        await flow_show(target, state, text, markup)
 
 
 @router.callback_query(F.data.startswith("hoi4:options:"))
@@ -190,14 +191,14 @@ async def choose_mode(q, state, db):
 
 
 @router.callback_query(F.data.startswith("hoi4:media:"))
-async def media_menu(q, state, db):
+async def media_menu(q, state, db, cfg):
     await q.answer()
     scope = q.data.rsplit(":", 1)[1]
     _, data = await target_data(scope, state, db, q.from_user.id)
     if data is None:
         return
     await ready_context(scope, state, db, q.from_user.id)
-    await show_media(q, state, scope, data)
+    await show_media(q, state, scope, data, db, cfg)
 
 
 async def show_icons(target, state, scope, role, data, offset=0):
@@ -294,7 +295,7 @@ async def clear_icon_query(q, state, db):
 
 
 @router.callback_query(F.data.startswith("hoi4:icon:"))
-async def choose_icon(q, state, db):
+async def choose_icon(q, state, db, cfg):
     _, _, scope, role, key = q.data.split(":")
     page, data = await target_data(scope, state, db, q.from_user.id)
     entry = catalog().get(key)
@@ -311,11 +312,11 @@ async def choose_icon(q, state, db):
     set_page_images(data, list(dict.fromkeys(roles.values())))
     await save_target(scope, state, db, page, data)
     await ready_context(scope, state, db, q.from_user.id)
-    await show_media(q, state, scope, data)
+    await show_media(q, state, scope, data, db, cfg)
 
 
 @router.callback_query(F.data.startswith("hoi4:upload:"))
-async def upload(q, state, db):
+async def upload(q, state, db, cfg):
     await q.answer()
     _, _, scope, role = q.data.split(":")
     _, data = await target_data(scope, state, db, q.from_user.id)
@@ -324,14 +325,14 @@ async def upload(q, state, db):
     await ready_context(scope, state, db, q.from_user.id)
     await state.update_data(hoi4_upload_scope=scope, hoi4_upload_role=role)
     await state.set_state(Hoi4Upload.wait)
-    await flow_show(
-        q,
-        state,
-        f"<b>{escape(media_roles(data)[role])}</b>\nОтправь изображение",
-        InlineKeyboardMarkup(
-            inline_keyboard=[[ib("К картинкам", f"hoi4:media:{scope}")]]
-        ),
-    )
+    text = f"<b>{escape(media_roles(data)[role])}</b>\nПришли изображение"
+    markup = InlineKeyboardMarkup(inline_keyboard=[[ib("К картинкам", f"hoi4:media:{scope}")]])
+    if scope == "d" and (await state.get_data()).get("wizard_stage") == "hoi4":
+        from create_handlers import wizard_screen
+
+        await wizard_screen(q, state, db, cfg, text, markup, stage="hoi4")
+    else:
+        await flow_show(q, state, text, markup)
 
 
 @router.message(Hoi4Upload.wait, F.photo | F.document)
@@ -370,7 +371,7 @@ async def receive_image(msg, state, db, cfg, bot):
     await save_target(scope, state, db, page, data)
     # Saved-card uploads must not leave an unrelated user's draft in this state.
     await state.set_state(NewPage.review if scope == "d" else None)
-    await show_media(msg, state, scope, data)
+    await show_media(msg, state, scope, data, db, cfg)
 
 
 @router.message(Hoi4Upload.wait, ~F.text.startswith("/"))
@@ -379,7 +380,7 @@ async def image_needed(msg):
 
 
 @router.callback_query(F.data.startswith("hoi4:remove:"))
-async def remove_image(q, state, db):
+async def remove_image(q, state, db, cfg):
     await q.answer()
     _, _, scope, role = q.data.split(":")
     page, data = await target_data(scope, state, db, q.from_user.id)
@@ -393,7 +394,7 @@ async def remove_image(q, state, db):
     set_page_images(data, list(dict.fromkeys(roles.values())))
     await save_target(scope, state, db, page, data)
     await ready_context(scope, state, db, q.from_user.id)
-    await show_media(q, state, scope, data)
+    await show_media(q, state, scope, data, db, cfg)
 
 
 async def is_hoi4_draft(event, state):
@@ -403,12 +404,12 @@ async def is_hoi4_draft(event, state):
 @router.callback_query(
     F.data.in_({"draft:image", "draft:theme", "quick:theme"}), is_hoi4_draft
 )
-async def legacy_draft_controls(q, state, db):
+async def legacy_draft_controls(q, state, db, cfg):
     await q.answer()
     _, data = await target_data("d", state, db, q.from_user.id)
     await ready_context("d", state, db, q.from_user.id)
     if q.data == "draft:image":
-        await show_media(q, state, "d", data)
+        await show_media(q, state, "d", data, db, cfg)
     else:
         await flow_show(
             q, state, "<b>HOI4 Карточка (бета)</b>\nВыбери стиль", style_kb("d")
@@ -416,7 +417,7 @@ async def legacy_draft_controls(q, state, db):
 
 
 @router.callback_query(F.data.regexp(r"^(pa:\d+:image|p:t:\d+)$"))
-async def legacy_page_controls(q, state, db):
+async def legacy_page_controls(q, state, db, cfg):
     parts = q.data.split(":")
     scope = "p" + (parts[1] if parts[0] == "pa" else parts[2])
     _, data = await target_data(scope, state, db, q.from_user.id)
@@ -425,7 +426,7 @@ async def legacy_page_controls(q, state, db):
     await q.answer()
     await ready_context(scope, state, db, q.from_user.id)
     if parts[0] == "pa":
-        await show_media(q, state, scope, data)
+        await show_media(q, state, scope, data, db, cfg)
     else:
         await flow_show(
             q, state, "<b>HOI4 Карточка (бета)</b>\nВыбери стиль", style_kb(scope)

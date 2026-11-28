@@ -70,6 +70,7 @@ class EditPage(StatesGroup):
 async def clear_flow(state: FSMContext, user_id: int, db: Db, cfg: Config) -> None:
     d = await state.get_data()
     safe_unlink(d.get("preview_path"), cfg.work_dir, "preview_")
+    safe_unlink(d.get("wizard_png"), cfg.work_dir, "preview_")
     data = d.get("page_data") or {}
     for path in list(page_images(data)) + list(map_images(data)):
         if await db.drop_unattached_media(path, user_id):
