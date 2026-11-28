@@ -85,6 +85,9 @@ class WikipediaBrowserTests(unittest.IsolatedAsyncioTestCase):
             fallback = render_pillow(page, tmp, "standard", Path(tmp) / "preview.png", False)
             with Image.open(fallback) as image:
                 self.assertGreater(image.width, 1_600)
+                col = [image.getpixel((image.width // 2, y)) for y in range(image.height)]
+                flag_bottom = len(col) - 1 - col[::-1].index((255, 204, 0))
+                self.assertLess(flag_bottom, col.index((200, 204, 209)))
             async with async_playwright() as pw:
                 try:
                     browser = await pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
@@ -106,7 +109,7 @@ class WikipediaBrowserTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(len(rules), 2)
                     self.assertEqual(rules[0], rules[1])
                     self.assertEqual(rules[0][1:], [1, "rgb(200, 204, 209)"])
-                    self.assertEqual(await tab.locator("header + .wiki-rule + .gallery img").count(), 1)
+                    self.assertEqual(await tab.locator(".gallery:has(img) + .wiki-rule + .wiki-columns").count(), 1)
                     png = Path(tmp) / "browser.png"
                     await tab.locator("#infobox").screenshot(path=png)
                     with Image.open(png) as image:

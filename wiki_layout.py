@@ -5,7 +5,7 @@ from templates import Field, Template
 ROWS_IN_COLUMN = 6
 COLUMN_WIDTH = 360
 COLUMN_GAP = 12
-WIDE_LAYOUT_VERSION = 3
+WIDE_LAYOUT_VERSION = 4
 WIKI_RULE_COLOR = "#c8ccd1"
 WIDE_TYPES = frozenset({"country", "region", "person", "battle"})
 

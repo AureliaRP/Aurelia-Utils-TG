@@ -1422,7 +1422,6 @@ def render_pillow(
     if horizontal:
         rule = Image.new("RGB", (inner_w, max(1, round(s))), WIKI_RULE_COLOR if theme.key == "light" else theme.border)
         spacing = Image.new("RGB", (inner_w, int(6 * s)), theme.panel)
-        blocks.extend((rule, spacing))
 
     row_index = 0
     flags1, flags2 = [], []
@@ -1459,6 +1458,8 @@ def render_pillow(
             if pic:
                 blocks.append(pic)
 
+    if horizontal:
+        blocks.extend((rule, spacing))
     if cols:
         blocks.append(_column_block(cols, inner_w, s, theme, flags1, flags2))
     if not horizontal and tpl.key != "battle":
