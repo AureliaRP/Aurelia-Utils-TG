@@ -1,0 +1,4772 @@
+[
+  {
+    "id": "tno_ideology_000",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Операизм",
+    "source_layer": "операизм",
+    "width": 108,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_001",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Стратократический коммунизм",
+    "source_layer": "стратократический коммунизм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_002",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Сталинизм",
+    "source_layer": "сталинизм",
+    "width": 109,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_003",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Революционный баасизм",
+    "source_layer": "революционный баасизм",
+    "width": 121,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_004",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Национал-коммунизм",
+    "source_layer": "национал-коммунизм",
+    "width": 109,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_005",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Марксизм-ленинизм",
+    "source_layer": "марксизм-ленинизм",
+    "width": 111,
+    "height": 110
+  },
+  {
+    "id": "tno_ideology_006",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Маоизм",
+    "source_layer": "маоизм",
+    "width": 111,
+    "height": 97
+  },
+  {
+    "id": "tno_ideology_007",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Учение Мао Цзэдуна",
+    "source_layer": "учение мао цзэдуна",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_008",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Левый коммунизм",
+    "source_layer": "левый коммунизм",
+    "width": 114,
+    "height": 99
+  },
+  {
+    "id": "tno_ideology_009",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Исламский марксизм",
+    "source_layer": "исламский марксизм",
+    "width": 111,
+    "height": 105
+  },
+  {
+    "id": "tno_ideology_010",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Большевизм",
+    "source_layer": "большевизм",
+    "width": 109,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_011",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Гармонизм (Эквестрия в войне)",
+    "source_layer": "гармонизм (EaW)",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_012",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Арабский коммунизм",
+    "source_layer": "арабский коммунизм",
+    "width": 112,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_013",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Автаркический марксизм",
+    "source_layer": "автаркический марксизм",
+    "width": 119,
+    "height": 110
+  },
+  {
+    "id": "tno_ideology_014",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Амазонизм",
+    "source_layer": "амазонизм",
+    "width": 111,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_015",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Коммунизм",
+    "source_layer": "коммунизм",
+    "width": 111,
+    "height": 112
+  },
+  {
+    "id": "tno_ideology_016",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Коммунизм",
+    "label": "Авторитарный социализм (старый значок)",
+    "source_layer": "авторитарный социализм (outdated)",
+    "width": 112,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_017",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Утопический социализм",
+    "source_layer": "утопический социализм",
+    "width": 111,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_018",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Утопический социализм (старый значок)",
+    "source_layer": "утопический социализм (outdated)",
+    "width": 109,
+    "height": 95
+  },
+  {
+    "id": "tno_ideology_019",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Ультравизионерский социализм (синий)",
+    "source_layer": "ультра-дальновидный социализм (синий)",
+    "width": 109,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_020",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Ультравизионерский социализм (розовый)",
+    "source_layer": "ультра-дальновидный социализм (розовый)",
+    "width": 109,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_021",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Синдикализм",
+    "source_layer": "синдикализм ",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_022",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Революционный фронт",
+    "source_layer": "революционный фронт",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_023",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Реформистский социализм",
+    "source_layer": "реформистский социализм",
+    "width": 111,
+    "height": 103
+  },
+  {
+    "id": "tno_ideology_024",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Пан-африканизм",
+    "source_layer": "пан-африканизм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_025",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Неокоммунизм",
+    "source_layer": "неокоммунизм",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_026",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Насеризм",
+    "source_layer": "насеризм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_027",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Левый национализм",
+    "source_layer": "левый национализм",
+    "width": 111,
+    "height": 98
+  },
+  {
+    "id": "tno_ideology_028",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Геваризм",
+    "source_layer": "геваризм",
+    "width": 121,
+    "height": 97
+  },
+  {
+    "id": "tno_ideology_029",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Христианский социализм",
+    "source_layer": "христианский социализм",
+    "width": 111,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_030",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Баасизм",
+    "source_layer": "баасизм",
+    "width": 113,
+    "height": 102
+  },
+  {
+    "id": "tno_ideology_031",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Анархо-коммунизм",
+    "source_layer": "анархо-коммунизм",
+    "width": 109,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_032",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Аграрный социализм",
+    "source_layer": "аграрный социализм",
+    "width": 111,
+    "height": 91
+  },
+  {
+    "id": "tno_ideology_033",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Африканский социализм",
+    "source_layer": "африканский социализм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_034",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Социализм",
+    "source_layer": "социализм",
+    "width": 103,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_035",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Социализм",
+    "label": "Либертарианский социализм (старый значок)",
+    "source_layer": "либертарианский социализм (outdated)",
+    "width": 93,
+    "height": 110
+  },
+  {
+    "id": "tno_ideology_036",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Западный прогрессизм",
+    "source_layer": "западный прогрессизм",
+    "width": 110,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_037",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Социальный радикализм",
+    "source_layer": "социальный радикализм",
+    "width": 111,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_038",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Социал-демократия",
+    "source_layer": "социал-демократия",
+    "width": 110,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_039",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Народный фронт",
+    "source_layer": "народный фронт",
+    "width": 111,
+    "height": 98
+  },
+  {
+    "id": "tno_ideology_040",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Либеральный социализм",
+    "source_layer": "либеральный социализм",
+    "width": 120,
+    "height": 123
+  },
+  {
+    "id": "tno_ideology_041",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Левый популизм",
+    "source_layer": "левый популизм",
+    "width": 105,
+    "height": 112
+  },
+  {
+    "id": "tno_ideology_042",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Левый аграризм",
+    "source_layer": "левый аграризм ",
+    "width": 110,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_043",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Левый кемализм",
+    "source_layer": "левый кемализм",
+    "width": 112,
+    "height": 113
+  },
+  {
+    "id": "tno_ideology_044",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Лейбористский сионизм",
+    "source_layer": "лейбористкий сионизм",
+    "width": 111,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_045",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Восточный прогрессивизм",
+    "source_layer": "восточный прогрессивизм",
+    "width": 110,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_046",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Демократический социализм",
+    "source_layer": "демократический социализм",
+    "width": 111,
+    "height": 97
+  },
+  {
+    "id": "tno_ideology_047",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Прогрессивизм",
+    "source_layer": "прогрессивизм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_048",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Социал-демократия (старый значок) - вариант 1",
+    "source_layer": "социал-демократия (outdated)",
+    "width": 111,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_049",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Прогрессивизм",
+    "label": "Социал-демократия (старый значок) - вариант 2",
+    "source_layer": "социал-демократия (outdated)",
+    "width": 110,
+    "height": 97
+  },
+  {
+    "id": "tno_ideology_050",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Рыночный либерализм - вариант 1",
+    "source_layer": "рыночный либерализм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_051",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Ревизионистский сионизм - вариант 1",
+    "source_layer": "ревизионистский сионизм",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_052",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Прогрессивный либерализм",
+    "source_layer": "прогрессивный либерализм",
+    "width": 116,
+    "height": 118
+  },
+  {
+    "id": "tno_ideology_053",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Национал-либерализм",
+    "source_layer": "национал-либерализм",
+    "width": 111,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_054",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Либеральный радикализм",
+    "source_layer": "либеральный радикализм",
+    "width": 111,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_055",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Либеральный аграризм",
+    "source_layer": "либеральный аграризм",
+    "width": 111,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_056",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Династический либерализм (Кеннеди)",
+    "source_layer": "династический либерализм (Кеннеди)",
+    "width": 110,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_057",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Династический либерализм (Джонсон)",
+    "source_layer": "династический либерализм (lbj)",
+    "width": 111,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_058",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Династический либерализм (Кирк)",
+    "source_layer": "династический либерализм (кирк)",
+    "width": 111,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_059",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Династический либерализм (Габор)",
+    "source_layer": "династический либерализм (габор)",
+    "width": 120,
+    "height": 103
+  },
+  {
+    "id": "tno_ideology_060",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Династический либерализм (Чеп)",
+    "source_layer": "династический либерализм (чеп)",
+    "width": 110,
+    "height": 99
+  },
+  {
+    "id": "tno_ideology_061",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Классический либерализм",
+    "source_layer": "классический либерализм",
+    "width": 120,
+    "height": 122
+  },
+  {
+    "id": "tno_ideology_062",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Христианский прогрессизм (старый значок)",
+    "source_layer": "христианский прогрессизм (outdated)",
+    "width": 111,
+    "height": 105
+  },
+  {
+    "id": "tno_ideology_063",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Христианский либерализм",
+    "source_layer": "христианский либерализм",
+    "width": 115,
+    "height": 118
+  },
+  {
+    "id": "tno_ideology_064",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Либерализм",
+    "source_layer": "либерализм",
+    "width": 110,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_065",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либерализм",
+    "label": "Либеральная демократия (старый значок)",
+    "source_layer": "либеральная демократия (outdated)",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_066",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Общие",
+    "label": "Рыночный либерализм (старый значок)",
+    "source_layer": "рыночный либерализм (outdated)",
+    "width": 106,
+    "height": 107
+  },
+  {
+    "id": "tno_ideology_067",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либеральный консерватизм",
+    "label": "Христианская демократия",
+    "source_layer": "христианская демократия",
+    "width": 111,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_068",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либеральный консерватизм",
+    "label": "Рыночный либерализм - вариант 2",
+    "source_layer": "рыночный либерализм",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_069",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либеральный консерватизм",
+    "label": "Зонтичная партия",
+    "source_layer": "зонтичная партия",
+    "width": 110,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_070",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Либеральный консерватизм",
+    "label": "Либеральный консерватизм - вариант 1",
+    "source_layer": "либеральный коснерватизм",
+    "width": 110,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_071",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Тихий консерватизм",
+    "source_layer": "тихий консерватизм",
+    "width": 111,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_072",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Урбанистический популизм",
+    "source_layer": "урбанистический популизм",
+    "width": 111,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_073",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Ревизионистский сионизм - вариант 2",
+    "source_layer": "ревизионистский сионизм",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_074",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Популистский консерватизм",
+    "source_layer": "популистский консерватизм",
+    "width": 111,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_075",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Патерналистский консерватизм",
+    "source_layer": "патерналистский консерватизм",
+    "width": 111,
+    "height": 95
+  },
+  {
+    "id": "tno_ideology_076",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Либеральный консерватизм - вариант 2",
+    "source_layer": "либеральный консерватизм",
+    "width": 110,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_077",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Природный консерватизм",
+    "source_layer": "природный консерватизм",
+    "width": 110,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_078",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Исламская демократия",
+    "source_layer": "исламская демократия",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_079",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Консерватизм свободного рынка",
+    "source_layer": "консерватизм свободного рынка",
+    "width": 110,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_080",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Христианский консерватизм",
+    "source_layer": "христианский консерватизм",
+    "width": 111,
+    "height": 107
+  },
+  {
+    "id": "tno_ideology_081",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Аграризм",
+    "source_layer": "аграризм",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_082",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Консерватизм",
+    "source_layer": "консерватизм",
+    "width": 112,
+    "height": 100
+  },
+  {
+    "id": "tno_ideology_083",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Консерватизм",
+    "label": "Консервативная демократия (старый значок)",
+    "source_layer": "консервативная демократия (outdated)",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_084",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Сюньчжэн",
+    "source_layer": "сюньчжэн",
+    "width": 111,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_085",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Переходная демократия",
+    "source_layer": "переходная демократия",
+    "width": 138,
+    "height": 147
+  },
+  {
+    "id": "tno_ideology_086",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Стратократия",
+    "source_layer": "стратократия",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_087",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Солидаризм",
+    "source_layer": "солидаризм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_088",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Социал-национализм",
+    "source_layer": "социал-национализм",
+    "width": 107,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_089",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Социальный кредит",
+    "source_layer": "социальный кредит",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_090",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Полуконституционная монархия",
+    "source_layer": "полуконституционная монархия ",
+    "width": 110,
+    "height": 105
+  },
+  {
+    "id": "tno_ideology_091",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Правый популизм",
+    "source_layer": "правый популизм",
+    "width": 110,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_092",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Временное правительство - вариант 1",
+    "source_layer": "временное правительство",
+    "width": 111,
+    "height": 100
+  },
+  {
+    "id": "tno_ideology_093",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Пужадизм",
+    "source_layer": "пужадизм",
+    "width": 130,
+    "height": 140
+  },
+  {
+    "id": "tno_ideology_094",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Перонизм",
+    "source_layer": "перонизм ",
+    "width": 110,
+    "height": 103
+  },
+  {
+    "id": "tno_ideology_095",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Палеоконсерватизм",
+    "source_layer": "палеоконсерватизм",
+    "width": 125,
+    "height": 119
+  },
+  {
+    "id": "tno_ideology_096",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Олигархия",
+    "source_layer": "олигархия ",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_097",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Неоконсерватизм",
+    "source_layer": "неоконсерватизм ",
+    "width": 110,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_098",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Национал-консерватизм",
+    "source_layer": "национал-консерватизм",
+    "width": 107,
+    "height": 107
+  },
+  {
+    "id": "tno_ideology_099",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Военный мандат",
+    "source_layer": "военный мандат",
+    "width": 110,
+    "height": 95
+  },
+  {
+    "id": "tno_ideology_100",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Левый корпоративизм",
+    "source_layer": "левый корпоративизм",
+    "width": 110,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_101",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Кемализм",
+    "source_layer": "кемализм ",
+    "width": 110,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_102",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Однопартийная демократия",
+    "source_layer": "однопартийная демократия",
+    "width": 110,
+    "height": 95
+  },
+  {
+    "id": "tno_ideology_103",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Диксикратия",
+    "source_layer": "диксикратия",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_104",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Корпоративный патернализм",
+    "source_layer": "корпоративный патернализм",
+    "width": 110,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_105",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Контролируемая демократия",
+    "source_layer": "контролируемая демократия",
+    "width": 112,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_106",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Анократия",
+    "source_layer": "анократия",
+    "width": 110,
+    "height": 102
+  },
+  {
+    "id": "tno_ideology_107",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Патернализм",
+    "source_layer": "патернализм",
+    "width": 110,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_108",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Патернализм",
+    "label": "Авторитарная демократия (старый значок)",
+    "source_layer": "авторитарная демократия (outdated)",
+    "width": 112,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_109",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Власть военных правителей",
+    "source_layer": "варлодизм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_110",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Авангардный анархизм",
+    "source_layer": "авангардный анархизм",
+    "width": 110,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_111",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Деспотическая теократия",
+    "source_layer": "деспотическая теократия",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_112",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Персоналистическая диктатура",
+    "source_layer": "персоналистическая диктатура",
+    "width": 110,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_113",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Партизанское движение",
+    "source_layer": "партизанское движение",
+    "width": 111,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_114",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Папство",
+    "source_layer": "папство ",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_115",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Нео-баасизм",
+    "source_layer": "нео-баасизм",
+    "width": 111,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_116",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Военная хунта",
+    "source_layer": "военная хунта",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_117",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Управленческое государство",
+    "source_layer": "управленческое состояние",
+    "width": 118,
+    "height": 117
+  },
+  {
+    "id": "tno_ideology_118",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Временное правительство - вариант 2",
+    "source_layer": "временное правительство",
+    "width": 111,
+    "height": 98
+  },
+  {
+    "id": "tno_ideology_119",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Национал-католицизм",
+    "source_layer": "национал-католицизм",
+    "width": 118,
+    "height": 100
+  },
+  {
+    "id": "tno_ideology_120",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Евразийство - вариант 1",
+    "source_layer": "евразийство",
+    "width": 121,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_121",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Корпоратократия",
+    "source_layer": "корпоратократия",
+    "width": 111,
+    "height": 90
+  },
+  {
+    "id": "tno_ideology_122",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Колониальное правительство",
+    "source_layer": "колониальное правительство",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_123",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Гражданская диктатура",
+    "source_layer": "гражданская диктатура",
+    "width": 114,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_124",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Аристократический консерватизм",
+    "source_layer": "аристократический консерватизм",
+    "width": 117,
+    "height": 102
+  },
+  {
+    "id": "tno_ideology_125",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Абсолютная монархия",
+    "source_layer": "абсолютная монархия",
+    "width": 121,
+    "height": 105
+  },
+  {
+    "id": "tno_ideology_126",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Деспотизм - вариант 1",
+    "source_layer": "деспотизм",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_127",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Деспотизм",
+    "label": "Деспотизм (старый значок)",
+    "source_layer": "деспотизм (outdated)",
+    "width": 96,
+    "height": 107
+  },
+  {
+    "id": "tno_ideology_128",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Ультрамилитаризм",
+    "source_layer": "ультрамилитаризм",
+    "width": 111,
+    "height": 97
+  },
+  {
+    "id": "tno_ideology_129",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Славяно-арийское учение",
+    "source_layer": "славяно-арийзм",
+    "width": 111,
+    "height": 101
+  },
+  {
+    "id": "tno_ideology_130",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Реакционный национализм",
+    "source_layer": "реакционный национализм",
+    "width": 165,
+    "height": 117
+  },
+  {
+    "id": "tno_ideology_131",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Фундаментализм",
+    "source_layer": "фундаментализм ",
+    "width": 115,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_132",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Евразийство - вариант 2",
+    "source_layer": "евразийство ",
+    "width": 121,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_133",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Деспотизм - вариант 2",
+    "source_layer": "деспотизм",
+    "width": 121,
+    "height": 118
+  },
+  {
+    "id": "tno_ideology_134",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Ультранационализм",
+    "source_layer": "ультранационализм ",
+    "width": 111,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_135",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Ультранационализм",
+    "label": "Ультранационализм (старый значок)",
+    "source_layer": "ультранационализм  (outdated)",
+    "width": 100,
+    "height": 99
+  },
+  {
+    "id": "tno_ideology_136",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Денгизм",
+    "source_layer": "денгизм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_137",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Сансеполкризм",
+    "source_layer": "сансеполкризм",
+    "width": 110,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_138",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Революционный национализм",
+    "source_layer": "революционный национализм",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_139",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Реформированный национал-социализм",
+    "source_layer": "реформированный национал-социализм",
+    "width": 110,
+    "height": 107
+  },
+  {
+    "id": "tno_ideology_140",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Реформированная бюрократия",
+    "source_layer": "реформированная бюрократия",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_141",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Пролетарский национализм",
+    "source_layer": "пролетарский национализм",
+    "width": 110,
+    "height": 110
+  },
+  {
+    "id": "tno_ideology_142",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Национал-синдикализм",
+    "source_layer": "национал-синдикализм",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_143",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Ордосоциализм",
+    "source_layer": "ордосоциализм",
+    "width": 131,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_144",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Неофашизм",
+    "source_layer": "неофашизм",
+    "width": 108,
+    "height": 103
+  },
+  {
+    "id": "tno_ideology_145",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Интегрализм",
+    "source_layer": "интегрализм",
+    "width": 114,
+    "height": 112
+  },
+  {
+    "id": "tno_ideology_146",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Фашистский популизм",
+    "source_layer": "фашистский популизм",
+    "width": 111,
+    "height": 105
+  },
+  {
+    "id": "tno_ideology_147",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Фашистский мистицизм",
+    "source_layer": "фашистский мистицизм",
+    "width": 111,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_148",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Фалангизм",
+    "source_layer": "фалангизм",
+    "width": 111,
+    "height": 105
+  },
+  {
+    "id": "tno_ideology_149",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Церковный национализм",
+    "source_layer": "церковный национализм",
+    "width": 120,
+    "height": 118
+  },
+  {
+    "id": "tno_ideology_150",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Корпоративизм",
+    "source_layer": "корпоративизм",
+    "width": 112,
+    "height": 105
+  },
+  {
+    "id": "tno_ideology_151",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Корпоративный этатизм",
+    "source_layer": "корпоративный этатизм",
+    "width": 112,
+    "height": 99
+  },
+  {
+    "id": "tno_ideology_152",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Фашизм",
+    "source_layer": "фашизм",
+    "width": 111,
+    "height": 111
+  },
+  {
+    "id": "tno_ideology_153",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Фашизм",
+    "label": "Фашизм (старый значок)",
+    "source_layer": "фашизм (outdated)",
+    "width": 108,
+    "height": 100
+  },
+  {
+    "id": "tno_ideology_154",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Технократический нацизм",
+    "source_layer": "технократический нацизм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_155",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Стратократический корпоративизм",
+    "source_layer": "стратократический корпоративизм",
+    "width": 120,
+    "height": 109
+  },
+  {
+    "id": "tno_ideology_156",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Стратократический нацизм",
+    "source_layer": "стратократический нацизм",
+    "width": 110,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_157",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Спартанизм",
+    "source_layer": "спартанизм",
+    "width": 111,
+    "height": 110
+  },
+  {
+    "id": "tno_ideology_158",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Революционный нацизм",
+    "source_layer": "революционный нацизм",
+    "width": 111,
+    "height": 110
+  },
+  {
+    "id": "tno_ideology_159",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Идиосинкратический нацизм",
+    "source_layer": "идиосинкратический нацизм",
+    "width": 111,
+    "height": 106
+  },
+  {
+    "id": "tno_ideology_160",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Клерикальный фашизм",
+    "source_layer": "клерикальный фашизм",
+    "width": 96,
+    "height": 97
+  },
+  {
+    "id": "tno_ideology_161",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Национал-социализм",
+    "source_layer": "национал-социализм",
+    "width": 111,
+    "height": 104
+  },
+  {
+    "id": "tno_ideology_162",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Национал-социализм",
+    "label": "Национал-социализм (старый значок)",
+    "source_layer": "национал-социализм (outdated)",
+    "width": 111,
+    "height": 99
+  },
+  {
+    "id": "tno_ideology_163",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Эзотерический нацизм",
+    "label": "Имперский культ",
+    "source_layer": "имперский культ",
+    "width": 111,
+    "height": 96
+  },
+  {
+    "id": "tno_ideology_164",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Эзотерический нацизм",
+    "label": "Глубокая экология нацизма",
+    "source_layer": "глубокая экология нацизма",
+    "width": 104,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_165",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Эзотерический нацизм",
+    "label": "Бургундская система",
+    "source_layer": "бургундская система",
+    "width": 111,
+    "height": 108
+  },
+  {
+    "id": "tno_ideology_166",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Эзотерический нацизм",
+    "label": "Бургундская система (старый значок)",
+    "source_layer": "бургундская система (outdated)",
+    "width": 111,
+    "height": 102
+  },
+  {
+    "id": "tno_ideology_167",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Эзотерический нацизм",
+    "label": "Аграрный спартанизм",
+    "source_layer": "аграрный спартанизм",
+    "width": 111,
+    "height": 107
+  },
+  {
+    "id": "tno_ideology_168",
+    "style": "tno",
+    "role": "ideology",
+    "category": "Эзотерический нацизм",
+    "label": "Эзотерический нацизм",
+    "source_layer": "эзотерический нацизм",
+    "width": 110,
+    "height": 104
+  },
+  {
+    "id": "tno_focus_000",
+    "style": "tno",
+    "role": "focus",
+    "category": "Фокусы",
+    "label": "Фокус не выбран",
+    "source_layer": "национальный фокус не выбран",
+    "width": 142,
+    "height": 116
+  },
+  {
+    "id": "tfr_ideology_000",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ваххабизм",
+    "source_layer": "wahabi",
+    "width": 58,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_001",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Учение Владимира Жириновского",
+    "source_layer": "vladimir_zhirinovsky_thought",
+    "width": 57,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_002",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Администрация очищения - вариант 1",
+    "source_layer": "USG_purification_administration",
+    "width": 54,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_003",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная хунта - вариант 1",
+    "source_layer": "USB_military_junta",
+    "width": 54,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_004",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультранационализм - вариант 1",
+    "source_layer": "ultranationalism_USB",
+    "width": 58,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_005",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультранационализм (Россия)",
+    "source_layer": "ultranationalism_SOV",
+    "width": 54,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_006",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультранационализм (Германия)",
+    "source_layer": "ultranationalism_GER",
+    "width": 54,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_007",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультранационализм - вариант 2",
+    "source_layer": "ultranationalism_FAF",
+    "width": 57,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_008",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультранационализм - вариант 3",
+    "source_layer": "ultranationalism",
+    "width": 56,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_009",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм - вариант 1",
+    "source_layer": "ultra_conservatism_PTF",
+    "width": 53,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_010",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм (Россия)",
+    "source_layer": "ultra_conservatism_SOV",
+    "width": 53,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_011",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм - вариант 2",
+    "source_layer": "ultra_conservatism_USC",
+    "width": 54,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_012",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Теократия - вариант 1",
+    "source_layer": "theocracy",
+    "width": 55,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_013",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Теократия - вариант 2",
+    "source_layer": "theocracy_IKA",
+    "width": 53,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_014",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Теократия - вариант 3",
+    "source_layer": "theocracy_LDS",
+    "width": 55,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_015",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Тотализм",
+    "source_layer": "totalism",
+    "width": 53,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_016",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Тотализм (Китай)",
+    "source_layer": "totalism_PRC",
+    "width": 55,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_017",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Технократия (Китай)",
+    "source_layer": "technocracy_PRC",
+    "width": 52,
+    "height": 53
+  },
+  {
+    "id": "tfr_ideology_018",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Балтийский социальный либерализм",
+    "source_layer": "social_liberal_baltic",
+    "width": 53,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_019",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социальный либерализм",
+    "source_layer": "social_liberal_group",
+    "width": 48,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_020",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-патриотизм",
+    "source_layer": "social_patriotism",
+    "width": 55,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_021",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-патриотизм (Аргентина)",
+    "source_layer": "social_patriotism_ARG",
+    "width": 54,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_022",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия - вариант 1",
+    "source_layer": "sovereign_democracy",
+    "width": 55,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_023",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия, авторитарный вариант (Франция)",
+    "source_layer": "sovereign_democracy_auth_dem_FRA",
+    "width": 57,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_024",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия, авторитарный вариант",
+    "source_layer": "sovereign_democracy_auth_dem_IRA",
+    "width": 61,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_025",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия, авторитарный вариант (Турция)",
+    "source_layer": "sovereign_democracy_auth_dem_TUR",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_026",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия - вариант 2",
+    "source_layer": "sovereign_democracy_FAF",
+    "width": 59,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_027",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия (Франция)",
+    "source_layer": "sovereign_democracy_FRA",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_028",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия, левая социал-демократия",
+    "source_layer": "sovereign_democracy_left_socdem",
+    "width": 54,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_029",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия, левая социал-демократия (Франция)",
+    "source_layer": "sovereign_democracy_left_socdem_FRA",
+    "width": 56,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_030",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия, либеральный вариант",
+    "source_layer": "sovereign_democracy_liberal",
+    "width": 55,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_031",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Суверенная демократия (Украина)",
+    "source_layer": "sovereign_democracy_UKR",
+    "width": 57,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_032",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Штрассеризм",
+    "source_layer": "strasserism",
+    "width": 55,
+    "height": 52
+  },
+  {
+    "id": "tfr_ideology_033",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Контролируемая демократия, либеральный вариант",
+    "source_layer": "supervised_democracy_liberal",
+    "width": 55,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_034",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Сирийский баасизм",
+    "source_layer": "Syrian_baathism",
+    "width": 57,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_035",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Сирийский баасизм (Сирия)",
+    "source_layer": "Syrian_baathism_SYR",
+    "width": 55,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_036",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Технократия",
+    "source_layer": "technocracy",
+    "width": 55,
+    "height": 54
+  },
+  {
+    "id": "tfr_ideology_037",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Троцкизм",
+    "source_layer": "trotskyism",
+    "width": 56,
+    "height": 53
+  },
+  {
+    "id": "tfr_ideology_038",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Троцкизм (Япония)",
+    "source_layer": "trotskyism_JAP",
+    "width": 55,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_039",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм - вариант 3",
+    "source_layer": "ultra_conservatism",
+    "width": 59,
+    "height": 54
+  },
+  {
+    "id": "tfr_ideology_040",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм (Великобритания)",
+    "source_layer": "ultra_conservatism_ENG",
+    "width": 54,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_041",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм (Франция)",
+    "source_layer": "ultra_conservatism_FRA",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_042",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм (Япония)",
+    "source_layer": "ultra_conservatism_JAP",
+    "width": 57,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_043",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Ультраконсерватизм - вариант 4",
+    "source_layer": "ultra_conservatism_NOV",
+    "width": 56,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_044",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый анархизм - вариант 1",
+    "source_layer": "right_anarchism",
+    "width": 61,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_045",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый анархизм - вариант 2",
+    "source_layer": "right_anarchism_SOL",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_046",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый центризм",
+    "source_layer": "right_centrist",
+    "width": 61,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_047",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый центризм (Япония)",
+    "source_layer": "right_centrist_JAP",
+    "width": 56,
+    "height": 54
+  },
+  {
+    "id": "tfr_ideology_048",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правое либертарианство",
+    "source_layer": "right_libertarianism_USC",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_049",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый популизм - вариант 1",
+    "source_layer": "right_populism",
+    "width": 60,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_050",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый популизм (Израиль)",
+    "source_layer": "right_populism_ISR",
+    "width": 56,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_051",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый популизм (Япония)",
+    "source_layer": "right_populism_JAP",
+    "width": 55,
+    "height": 54
+  },
+  {
+    "id": "tfr_ideology_052",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый популизм (Сербия)",
+    "source_layer": "right_populism_SER",
+    "width": 59,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_053",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый популизм (США)",
+    "source_layer": "right_populism_USA",
+    "width": 58,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_054",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Правый популизм - вариант 2",
+    "source_layer": "right_populism_USC",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_055",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Русский монархический консерватизм",
+    "source_layer": "russian_monarchist_conservative",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_056",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Русский синкретизм",
+    "source_layer": "russian_syncrantism",
+    "width": 56,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_057",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Салафизм",
+    "source_layer": "salafi",
+    "width": 59,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_058",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-демократия (Турция)",
+    "source_layer": "social_democracy_TUR",
+    "width": 58,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_059",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-демократия",
+    "source_layer": "social_democrat_group",
+    "width": 62,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_060",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-фашизм",
+    "source_layer": "social_fascism",
+    "width": 57,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_061",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-фашизм (Африка)",
+    "source_layer": "social_fascism_Africa",
+    "width": 55,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_062",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-фашизм (Великобритания)",
+    "source_layer": "social_fascism_ENG",
+    "width": 59,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_063",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм - вариант 1",
+    "source_layer": "reformist_socialism_UK2",
+    "width": 61,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_064",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-либеральный центризм",
+    "source_layer": "USB_Soclib_Centrism",
+    "width": 56,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_065",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм - вариант 2",
+    "source_layer": "reformist_socialism_ROJ",
+    "width": 56,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_066",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Радикальный национализм - вариант 1",
+    "source_layer": "radical_nationalism_PAL",
+    "width": 51,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_067",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Радикальный национализм - вариант 2",
+    "source_layer": "radical_nationalism_TNM",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_068",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм - вариант 3",
+    "source_layer": "reformist_socialism",
+    "width": 57,
+    "height": 53
+  },
+  {
+    "id": "tfr_ideology_069",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм - вариант 4",
+    "source_layer": "reformist_socialism_APA",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_070",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм (Великобритания)",
+    "source_layer": "reformist_socialism_ENG",
+    "width": 61,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_071",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм (Франция)",
+    "source_layer": "reformist_socialism_FRA",
+    "width": 59,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_072",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм - вариант 5",
+    "source_layer": "reformist_socialism_MOL",
+    "width": 60,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_073",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Реформистский социализм (Китай)",
+    "source_layer": "reformist_socialism_PRC",
+    "width": 58,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_074",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Прогрессивизм - вариант 1",
+    "source_layer": "progressivism_USB",
+    "width": 59,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_075",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Администрация очищения - вариант 2",
+    "source_layer": "purification_administration",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_076",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Путинизм",
+    "source_layer": "putinism",
+    "width": 54,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_077",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Консервативный путинизм",
+    "source_layer": "putinism_conservative",
+    "width": 56,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_078",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Путинизм, национал-социалистический вариант",
+    "source_layer": "Putinism_Natsoc",
+    "width": 53,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_079",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Социал-демократический путинизм",
+    "source_layer": "putinism_social_democrat",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_080",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Радикальный национализм - вариант 3",
+    "source_layer": "radical_nationalism",
+    "width": 59,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_081",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Радикальный национализм (Африка)",
+    "source_layer": "radical_nationalism_Africa",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_082",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Олигархия - вариант 1",
+    "source_layer": "Oligarchist_TRA",
+    "width": 62,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_083",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический либерализм",
+    "source_layer": "patriotic_liberalism",
+    "width": 58,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_084",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотическая меритократия",
+    "source_layer": "patriotic_meritocracy",
+    "width": 59,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_085",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический популизм - вариант 1",
+    "source_layer": "patriotic_populism",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_086",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический популизм (Франция)",
+    "source_layer": "patriotic_populism_fra",
+    "width": 64,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_087",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический популизм - вариант 2",
+    "source_layer": "patriotic_populism_tra",
+    "width": 65,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_088",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический социализм - вариант 1",
+    "source_layer": "patriotic_socialism",
+    "width": 61,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_089",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический социализм (Италия)",
+    "source_layer": "patriotic_socialism_ITA",
+    "width": 56,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_090",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический социализм (Китай)",
+    "source_layer": "patriotic_socialism_PRC",
+    "width": 57,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_091",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический социализм (Россия)",
+    "source_layer": "patriotic_socialism_SOV",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_092",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический социализм - вариант 2",
+    "source_layer": "patriotic_socialism_SWZ",
+    "width": 54,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_093",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Постлевый анархизм - вариант 1",
+    "source_layer": "post_leftism",
+    "width": 49,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_094",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Постлевый анархизм - вариант 2",
+    "source_layer": "post_leftism_EST",
+    "width": 55,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_095",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Постлевый анархизм (Германия)",
+    "source_layer": "post_leftism_GER",
+    "width": 60,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_096",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Прогрессивизм - вариант 2",
+    "source_layer": "progressivism",
+    "width": 60,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_097",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Прогрессивизм (Великобритания)",
+    "source_layer": "progressivism_ENG",
+    "width": 59,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_098",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Прогрессивизм (Франция)",
+    "source_layer": "progressivism_FRA",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_099",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Прогрессивизм (Германия)",
+    "source_layer": "progressivism_GER",
+    "width": 58,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_100",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Радикальный национализм - вариант 4",
+    "source_layer": "radical_nationalism_IRA",
+    "width": 60,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_101",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Радикальный национализм - вариант 5",
+    "source_layer": "radical_nationalism_LOS",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_102",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неолиберализм (Россия)",
+    "source_layer": "neoliberalism_SOV",
+    "width": 53,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_103",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неолиберализм (Украина)",
+    "source_layer": "neoliberalism_UKR",
+    "width": 56,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_104",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неолиберализм - вариант 1",
+    "source_layer": "neoliberalism_UOA",
+    "width": 56,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_105",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неолиберализм (США)",
+    "source_layer": "neoliberalism_USA",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_106",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неонацизм (Германия)",
+    "source_layer": "neonazism_GER",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_107",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неонацизм",
+    "source_layer": "neonazism_PTF",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_108",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неонацизм (Россия)",
+    "source_layer": "neonazism_SOV",
+    "width": 59,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_109",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Новый синтез",
+    "source_layer": "new_synthesis",
+    "width": 60,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_110",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Новокоммунизм",
+    "source_layer": "novocommunism",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_111",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Уничтожение личности",
+    "source_layer": "obliteration_of_self",
+    "width": 55,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_112",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Олигархия - вариант 2",
+    "source_layer": "oligarchist",
+    "width": 61,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_113",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Олигархия (Венгрия)",
+    "source_layer": "oligarchist_HUN",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_114",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Олигархия (Япония)",
+    "source_layer": "oligarchist_JAP",
+    "width": 59,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_115",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Олигархия (Россия)",
+    "source_layer": "Oligarchist_SOV",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_116",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неолуддизм",
+    "source_layer": "neo_luddism",
+    "width": 61,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_117",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неосоциализм",
+    "source_layer": "neo_socialism",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_118",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неосоциализм (Китай)",
+    "source_layer": "neo_socialism_PRC",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_119",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неосоциализм, социал-демократический вариант - вариант 1",
+    "source_layer": "neo_socialism_socdem",
+    "width": 62,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_120",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неосоциализм, социал-демократический вариант - вариант 2",
+    "source_layer": "neo_socialism_socdem_APA",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_121",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неосталинизм",
+    "source_layer": "neo_stalinism",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_122",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неоконсерватизм - вариант 1",
+    "source_layer": "neoconservative",
+    "width": 62,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_123",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неоконсерватизм (Великобритания)",
+    "source_layer": "neoconservative_ENG",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_124",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неоконсерватизм - вариант 2",
+    "source_layer": "neoconservative_UOA",
+    "width": 63,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_125",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Неолиберализм - вариант 2",
+    "source_layer": "neoliberalism",
+    "width": 59,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_126",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм - вариант 1",
+    "source_layer": "marxism_leninism_VIN",
+    "width": 57,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_127",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная демократия - вариант 1",
+    "source_layer": "military_democracy",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_128",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная демократия - вариант 2",
+    "source_layer": "military_democracy_FAF",
+    "width": 63,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_129",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная демократия (Япония)",
+    "source_layer": "military_democracy_JAP",
+    "width": 59,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_130",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная демократия - вариант 3",
+    "source_layer": "military_democracy_PDF",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_131",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная хунта - вариант 2",
+    "source_layer": "military_junta_ATF",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_132",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная хунта (Мьянма)",
+    "source_layer": "military_junta_BRM",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_133",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная хунта - вариант 3",
+    "source_layer": "military_junta_FAF",
+    "width": 62,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_134",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Военная хунта (Россия)",
+    "source_layer": "military_junta_SOV",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_135",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Многополярный коммунизм",
+    "source_layer": "multipolar_communism",
+    "width": 64,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_136",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Многополярный национализм",
+    "source_layer": "multipolar_nationalism",
+    "width": 62,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_137",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национал-большевизм",
+    "source_layer": "national_bolshevism",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_138",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национал-коммунизм (Россия)",
+    "source_layer": "national_communism_SOV",
+    "width": 58,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_139",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национал-социализм - вариант 1",
+    "source_layer": "national_socialist_group",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_140",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национал-социализм - вариант 2",
+    "source_layer": "national_socialist_group_NSM",
+    "width": 67,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_141",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национальный спартанизм",
+    "source_layer": "national_spartanism",
+    "width": 66,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_142",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национальный спартанизм (Германия)",
+    "source_layer": "national_spartanism_GER",
+    "width": 62,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_143",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национальный спартанизм (Россия)",
+    "source_layer": "national_spartanism_SOV",
+    "width": 63,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_144",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национал-синдикализм",
+    "source_layer": "national_syndicalism",
+    "width": 66,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_145",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национал-синдикализм (Германия)",
+    "source_layer": "national_syndicalism_GER",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_146",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Национализм",
+    "source_layer": "nationalist_group",
+    "width": 66,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_147",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм (Германия)",
+    "source_layer": "marxism_leninism_GER",
+    "width": 64,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_148",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм (Китай)",
+    "source_layer": "marxism_leninism_PRC",
+    "width": 65,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_149",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм (Россия)",
+    "source_layer": "marxism_leninism_SOV",
+    "width": 65,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_150",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левая хунта (Мьянма)",
+    "source_layer": "left_wing_junta_BRM",
+    "width": 64,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_151",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левая хунта (Китай)",
+    "source_layer": "left_wing_junta_PRC",
+    "width": 61,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_152",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левая хунта (Россия)",
+    "source_layer": "left_wing_junta_SOV",
+    "width": 61,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_153",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Либеральный социализм",
+    "source_layer": "liberal_socialism",
+    "width": 63,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_154",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Либеральный социализм (Япония)",
+    "source_layer": "liberal_socialism_JAP",
+    "width": 69,
+    "height": 70
+  },
+  {
+    "id": "tfr_ideology_155",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Либеральный социализм (Россия)",
+    "source_layer": "liberal_socialism_SOV",
+    "width": 65,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_156",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Либертарианский социализм",
+    "source_layer": "libertarian_socialist_group",
+    "width": 47,
+    "height": 70
+  },
+  {
+    "id": "tfr_ideology_157",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Мафиозное государство",
+    "source_layer": "Mafia_State",
+    "width": 65,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_158",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Мафиозное государство (Россия)",
+    "source_layer": "Mafia_State_SOV",
+    "width": 72,
+    "height": 70
+  },
+  {
+    "id": "tfr_ideology_159",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Маоизм",
+    "source_layer": "maoism",
+    "width": 71,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_160",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Маоизм (Китай)",
+    "source_layer": "maoism_PRC",
+    "width": 61,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_161",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Балтийский рыночный либерализм",
+    "source_layer": "market_liberal_baltic",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_162",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный либерализм",
+    "source_layer": "market_liberal_group",
+    "width": 67,
+    "height": 70
+  },
+  {
+    "id": "tfr_ideology_163",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный социализм - вариант 1",
+    "source_layer": "market_socialism",
+    "width": 69,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_164",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный социализм - вариант 2",
+    "source_layer": "market_socialism_APA",
+    "width": 68,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_165",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный социализм (Китай)",
+    "source_layer": "market_socialism_PRC",
+    "width": 70,
+    "height": 72
+  },
+  {
+    "id": "tfr_ideology_166",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный социализм (КНДР)",
+    "source_layer": "market_socialism_PRK",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_167",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный социализм (Сербия)",
+    "source_layer": "market_socialism_SER",
+    "width": 66,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_168",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный социализм (Россия)",
+    "source_layer": "market_socialism_SOV",
+    "width": 71,
+    "height": 72
+  },
+  {
+    "id": "tfr_ideology_169",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Рыночный социализм - вариант 3",
+    "source_layer": "market_socialism_SSR",
+    "width": 69,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_170",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм - вариант 2",
+    "source_layer": "marxism_leninism",
+    "width": 74,
+    "height": 77
+  },
+  {
+    "id": "tfr_ideology_171",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм (Африка)",
+    "source_layer": "marxism_leninism_africa",
+    "width": 69,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_172",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм - вариант 3",
+    "source_layer": "marxism_leninism_APA",
+    "width": 68,
+    "height": 69
+  },
+  {
+    "id": "tfr_ideology_173",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Марксизм-ленинизм (Куба)",
+    "source_layer": "marxism_leninism_CUB",
+    "width": 65,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_174",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Латинизм",
+    "source_layer": "latinism",
+    "width": 61,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_175",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый акселерационизм",
+    "source_layer": "left_accelerationist",
+    "width": 56,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_176",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый анархизм - вариант 1",
+    "source_layer": "left_anarchist",
+    "width": 66,
+    "height": 74
+  },
+  {
+    "id": "tfr_ideology_177",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый анархизм - вариант 2",
+    "source_layer": "left_anarchist_APA",
+    "width": 67,
+    "height": 69
+  },
+  {
+    "id": "tfr_ideology_178",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый анархизм - вариант 3",
+    "source_layer": "left_anarchist_ATP",
+    "width": 66,
+    "height": 69
+  },
+  {
+    "id": "tfr_ideology_179",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый анархизм - вариант 4",
+    "source_layer": "left_anarchist_ZAP",
+    "width": 63,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_180",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый баасизм",
+    "source_layer": "left_baathism",
+    "width": 60,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_181",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый центризм",
+    "source_layer": "left_centrist",
+    "width": 68,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_182",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм - вариант 1",
+    "source_layer": "left_nationalism",
+    "width": 71,
+    "height": 70
+  },
+  {
+    "id": "tfr_ideology_183",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм (Великобритания)",
+    "source_layer": "left_nationalism_ENG",
+    "width": 63,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_184",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм - вариант 2",
+    "source_layer": "left_nationalism_HRL",
+    "width": 67,
+    "height": 70
+  },
+  {
+    "id": "tfr_ideology_185",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм - вариант 3",
+    "source_layer": "left_nationalism_IRA",
+    "width": 71,
+    "height": 69
+  },
+  {
+    "id": "tfr_ideology_186",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм (Китай)",
+    "source_layer": "left_nationalism_PRC",
+    "width": 64,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_187",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм (КНДР)",
+    "source_layer": "left_nationalism_PRK",
+    "width": 68,
+    "height": 69
+  },
+  {
+    "id": "tfr_ideology_188",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм (Сербия)",
+    "source_layer": "left_nationalism_SER",
+    "width": 69,
+    "height": 72
+  },
+  {
+    "id": "tfr_ideology_189",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм (Россия)",
+    "source_layer": "left_nationalism_SOV",
+    "width": 72,
+    "height": 72
+  },
+  {
+    "id": "tfr_ideology_190",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм (Турция)",
+    "source_layer": "left_nationalism_TUR",
+    "width": 67,
+    "height": 69
+  },
+  {
+    "id": "tfr_ideology_191",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый национализм (Венесуэла)",
+    "source_layer": "left_nationalism_VEN",
+    "width": 67,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_192",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый популизм",
+    "source_layer": "left_populism",
+    "width": 63,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_193",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый популизм (Франция)",
+    "source_layer": "left_populism_FRA",
+    "width": 64,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_194",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый популизм (Япония)",
+    "source_layer": "left_populism_JAP",
+    "width": 63,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_195",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый популизм (ЮАР)",
+    "source_layer": "left_populism_SAF",
+    "width": 63,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_196",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левый популизм (Словения)",
+    "source_layer": "left_populism_SLO",
+    "width": 64,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_197",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левая хунта",
+    "source_layer": "left_wing_junta",
+    "width": 64,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_198",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим (Германия)",
+    "source_layer": "hybrid_regime_GER",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_199",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим (Япония)",
+    "source_layer": "hybrid_regime_JAP",
+    "width": 55,
+    "height": 54
+  },
+  {
+    "id": "tfr_ideology_200",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим - вариант 1",
+    "source_layer": "hybrid_regime_NOV",
+    "width": 59,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_201",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим (Словения)",
+    "source_layer": "hybrid_regime_SLO",
+    "width": 58,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_202",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим (Россия)",
+    "source_layer": "hybrid_regime_SOV",
+    "width": 56,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_203",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим (Турция)",
+    "source_layer": "hybrid_regime_TUR",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_204",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Идентитаризм - вариант 1",
+    "source_layer": "identitarianism",
+    "width": 57,
+    "height": 53
+  },
+  {
+    "id": "tfr_ideology_205",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Идентитаризм - вариант 2",
+    "source_layer": "identitarianism_FAF",
+    "width": 60,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_206",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Иракский баасизм",
+    "source_layer": "iraqi_baathism",
+    "width": 56,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_207",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Исламский авторитаризм - вариант 1",
+    "source_layer": "islamic_authoritarian",
+    "width": 60,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_208",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Исламский авторитаризм - вариант 2",
+    "source_layer": "islamic_authoritarian_HEZ",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_209",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Исламский авторитаризм (Иран)",
+    "source_layer": "islamic_authoritarian_PER",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_210",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Исламская демократия",
+    "source_layer": "islamic_democrat",
+    "width": 60,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_211",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Исламская демократия (Иран)",
+    "source_layer": "islamic_democrat_PER",
+    "width": 60,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_212",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Якобинизм - вариант 1",
+    "source_layer": "jacobinism",
+    "width": 57,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_213",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Якобинизм - вариант 2",
+    "source_layer": "jacobinism_APA",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_214",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Чучхе",
+    "source_layer": "jucheism",
+    "width": 54,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_215",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Чучхе (КНДР)",
+    "source_layer": "jucheism_PRK",
+    "width": 62,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_216",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Фалуньгун",
+    "source_layer": "falun_gong",
+    "width": 62,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_217",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Фашизм",
+    "source_layer": "fascist_group",
+    "width": 63,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_218",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Патриотический популизм - вариант 3",
+    "source_layer": "generic_patriotic_populism",
+    "width": 66,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_219",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Система Великой России",
+    "source_layer": "greater_russia_system",
+    "width": 68,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_220",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Зеленый либерализм",
+    "source_layer": "green_liberalism",
+    "width": 60,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_221",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Зеленая политика - вариант 1",
+    "source_layer": "green_politics",
+    "width": 57,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_222",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Зеленая политика - вариант 2",
+    "source_layer": "green_politics_CAC",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_223",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим (Белоруссия)",
+    "source_layer": "hybrid_regime_BLR",
+    "width": 53,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_224",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гибридный режим - вариант 2",
+    "source_layer": "hybrid_regime_DPR",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_225",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Конституционализм Шестой республики",
+    "source_layer": "6th_Republic_Constitutionalism",
+    "width": 60,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_226",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Абсолютная монархия - вариант 1",
+    "source_layer": "absolute_monarchist",
+    "width": 57,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_227",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Абсолютная монархия (Германия)",
+    "source_layer": "absolute_monarchist_GER",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_228",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Абсолютная монархия (Россия)",
+    "source_layer": "absolute_monarchist_SOV",
+    "width": 55,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_229",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Абсолютная монархия - вариант 2",
+    "source_layer": "absolute_monarchy_FAF",
+    "width": 58,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_230",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Акселерационизм - вариант 1",
+    "source_layer": "accelerationist",
+    "width": 59,
+    "height": 55
+  },
+  {
+    "id": "tfr_ideology_231",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Акселерационизм - вариант 2",
+    "source_layer": "accelerationist_ATW",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_232",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Американский республиканизм",
+    "source_layer": "america_republicanism",
+    "width": 61,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_233",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Американский неонацизм",
+    "source_layer": "american_neonazism",
+    "width": 57,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_234",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Авторитарная демократия",
+    "source_layer": "authoritarian_democrat_group",
+    "width": 57,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_235",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Авторитарный либерализм",
+    "source_layer": "authoritarian_liberalism",
+    "width": 63,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_236",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Автократия - вариант 1",
+    "source_layer": "autocrat",
+    "width": 60,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_237",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Автократия (Белоруссия)",
+    "source_layer": "autocrat_BLR",
+    "width": 58,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_238",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Автократия (Мали)",
+    "source_layer": "autocrat_MLI",
+    "width": 62,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_239",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Автократия (Нигер)",
+    "source_layer": "autocrat_NGR",
+    "width": 60,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_240",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Автократия - вариант 2",
+    "source_layer": "autocrat_PTF",
+    "width": 57,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_241",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Автократия (Россия)",
+    "source_layer": "autocrat_SOV",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_242",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Автократия - вариант 3",
+    "source_layer": "autocrat_VOL",
+    "width": 59,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_243",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Вавилонский нацизм - вариант 1",
+    "source_layer": "babylonian_nazism",
+    "width": 62,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_244",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Вавилонский нацизм - вариант 2",
+    "source_layer": "babylonian_nazism_ATW",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_245",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Белорусский патриотизм",
+    "source_layer": "blr_patriotic",
+    "width": 68,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_246",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Каскадский национализм",
+    "source_layer": "cascadian_nationalism",
+    "width": 63,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_247",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Каскадский национализм, авторитарный вариант",
+    "source_layer": "cascadian_nationalism_authdem",
+    "width": 69,
+    "height": 72
+  },
+  {
+    "id": "tfr_ideology_248",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Центризм",
+    "source_layer": "centrist",
+    "width": 65,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_249",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Центризм (Франция)",
+    "source_layer": "centrist_FRA",
+    "width": 62,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_250",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Центризм (Япония)",
+    "source_layer": "centrist_JAP",
+    "width": 60,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_251",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Центризм (Нигерия)",
+    "source_layer": "centrist_NGA",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_252",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Центризм (Турция)",
+    "source_layer": "centrist_TUR",
+    "width": 62,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_253",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Китайская исключительность",
+    "source_layer": "chinese_exceptionalism",
+    "width": 61,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_254",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Христианский консерватизм",
+    "source_layer": "christian_conservatism",
+    "width": 65,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_255",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Христианская демократия",
+    "source_layer": "christian_democracy",
+    "width": 60,
+    "height": 69
+  },
+  {
+    "id": "tfr_ideology_256",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гражданский национализм - вариант 1",
+    "source_layer": "civic_nationalism",
+    "width": 61,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_257",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гражданский национализм - вариант 2",
+    "source_layer": "civic_nationalism_FAF",
+    "width": 64,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_258",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Гражданский национализм (Япония)",
+    "source_layer": "civic_nationalism_JAP",
+    "width": 61,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_259",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Классический консерватизм (Германия)",
+    "source_layer": "classical_conservatism_GER",
+    "width": 63,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_260",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Классический фашизм - вариант 1",
+    "source_layer": "classical_fascism_FAF",
+    "width": 61,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_261",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Классический фашизм - вариант 2",
+    "source_layer": "classical_fascism_PTF",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_262",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Классический либерализм - вариант 1",
+    "source_layer": "classical_liberalism",
+    "width": 62,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_263",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Классический либерализм (Россия)",
+    "source_layer": "classical_liberalism_SOV",
+    "width": 58,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_264",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Классический либерализм - вариант 2",
+    "source_layer": "classical_liberalism_USB",
+    "width": 61,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_265",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Клерикальный фашизм - вариант 1",
+    "source_layer": "clerical_fascism",
+    "width": 62,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_266",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Клерикальный фашизм - вариант 2",
+    "source_layer": "clerical_fascism_HUM",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_267",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Клерикальный фашизм (Россия)",
+    "source_layer": "clerical_fascism_SOV",
+    "width": 64,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_268",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Клерикальный фашизм (Таджикистан)",
+    "source_layer": "clerical_fascism_TAJ",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_269",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Коммунизм",
+    "source_layer": "communist_group",
+    "width": 60,
+    "height": 54
+  },
+  {
+    "id": "tfr_ideology_270",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Конфуцианский ультраконсерватизм",
+    "source_layer": "confucian_hyperconservatism",
+    "width": 61,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_271",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Балтийский консерватизм",
+    "source_layer": "conservative_baltic",
+    "width": 55,
+    "height": 57
+  },
+  {
+    "id": "tfr_ideology_272",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Консерватизм",
+    "source_layer": "conservative_group",
+    "width": 55,
+    "height": 56
+  },
+  {
+    "id": "tfr_ideology_273",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Консервативный социализм",
+    "source_layer": "conservative_socialism",
+    "width": 61,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_274",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Конституционализм",
+    "source_layer": "constitutionalist",
+    "width": 62,
+    "height": 59
+  },
+  {
+    "id": "tfr_ideology_275",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Конституционализм (Германия)",
+    "source_layer": "constitutionalist_GER",
+    "width": 63,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_276",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Конституционализм (Япония)",
+    "source_layer": "constitutionalist_JAP",
+    "width": 62,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_277",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Конституционализм (Турция)",
+    "source_layer": "constitutionalist_TUR",
+    "width": 60,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_278",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Корпоратократия - вариант 1",
+    "source_layer": "corporatocracy",
+    "width": 62,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_279",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Корпоратократия - вариант 2",
+    "source_layer": "corporatocracy_CAR",
+    "width": 65,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_280",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Корпоратократия (Германия)",
+    "source_layer": "corporatocracy_GER",
+    "width": 64,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_281",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Корпоратократия (Россия)",
+    "source_layer": "corporatocracy_SOV",
+    "width": 61,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_282",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Корпоратократия - вариант 3",
+    "source_layer": "corporatocracy_USB",
+    "width": 65,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_283",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Культ смерти - вариант 1",
+    "source_layer": "death_cult",
+    "width": 64,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_284",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Культ смерти - вариант 2",
+    "source_layer": "death_cult_ATW",
+    "width": 63,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_285",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Демократизм",
+    "source_layer": "democratism",
+    "width": 65,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_286",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Экосоциализм",
+    "source_layer": "eco_socialism",
+    "width": 63,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_287",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Экофашизм - вариант 1",
+    "source_layer": "ecofascism",
+    "width": 66,
+    "height": 60
+  },
+  {
+    "id": "tfr_ideology_288",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Экофашизм - вариант 2",
+    "source_layer": "ecofascism_CAC",
+    "width": 65,
+    "height": 67
+  },
+  {
+    "id": "tfr_ideology_289",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Эзотерический фашизм",
+    "source_layer": "esoteric_fascism",
+    "width": 61,
+    "height": 58
+  },
+  {
+    "id": "tfr_ideology_290",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Этнонационализм - вариант 1",
+    "source_layer": "ethno_nationalism",
+    "width": 64,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_291",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Этнонационализм (Белоруссия)",
+    "source_layer": "ethno_nationalism_BLR",
+    "width": 63,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_292",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Этнонационализм - вариант 2",
+    "source_layer": "ethno_nationalism_CAC",
+    "width": 60,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_293",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Этнонационализм - вариант 3",
+    "source_layer": "ethno_nationalism_IRA",
+    "width": 64,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_294",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Этнонационализм - вариант 4",
+    "source_layer": "ethno_nationalism_LWK",
+    "width": 58,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_295",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Этнонационализм (Россия)",
+    "source_layer": "ethno_nationalism_SOV",
+    "width": 63,
+    "height": 65
+  },
+  {
+    "id": "tfr_ideology_296",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Евразийство - вариант 1",
+    "source_layer": "eurasianism",
+    "width": 63,
+    "height": 64
+  },
+  {
+    "id": "tfr_ideology_297",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Евразийство - вариант 2",
+    "source_layer": "eurasianism_FAF",
+    "width": 65,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_298",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левое евразийство",
+    "source_layer": "eurasianism_left",
+    "width": 67,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_299",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Левое евразийство (Россия)",
+    "source_layer": "eurasianism_left_SOV",
+    "width": 67,
+    "height": 68
+  },
+  {
+    "id": "tfr_ideology_300",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Евразийство (Россия)",
+    "source_layer": "eurasianism_SOV",
+    "width": 73,
+    "height": 75
+  },
+  {
+    "id": "tfr_ideology_301",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Еврокоммунизм",
+    "source_layer": "eurocommunism",
+    "width": 61,
+    "height": 66
+  },
+  {
+    "id": "tfr_ideology_302",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Еврокоммунизм (Япония)",
+    "source_layer": "eurocommunism_JAP",
+    "width": 65,
+    "height": 62
+  },
+  {
+    "id": "tfr_ideology_303",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Еврокоммунизм (Китай)",
+    "source_layer": "eurocommunism_PRC",
+    "width": 62,
+    "height": 63
+  },
+  {
+    "id": "tfr_ideology_304",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Еврокоммунизм (Россия)",
+    "source_layer": "eurocommunism_SOV",
+    "width": 59,
+    "height": 61
+  },
+  {
+    "id": "tfr_ideology_305",
+    "style": "tfr",
+    "role": "ideology",
+    "category": "Идеологии",
+    "label": "Фалангизм",
+    "source_layer": "falangist",
+    "width": 64,
+    "height": 62
+  },
+  {
+    "id": "tfr_focus_000",
+    "style": "tfr",
+    "role": "focus",
+    "category": "Фокусы",
+    "label": "Новая российская эра",
+    "source_layer": "SOV_new_russian_era",
+    "width": 112,
+    "height": 84
+  }
+]
