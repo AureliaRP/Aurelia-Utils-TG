@@ -18,6 +18,7 @@ from PIL import Image
 from bot import make_dispatcher
 from config import Config
 from db import Db
+from drafts import STEP_PREFIX
 from models import Page
 from states import NewPage, Navigation, FontSearch
 from locales import RU, tr
@@ -120,7 +121,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         if mid := draft.get("wizard_message_id"):
             current = self.session.messages[(self.uid, mid)]
             if current.reply_markup and any(
-                b.callback_data == data for row in current.reply_markup.inline_keyboard for b in row
+                b.callback_data == STEP_PREFIX + data for row in current.reply_markup.inline_keyboard for b in row
             ):
                 await self.click_message(current, data)
                 return
@@ -133,6 +134,10 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
     async def click_message(self, message, data):
         self.updates+=1
         current=self.session.messages[(message.chat.id,message.message_id)]
+        if current.reply_markup and any(
+            b.callback_data == STEP_PREFIX + data for row in current.reply_markup.inline_keyboard for b in row
+        ):
+            data = STEP_PREFIX + data
         q=CallbackQuery(id=str(self.updates),from_user=User(id=self.uid,is_bot=False,first_name="Тест"),chat_instance="test",message=current,data=data)
         with self.assertNoLogs("handlers", level="ERROR"):
             await self.dp.feed_update(self.bot,Update(update_id=self.updates,callback_query=q))
@@ -143,20 +148,21 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         labels = {b.text for row in root.reply_markup.inline_keyboard for b in row}
         self.assertTrue({"Вики карточки", "Газеты и HOI4", "Печати"} <= labels)
 
-        await self.click_message(root, "nav:wiki")
-        await self.click_message(root, "compose:country")
         before = len(self.session.calls)
-        await self.click_message(root, "build:country:wizard")
+        await self.click_message(root, "nav:wiki")
+        types = list(self.session.messages.values())[-1]
+        await self.click_message(types, "compose:country")
+        methods = list(self.session.messages.values())[-1]
+        await self.click_message(methods, "build:country:wizard")
         calls = self.session.calls[before:]
-        self.assertTrue(any(isinstance(c, SendMessage) for c in calls))
-        self.assertFalse(any(isinstance(c, EditMessageText) for c in calls))
+        self.assertEqual(sum(isinstance(c, SendMessage) for c in calls), 3)
         prompt = self.session.messages[(self.uid, (await self.state.get_data())["wizard_message_id"])]
         self.assertNotEqual(prompt.message_id, root.message_id)
         await self.message("Кефирстан")
         draft = await self.state.get_data()
         mid = draft["wizard_message_id"]
         panel = self.session.messages[(self.uid, mid)]
-        self.assertIsNone(self.session.messages[(self.uid, prompt.message_id)].reply_markup)
+        self.assertEqual(self.session.messages[(self.uid, prompt.message_id)].reply_markup, prompt.reply_markup)
         self.assertTrue(panel.photo)
         self.assertIn("Официальное название", panel.caption)
         first = (self.root / draft["wizard_png"]).read_bytes()
@@ -168,7 +174,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Столица", current.caption)
         old = self.session.messages[(self.uid, mid)]
         self.assertIn("Официальное название", old.caption)
-        self.assertIsNone(old.reply_markup)
+        self.assertEqual(old.reply_markup, panel.reply_markup)
         self.assertNotEqual(first, (self.root / draft["wizard_png"]).read_bytes())
         self.assertEqual(await self.db.get_generation_stats(self.uid), (0, 0))
 
@@ -197,6 +203,16 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         pages = await self.db.get_user_pages(self.uid)
         self.assertEqual(len(pages), 1)
         self.assertEqual(pages[0].data["official_name"], "Союз Автономных Республик Кефирстан")
+        edits = (EditMessageText, EditMessageMedia, EditMessageReplyMarkup)
+        self.assertFalse(any(isinstance(call, edits) for call in self.session.calls[before:]))
+        await self.click_message(panel, "wiz:skip")
+        self.assertIsNone(await self.state.get_state())
+        self.assertTrue(self.session.calls[-1].show_alert)
+        await self.callback("build:country:wizard")
+        await self.message("Другая страна")
+        await self.click_message(review, "draft:save")
+        self.assertEqual(len(await self.db.get_user_pages(self.uid)), 1)
+        self.assertTrue(self.session.calls[-1].show_alert)
 
     async def test_layout_button_updates_wizard_and_saved_png(self):
         await self.callback("build:country:wizard")
@@ -206,7 +222,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         panel = self.session.messages[(self.uid, mid)]
         with Image.open(self.root / draft["wizard_png"]) as image:
             narrow = image.width
-        self.assertIn("draft:wide:1", {b.callback_data for row in panel.reply_markup.inline_keyboard for b in row})
+        self.assertIn(STEP_PREFIX + "draft:wide:1", {b.callback_data for row in panel.reply_markup.inline_keyboard for b in row})
 
         await self.click_message(panel, "draft:wide:1")
         draft = await self.state.get_data()
@@ -221,14 +237,15 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         await self.click_message(panel, "compose:finish")
         panel = next(m for m in reversed(list(self.session.messages.values())) if m.photo)
         await self.click_message(panel, "draft:save")
+        saved_menu = list(self.session.messages.values())[-1]
         p = (await self.db.get_user_pages(self.uid))[0]
         self.assertTrue(p.data["_horizontal"])
         with Image.open(self.root / p.preview_path) as image:
             wide = image.width
-        await self.click_message(panel, f"p:wide:{p.id}:0")
+        await self.click_message(saved_menu, f"p:wide:{p.id}:0")
         saved = await self.db.get_page(p.id, self.uid)
         self.assertFalse(saved.data["_horizontal"])
-        await self.click_message(panel, f"p:x:{p.id}")
+        await self.click_message(saved_menu, f"p:x:{p.id}")
         sent = next(c for c in reversed(self.session.calls) if isinstance(c, SendDocument))
         self.assertEqual(Path(sent.document.path).name, saved.preview_path)
         with Image.open(sent.document.path) as image:
@@ -556,7 +573,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         for text in ("Печать","Кефирстан","Каменный Мост","ФНВ"):
             await self.message(text)
         buttons={b.callback_data for c in self.session.calls if getattr(c,"reply_markup",None) and hasattr(c.reply_markup,"inline_keyboard") for row in c.reply_markup.inline_keyboard for b in row}
-        self.assertIn("stamp:pick:d:stamp_color:0",buttons)
+        self.assertIn(STEP_PREFIX + "stamp:pick:d:stamp_color:0",buttons)
         await self.callback("stamp:pick:d:stamp_color:2")
         await self.callback("stamp:pick:d:stamp_shape:1")
         await self.callback("stamp:pick:d:stamp_wear:1")
@@ -775,6 +792,14 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
                     await self.callback("wiz:skip")
                 self.assertEqual(await self.state.get_state(),NewPage.review.state)
                 self.assertEqual((await self.state.get_data())["i"], len(tpl.wizard))
+                if (style, mode) == ("tfr", "state"):
+                    await self.callback("hoi4:icons:d:ideology:0")
+                    first = (await self.state.get_data())["wizard_message_id"]
+                    await self.callback("hoi4:icons:d:ideology:9")
+                    second = (await self.state.get_data())["wizard_message_id"]
+                    self.assertNotEqual(first, second)
+                    self.assertIsInstance(self.session.calls[-1], SendPhoto)
+                    await self.callback("hoi4:media:d")
                 await self.callback("draft:back")
                 self.assertEqual(await self.state.get_state(),NewPage.review.state)
                 self.assertTrue((await self.state.get_data())["preview_path"])

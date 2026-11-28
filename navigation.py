@@ -15,9 +15,9 @@ from ui import home_kb, ib, types_kb, field_sections_kb, field_group_kb, pages_k
 router = Router(name="navigation")
 
 
-async def screen(target, text, markup):
+async def screen(target, text, markup, *, as_new=False):
     msg = target.message if hasattr(target, "message") else target
-    if hasattr(target, "message") and getattr(msg, "text", None) and callable(getattr(msg, "edit_text", None)):
+    if not as_new and hasattr(target, "message") and getattr(msg, "text", None) and callable(getattr(msg, "edit_text", None)):
         from aiogram.exceptions import TelegramBadRequest
         try:
             return await msg.edit_text(text, reply_markup=markup, parse_mode="HTML")
@@ -28,6 +28,7 @@ async def screen(target, text, markup):
 
 
 async def show_home(target, state, db, user_id):
+    wizard = bool((await state.get_data()).get("wizard_stage"))
     await park_flow(state, user_id, db)
     draft = await db.get_draft(user_id)
     text = tr("welcome")
@@ -35,7 +36,7 @@ async def show_home(target, state, db, user_id):
         title = (draft.get("page_data") or {}).get("title", "Без названия")
         from html import escape
         text += '\n\nЧерновик: "' + escape(str(title)) + '"'
-    await screen(target, text, home_kb(bool(draft)))
+    await screen(target, text, home_kb(bool(draft)), as_new=wizard)
 
 
 @router.callback_query(F.data.startswith("nav:"))
@@ -46,7 +47,7 @@ async def navigate(q: CallbackQuery, state: FSMContext, db, cfg):
     if action in {"create", "wiki", "hoi4"}:
         await park_flow(state, q.from_user.id, db)
         family = "all" if action == "create" else action
-        await screen(q, tr("choose_hoi4" if family == "hoi4" else "choose_type"), types_kb(family))
+        await screen(q, tr("choose_hoi4" if family == "hoi4" else "choose_type"), types_kb(family), as_new=True)
     elif action == "settings":
         await park_flow(state, q.from_user.id, db)
         await show_settings(q.message, db, q.from_user.id)
@@ -76,7 +77,7 @@ async def choose_method(q: CallbackQuery, state: FSMContext):
         from ui import SPECIAL_TYPES
         rows = [[ib(TEMPLATES[k].label, f"compose:{k}")] for k in TEMPLATES if k in SPECIAL_TYPES and k != "news"]
         rows.append([ib("В меню", "menu:home")])
-        await screen(q, "Еще форматы", InlineKeyboardMarkup(inline_keyboard=rows))
+        await screen(q, "Еще форматы", InlineKeyboardMarkup(inline_keyboard=rows), as_new=True)
         return
     if kind not in TEMPLATES:
         return
@@ -86,7 +87,7 @@ async def choose_method(q: CallbackQuery, state: FSMContext):
         return
     if kind == "superevent":
         from hoi4_handlers import style_kb
-        await screen(q, "Выбери стиль карточки HOI4", style_kb("new"))
+        await screen(q, "Выбери стиль карточки HOI4", style_kb("new"), as_new=True)
         return
     await method_screen(q, kind)
 
@@ -99,7 +100,7 @@ async def method_screen(q, kind):
         [ib("Собрать по шагам", f"build:{kind}:wizard")],
         [ib("Вставить текст", f"build:{kind}:paste"), ib("Заполнить по разделам", f"build:{kind}:editor")],
         [ib("Назад", back)],
-    ]))
+    ]), as_new=True)
 
 
 @router.callback_query(F.data.startswith("build:"))
@@ -120,7 +121,7 @@ async def begin_method(q: CallbackQuery, state: FSMContext, db, cfg):
             [ib("Продолжить черновик", "draft:resume")],
             [ib("Удалить черновик и начать заново", f"replace:{kind}:{method}")],
             [ib("В меню", "menu:home")],
-        ]))
+        ]), as_new=method == "wizard")
         return
     if draft:
         await state.set_data(draft)

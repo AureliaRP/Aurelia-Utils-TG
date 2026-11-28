@@ -5,7 +5,7 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Awaitable, TypeVar
 
-from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import (
     FSInputFile,
     InlineKeyboardButton,
@@ -16,6 +16,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 
+from drafts import remember_step, step_kb
 from models import Page
 from locales import tr
 from templates import TEMPLATES, Template
@@ -636,23 +637,13 @@ def quote(text: str) -> str:
     return f"<blockquote>{body}</blockquote>"
 
 
-async def remember_step(msg, state, sent):
-    data = await state.get_data()
-    await state.update_data(wizard_message_id=sent.message_id, wizard_chat_id=sent.chat.id)
-    mid = data.get("wizard_message_id")
-    if mid and mid != sent.message_id and data.get("wizard_chat_id") == sent.chat.id:
-        with suppress(TelegramAPIError):
-            await msg.bot.edit_message_reply_markup(chat_id=sent.chat.id, message_id=mid)
-    return sent
-
-
 async def flow_show(target, state, text: str, reply_markup=None, parse_mode="HTML", *, as_new=False):
     is_callback = hasattr(target, "message")
     msg = target.message if is_callback else target
     data = await state.get_data()
     if data.get("wizard_stage"):
-        sent = await msg.answer(text, reply_markup=reply_markup, parse_mode=parse_mode)
-        return await remember_step(msg, state, sent)
+        sent = await msg.answer(text, reply_markup=step_kb(reply_markup), parse_mode=parse_mode)
+        return await remember_step(state, sent)
     sent = None
     try:
         if not as_new and is_callback and getattr(msg, "text", None) and callable(getattr(msg, "edit_text", None)):

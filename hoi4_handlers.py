@@ -7,12 +7,12 @@ from aiogram import F, Router
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import InlineKeyboardMarkup
 
-from drafts import park_flow
+from drafts import park_flow, remember_step, step_kb
 from media import BadImage, save_image, set_page_images
 from templates import HOI4_MODES
 from hoi4_renderer import image_roles, media_roles, crop_settings
 from hoi4_icons import entry_for, matching, catalog, icon_sheet, PAGE_SIZE
-from ui import ib, flow_show, remember_step
+from ui import ib, flow_show
 from states import NewPage
 from aiogram.dispatcher.event.bases import SkipHandler
 
@@ -129,7 +129,7 @@ async def options(q, state, db):
         return
     await ready_context(scope, state, db, q.from_user.id)
     await flow_show(
-        q, state, "<b>HOI4 Карточка (бета)</b>\nВыбери стиль", style_kb(scope)
+        q, state, "<b>HOI4 Карточка (бета)</b>\nВыбери стиль", style_kb(scope), as_new=scope == "new"
     )
 
 
@@ -143,7 +143,7 @@ async def choose_style(q, state, db):
     if data is None:
         return
     await flow_show(
-        q, state, f"<b>{style.upper()}</b>\nЧто собираем?", mode_kb(scope, style)
+        q, state, f"<b>{style.upper()}</b>\nЧто собираем?", mode_kb(scope, style), as_new=scope == "new"
     )
 
 
@@ -244,9 +244,9 @@ async def show_icons(target, state, scope, role, data, offset=0):
             return
         except TelegramBadRequest:
             pass
-    sent = await msg.answer_photo(image, caption=caption, reply_markup=markup)
+    sent = await msg.answer_photo(image, caption=caption, reply_markup=step_kb(markup) if wizard else markup)
     if wizard:
-        await remember_step(msg, state, sent)
+        await remember_step(state, sent)
 
 
 @router.callback_query(F.data.startswith("hoi4:icons:"))
@@ -507,10 +507,10 @@ async def crop_preview(q, state, db, cfg, scope, role, page, data):
             except TelegramBadRequest:
                 pass
         sent = await q.message.answer_photo(
-            FSInputFile(path), caption=caption, reply_markup=markup
+            FSInputFile(path), caption=caption, reply_markup=step_kb(markup) if wizard else markup
         )
         if wizard:
-            await remember_step(q.message, state, sent)
+            await remember_step(state, sent)
         elif scope == "d":
             from drafts import remember_preview
 

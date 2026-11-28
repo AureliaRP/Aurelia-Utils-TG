@@ -2,6 +2,27 @@
 
 from aiogram import BaseMiddleware
 
+STEP_PREFIX = "step:"
+
+
+def step_kb(markup):
+    if markup is None:
+        return None
+    rows = [
+        [
+            button.model_copy(update={"callback_data": STEP_PREFIX + button.callback_data})
+            if button.callback_data else button
+            for button in row
+        ]
+        for row in markup.inline_keyboard
+    ]
+    return markup.model_copy(update={"inline_keyboard": rows})
+
+
+async def remember_step(state, sent):
+    await state.update_data(wizard_message_id=sent.message_id, wizard_chat_id=sent.chat.id)
+    return sent
+
 
 async def checkpoint(state, db, user_id: int) -> None:
     data = await state.get_data()
@@ -48,6 +69,18 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
 
     async def __call__(self, handler, event, data):
         callback = getattr(event, "data", "") or ""
+        state, db = data.get("state"), data.get("db")
+        step = callback.startswith(STEP_PREFIX)
+        if step:
+            current = await state.get_data() if state else {}
+            msg = event.message
+            active = (current.get("wizard_chat_id"), current.get("wizard_message_id"))
+            if not msg or (msg.chat.id, msg.message_id) != active:
+                await event.answer("Эта кнопка от другого шага", show_alert=True)
+                return
+            callback = callback.removeprefix(STEP_PREFIX)
+            event = event.model_copy(update={"data": callback})
+
         direct = {
             "draft:save",
             "draft:fields",
@@ -68,13 +101,12 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
         if callback.startswith("hoi4:"):
             parts = callback.split(":")
             is_draft = len(parts) > 2 and parts[2] == "d"
-        state, db = data.get("state"), data.get("db")
         step_action = callback in {"compose:finish", "draft:back"} or callback.startswith(
             ("wiz:", "img:", "imgcap:", "pimg:", "dt:", "draft:wide:", "stamp:pick:d:")
         ) or (callback.startswith("hoi4:") and is_draft)
-        if state and (step_action or is_draft):
+        if not step and state and (step_action or is_draft):
             current = await state.get_data()
-        if state and step_action:
+        if not step and state and step_action:
             mid = current.get("wizard_message_id")
             msg = event.message
             if mid and (msg.chat.id, msg.message_id) != (current.get("wizard_chat_id"), mid):
@@ -102,7 +134,7 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
             previews = current.get("preview_messages") or []
             msg = event.message
             wizard_panel = msg.message_id == current.get("wizard_message_id") and msg.chat.id == current.get("wizard_chat_id")
-            if callback in direct and (getattr(msg, "photo", None) or getattr(msg, "document", None)) and previews and not wizard_panel:
+            if callback in direct and (getattr(msg, "photo", None) or getattr(msg, "document", None)) and not wizard_panel:
                 if not any(
                     p.get("chat_id") == msg.chat.id
                     and p.get("message_id") == msg.message_id

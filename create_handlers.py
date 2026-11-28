@@ -15,6 +15,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 
 from config import Config
 from db import Db
+from drafts import remember_step, step_kb
 from locales import tr
 from field_validation import field_error, data_error, field_prompt
 from log_sink import (
@@ -71,7 +72,6 @@ from ui import (
     page_actions_kb,
     progress_text,
     quick_kb,
-    remember_step,
     render_progress,
     send_png,
     themes_kb,
@@ -129,8 +129,8 @@ async def wizard_screen(target, state: FSMContext, db: Db, cfg: Config, text: st
 
     if button := layout_button("draft:wide", box.type, box.theme, data.get("_horizontal") is True):
         markup = InlineKeyboardMarkup(inline_keyboard=[*markup.inline_keyboard, [button]])
-    sent = await send_png(msg, path, text, markup, parse_mode="HTML")
-    return await remember_step(msg, state, sent)
+    sent = await send_png(msg, path, text, step_kb(markup), parse_mode="HTML")
+    return await remember_step(state, sent)
 
 
 async def ask_field(msg: Message | CallbackQuery, state: FSMContext, db: Db, cfg: Config) -> None:
@@ -293,20 +293,19 @@ async def show_preview(
     user_id = user.id
     p = make_draft(d, user_id)
     settings = await db.get_settings(user_id)
-    wait = await msg.answer(progress_text(8))
+    wizard = d.get("creation_mode") == "wizard"
+    wait = await msg.answer("Готовлю PNG" if wizard else progress_text(8))
 
     try:
-        path = await render_progress(
-            wait,
-            render_page(
-                p,
-                cfg.work_dir,
-                settings.quality,
-                watermark=settings.watermark,
-                font_key=getattr(settings, "font", "default") or "default",
-                user_id=user_id,
-            ),
+        job = render_page(
+            p,
+            cfg.work_dir,
+            settings.quality,
+            watermark=settings.watermark,
+            font_key=getattr(settings, "font", "default") or "default",
+            user_id=user_id,
         )
+        path = await job if wizard else await render_progress(wait, job)
         p.preview_path = path.name
         await state.update_data(preview_path=path.name, page_data=p.data)
         if path.name != d.get("preview_path"):
@@ -328,8 +327,6 @@ async def show_preview(
             draft_kb(p.type, p.theme, horizontal=p.data.get("_horizontal") is True),
             parse_mode="HTML",
         )
-        if d.get("wizard_message_id"):
-            await remember_step(msg, state, sent_preview)
         safe_unlink(d.get("wizard_png"), cfg.work_dir, "preview_")
         await state.update_data(wizard_png=None, wizard_key=None, wizard_stage=None, wizard_message_id=None, wizard_chat_id=None)
 
@@ -1127,18 +1124,15 @@ async def save_draft(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -
         await db.attach_media(path, p.id, q.from_user.id)
     spawn_page_saved(q.bot, cfg, q.from_user, p)
     markup = page_actions_kb(p.id, p.type, p.theme, horizontal=p.data.get("_horizontal") is True)
-    previews=list(d.get("preview_messages") or [])
-    clicked={"chat_id":q.message.chat.id,"message_id":q.message.message_id}
-    if clicked not in previews:
-        previews.append(clicked)
-    for preview in previews:
-        if preview.get("chat_id") != q.message.chat.id:
-            continue
-        try:
-            await q.bot.edit_message_reply_markup(chat_id=preview["chat_id"],message_id=preview["message_id"],reply_markup=markup)
-        except TelegramBadRequest:
-            # Deleted previews cannot be updated; the saved card is still valid.
-            pass
+    if d.get("creation_mode") != "wizard":
+        previews = list(d.get("preview_messages") or [])
+        clicked = {"chat_id": q.message.chat.id, "message_id": q.message.message_id}
+        if clicked not in previews:
+            previews.append(clicked)
+        for preview in previews:
+            if preview.get("chat_id") == q.message.chat.id:
+                with suppress(TelegramBadRequest):
+                    await q.bot.edit_message_reply_markup(chat_id=preview["chat_id"], message_id=preview["message_id"], reply_markup=markup)
     safe_unlink(d.get("wizard_png"), cfg.work_dir, "preview_")
     await db.delete_draft(q.from_user.id)
     await state.clear()
