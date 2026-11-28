@@ -37,6 +37,7 @@ from drafts import park_flow
 from templates import get_template
 from text_export import send_page_text
 from themes import THEMES, get_theme
+from wiki_layout import has_wide_layout
 from ui import (
     MY_PAGES,
     delete_kb,
@@ -117,6 +118,8 @@ async def render_saved(
     db: Db,
     cfg: Config,
     document: bool = False,
+    *,
+    replace: int | None = None,
 ) -> Path | None:
     path = valid_preview(p.preview_path, cfg)
     if p.type == "parliament" and p.data.get("_parliament_layout") != PARLIAMENT_LAYOUT_VERSION:
@@ -159,7 +162,8 @@ async def render_saved(
                     await wait.delete()
 
     caption = tr("page_caption", title=p.title, theme=get_theme(p.theme).name)
-    await send_png(msg, path, caption, None if document else page_actions_kb(p.id, p.type, p.theme), document)
+    markup = None if document else page_actions_kb(p.id, p.type, p.theme, horizontal=p.data.get("_horizontal") is True)
+    await send_png(msg, path, caption, markup, document, replace=replace)
     return path
 
 
@@ -783,7 +787,29 @@ async def text_page(q: CallbackQuery, db: Db) -> None:
     page_id = int(q.data.rsplit(":", 1)[1])
     p = await get_owned(q, db, page_id)
     if p:
-        await send_page_text(q.message, p, page_actions_kb(p.id, p.type, p.theme))
+        await send_page_text(q.message, p, page_actions_kb(p.id, p.type, p.theme, horizontal=p.data.get("_horizontal") is True))
+
+
+@router.callback_query(F.data.regexp(r"^p:wide:\d+:[01]$"))
+async def page_layout(q: CallbackQuery, db: Db, cfg: Config) -> None:
+    _, _, raw_id, value = q.data.split(":")
+    p = await db.get_page(int(raw_id), q.from_user.id)
+    if not p:
+        await q.answer(tr("page_not_found"), show_alert=True)
+        return
+    if not has_wide_layout(p.type, p.theme):
+        await q.answer("У этого шаблона своя верстка", show_alert=True)
+        return
+    await q.answer()
+    horizontal = value == "1"
+    if horizontal != (p.data.get("_horizontal") is True):
+        old = p.preview_path
+        p.data["_horizontal"] = horizontal
+        p.preview_path = None
+        if not await db.update_page(p):
+            return
+        safe_unlink(old, cfg.work_dir, "preview_")
+    await render_saved(q.message, p, db, cfg, replace=q.message.message_id)
 
 
 @router.callback_query(F.data.startswith("p:c:"))
@@ -796,7 +822,8 @@ async def copy_page(q: CallbackQuery, db: Db) -> None:
         return
     for path in page_images(p.data):
         await db.attach_media(path, p.id, q.from_user.id)
-    await q.message.answer(tr('copied', title=p.title), reply_markup=page_actions_kb(p.id, p.type, p.theme), parse_mode='HTML')
+    markup = page_actions_kb(p.id, p.type, p.theme, horizontal=p.data.get("_horizontal") is True)
+    await q.message.answer(tr("copied", title=p.title), reply_markup=markup, parse_mode="HTML")
 
 
 @router.callback_query(F.data.startswith("p:x:"))

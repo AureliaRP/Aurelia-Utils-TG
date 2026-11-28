@@ -20,6 +20,7 @@ from models import Page
 from locales import tr
 from templates import TEMPLATES, Template
 from themes import THEMES
+from wiki_layout import has_wide_layout
 
 CREATE = "Вики карточки"
 MY_PAGES = "Мои карточки"
@@ -40,6 +41,13 @@ NO_IMAGE_TYPES = frozenset()
 
 def ib(text: str, data: str, **_kwargs) -> InlineKeyboardButton:
     return InlineKeyboardButton(text=text, callback_data=data)
+
+
+def layout_button(prefix: str, kind: str | None, theme: str, horizontal: bool) -> InlineKeyboardButton | None:
+    if not has_wide_layout(kind, theme):
+        return None
+    label, value = ("Вертикально", 0) if horizontal else ("Горизонтально", 1)
+    return ib(label, f"{prefix}:{value}")
 
 
 def home_kb(has_draft: bool = False) -> InlineKeyboardMarkup:
@@ -303,11 +311,13 @@ def olddoc_options_kb(
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def draft_kb(page_type: str | None = None, theme: str = "") -> InlineKeyboardMarkup:
+def draft_kb(page_type: str | None = None, theme: str = "", *, horizontal: bool = False) -> InlineKeyboardMarkup:
     rows = [[ib("Сохранить карточку", "draft:save")],
             [ib("Изменить данные", "draft:fields")],
             [ib("Иллюстрации", "hoi4:media:d" if page_type == "superevent" else "draft:image"), ib("Оформление", "hoi4:options:d" if page_type == "superevent" else "stamp:options:d" if page_type == "stamp" else "draft:theme")],
             [ib("PNG", "draft:export"), ib("Текст", "draft:text")]]
+    if button := layout_button("draft:wide", page_type, theme, horizontal):
+        rows.insert(3, [button])
     if page_type == "stamp":
         rows.insert(3, [ib("Шрифт печати", "stamp:fonts:d:0"), ib("Новая потертость", "stamp:reroll:d")])
         rows.insert(4, [ib("На документ", "stamp:document:d"), ib("Готовые штампы", "stamp:presets:d")])
@@ -402,11 +412,13 @@ def edit_value_kb(back: str, cancel: str = "menu:home") -> InlineKeyboardMarkup:
     )
 
 
-def page_actions_kb(page_id: int, page_type: str | None = None, theme: str = "") -> InlineKeyboardMarkup:
+def page_actions_kb(page_id: int, page_type: str | None = None, theme: str = "", *, horizontal: bool = False) -> InlineKeyboardMarkup:
     rows = [[ib("Изменить данные", f"p:e:{page_id}")],
             [ib("Иллюстрации", f"hoi4:media:p{page_id}" if page_type == "superevent" else f"pa:{page_id}:image"), ib("Оформление", f"hoi4:options:p{page_id}" if page_type == "superevent" else f"stamp:options:p{page_id}" if page_type == "stamp" else f"p:t:{page_id}")],
             [ib("PNG", f"p:x:{page_id}"), ib("Текст", f"p:txt:{page_id}")],
             [ib("Копировать", f"p:c:{page_id}"), ib("Удалить", f"p:d:{page_id}")]]
+    if button := layout_button(f"p:wide:{page_id}", page_type, theme, horizontal):
+        rows.insert(2, [button])
     if page_type == "stamp":
         rows.insert(2, [ib("Шрифт печати", f"stamp:fonts:p{page_id}:0"), ib("Новая потертость", f"stamp:reroll:p{page_id}")])
         rows.insert(3, [ib("На документ", f"stamp:document:p{page_id}"), ib("Готовые штампы", f"stamp:presets:p{page_id}")])

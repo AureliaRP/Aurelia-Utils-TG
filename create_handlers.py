@@ -11,7 +11,7 @@ from aiogram import Bot, F, Router
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 
 from config import Config
 from db import Db
@@ -48,6 +48,7 @@ from stats import spawn_milestone_broadcast
 from templates import get_template
 from text_export import send_page_text
 from themes import get_theme, theme_allowed
+from wiki_layout import has_wide_layout
 from ui import (
     CREATE,
     NO_IMAGE_TYPES,
@@ -63,6 +64,7 @@ from ui import (
     field_sections_kb,
     image_caption_kb,
     image_kb,
+    layout_button,
     parliament_assets_kb,
     main_menu,
     page_actions_kb,
@@ -127,6 +129,8 @@ async def wizard_screen(target, state: FSMContext, db: Db, cfg: Config, text: st
         mid = draft.get("flow_message_id")
     if not mid and getattr(target, "data", None) == "draft:resume":
         mid = msg.message_id
+    if button := layout_button("draft:wide", box.type, box.theme, data.get("_horizontal") is True):
+        markup = InlineKeyboardMarkup(inline_keyboard=[*markup.inline_keyboard, [button]])
     sent = await send_png(msg, path, text, markup, replace=mid, parse_mode="HTML")
     if mid and mid != sent.message_id and callable(getattr(msg.bot, "edit_message_reply_markup", None)):
         with suppress(TelegramBadRequest):
@@ -285,6 +289,8 @@ async def show_preview(
     cfg: Config,
     bot: Bot,
     user,
+    *,
+    replace: int | None = None,
 ) -> Page | None:
     d = await state.get_data()
     if not d.get("type"):
@@ -327,8 +333,8 @@ async def show_preview(
             msg,
             path,
             tr("draft_caption", title=p.title, theme=get_theme(p.theme).name),
-            draft_kb(p.type, p.theme),
-            replace=d.get("wizard_message_id") if d.get("wizard_chat_id") == msg.chat.id else None,
+            draft_kb(p.type, p.theme, horizontal=p.data.get("_horizontal") is True),
+            replace=replace or (d.get("wizard_message_id") if d.get("wizard_chat_id") == msg.chat.id else None),
             parse_mode="HTML",
         )
         if old_id := d.get("wizard_message_id"):
@@ -346,7 +352,11 @@ async def show_preview(
         log.exception("draft render failed for user %s", user_id)
         err = render_error_text(e)
         spawn_render_error(bot, cfg, user, d.get("type") or "", err)
-        await msg.answer(tr('render_error', error=err), reply_markup=draft_kb(d.get('type') or '', d.get('theme', '')), parse_mode='HTML')
+        await msg.answer(
+            tr("render_error", error=err),
+            reply_markup=draft_kb(p.type, p.theme, horizontal=p.data.get("_horizontal") is True),
+            parse_mode="HTML",
+        )
         return None
     finally:
         with suppress(TelegramBadRequest):
@@ -906,6 +916,22 @@ async def draft_back(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config, b
     await show_preview(q.message, state, db, cfg, bot, q.from_user)
 
 
+@router.callback_query(F.data.in_({"draft:wide:0", "draft:wide:1"}))
+async def draft_layout(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config, bot: Bot) -> None:
+    draft = await state.get_data()
+    if not has_wide_layout(draft.get("type"), draft.get("theme", "light")):
+        await q.answer("У этого шаблона своя верстка", show_alert=True)
+        return
+    await q.answer()
+    data = draft.get("page_data") or {}
+    data["_horizontal"] = q.data.endswith(":1")
+    await state.update_data(page_data=data)
+    draft["page_data"] = data
+    if await resume_wizard(q, state, db, cfg, draft):
+        return
+    await show_preview(q.message, state, db, cfg, bot, q.from_user, replace=q.message.message_id)
+
+
 @router.callback_query(F.data.startswith("df:"))
 async def edit_draft_standard(q: CallbackQuery, state: FSMContext) -> None:
     await q.answer()
@@ -1112,7 +1138,7 @@ async def save_draft(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -
     for path in list(page_images(p.data)) + list(map_images(p.data)):
         await db.attach_media(path, p.id, q.from_user.id)
     spawn_page_saved(q.bot, cfg, q.from_user, p)
-    markup=page_actions_kb(p.id,p.type,p.theme)
+    markup = page_actions_kb(p.id, p.type, p.theme, horizontal=p.data.get("_horizontal") is True)
     previews=list(d.get("preview_messages") or [])
     clicked={"chat_id":q.message.chat.id,"message_id":q.message.message_id}
     if clicked not in previews:
@@ -1128,7 +1154,7 @@ async def save_draft(q: CallbackQuery, state: FSMContext, db: Db, cfg: Config) -
     safe_unlink(d.get("wizard_png"), cfg.work_dir, "preview_")
     await db.delete_draft(q.from_user.id)
     await state.clear()
-    await q.message.answer(tr("saved", title=p.title), reply_markup=page_actions_kb(p.id, p.type, p.theme), parse_mode="HTML")
+    await q.message.answer(tr("saved", title=p.title), reply_markup=markup, parse_mode="HTML")
 
 
 @router.callback_query(F.data == "draft:text")
@@ -1139,7 +1165,7 @@ async def text_draft(q: CallbackQuery, state: FSMContext) -> None:
         await q.message.answer(tr('draft_missing'), parse_mode='HTML')
         return
     p = make_draft(d, q.from_user.id)
-    await send_page_text(q.message, p, draft_kb(p.type, p.theme))
+    await send_page_text(q.message, p, draft_kb(p.type, p.theme, horizontal=p.data.get("_horizontal") is True))
 
 
 @router.callback_query(F.data == "draft:export")

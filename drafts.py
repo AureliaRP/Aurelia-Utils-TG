@@ -56,6 +56,8 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
             "draft:text",
             "draft:image",
             "draft:theme",
+            "draft:wide:0",
+            "draft:wide:1",
         }
         is_draft = callback in direct or callback.startswith(
             ("df:", "dc:", "dx:", "fields:d:", "group:d:")
@@ -67,7 +69,7 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
             parts = callback.split(":")
             is_draft = len(parts) > 2 and parts[2] == "d"
         state, db = data.get("state"), data.get("db")
-        if state and callback.startswith(("wiz:", "img:", "imgcap:", "pimg:", "dt:")):
+        if state and callback.startswith(("wiz:", "img:", "imgcap:", "pimg:", "dt:", "draft:wide:")):
             current = await state.get_data()
             mid = current.get("wizard_message_id")
             msg = event.message
@@ -96,7 +98,8 @@ class DraftPreviewRecoveryMiddleware(BaseMiddleware):
             # A stale preview must never edit a different, newer draft.
             previews = current.get("preview_messages") or []
             msg = event.message
-            if callback in direct and msg.photo and previews:
+            wizard_panel = msg.message_id == current.get("wizard_message_id") and msg.chat.id == current.get("wizard_chat_id")
+            if callback in direct and (getattr(msg, "photo", None) or getattr(msg, "document", None)) and previews and not wizard_panel:
                 if not any(
                     p.get("chat_id") == msg.chat.id
                     and p.get("message_id") == msg.message_id

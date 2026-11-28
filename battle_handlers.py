@@ -50,7 +50,7 @@ async def _render_saved(msg: Message, p, db: Db, cfg: Config) -> None:
             msg,
             path,
             tr("page_caption", title=p.title, theme=get_theme(p.theme).name),
-            page_actions_kb(p.id, p.type),
+            page_actions_kb(p.id, p.type, p.theme, horizontal=p.data.get("_horizontal") is True),
         )
     except Exception as e:
         log.exception("battle side render failed page=%s", p.id)

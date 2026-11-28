@@ -172,6 +172,40 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(pages), 1)
         self.assertEqual(pages[0].data["official_name"], "Союз Автономных Республик Кефирстан")
 
+    async def test_layout_button_updates_wizard_and_saved_png(self):
+        await self.callback("build:country:wizard")
+        await self.message("Кефирстан")
+        draft = await self.state.get_data()
+        mid = draft["wizard_message_id"]
+        panel = self.session.messages[(self.uid, mid)]
+        with Image.open(self.root / draft["wizard_png"]) as image:
+            narrow = image.width
+        self.assertIn("draft:wide:1", {b.callback_data for row in panel.reply_markup.inline_keyboard for b in row})
+
+        await self.click_message(panel, "draft:wide:1")
+        draft = await self.state.get_data()
+        self.assertEqual(draft["wizard_message_id"], mid)
+        self.assertEqual(draft["i"], 1)
+        self.assertTrue(draft["page_data"]["_horizontal"])
+        self.assertIn("Официальное название", self.session.messages[(self.uid, mid)].caption)
+        with Image.open(self.root / draft["wizard_png"]) as image:
+            self.assertGreater(image.width, narrow)
+
+        await self.click_message(panel, "compose:finish")
+        await self.click_message(panel, "draft:save")
+        p = (await self.db.get_user_pages(self.uid))[0]
+        self.assertTrue(p.data["_horizontal"])
+        with Image.open(self.root / p.preview_path) as image:
+            wide = image.width
+        await self.click_message(panel, f"p:wide:{p.id}:0")
+        saved = await self.db.get_page(p.id, self.uid)
+        self.assertFalse(saved.data["_horizontal"])
+        await self.click_message(panel, f"p:x:{p.id}")
+        sent = next(c for c in reversed(self.session.calls) if isinstance(c, SendDocument))
+        self.assertEqual(Path(sent.document.path).name, saved.preview_path)
+        with Image.open(sent.document.path) as image:
+            self.assertLess(image.width, wide)
+
     async def test_preview_photo_buttons_survive_home_restart_and_save(self):
         await self.message("/start")
         await self.callback("hoi4:mode:new:tfr:event")

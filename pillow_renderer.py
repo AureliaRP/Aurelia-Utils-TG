@@ -11,7 +11,7 @@ from models import Page
 from templates import Field, Template, get_template
 from themes import Theme, get_theme
 from fonts_catalog import resolve_font_files, resolve_user_font
-from wiki_layout import country_groups
+from wiki_layout import COLUMN_GAP, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
 from parliament_layout import hemicycle_layout as _hemicycle_layout, fitted_hemicycle, seat_colors
 
 
@@ -464,10 +464,9 @@ def _battle_text_cells(w: int, s: float, left: object, right: object, theme: The
     return img
 
 
-def _battle_blocks(page: Page, root: Path, inner_w: int, s: float, theme: Theme):
+def _battle_images(page: Page, root: Path, inner_w: int, s: float, theme: Theme, main):
     d = page.data
     blocks = []
-    main, side1_flags, side2_flags, _extras = _battle_media_items(d, root)
     if main:
         path, caption = main
         pic = _picture(inner_w, s, path, caption, theme)
@@ -482,23 +481,43 @@ def _battle_blocks(page: Page, root: Path, inner_w: int, s: float, theme: Theme)
         pic = _gallery(inner_w, s, maps, theme)
         if pic:
             blocks.append(pic)
-    for label, key in (("Дата", "date"), ("Место", "place"), ("Итог", "result"), ("Территориальные изменения", "territorial_changes")):
-        if d.get(key) not in (None, '', []):
-            blocks.append(_row(inner_w, s, label, d[key], theme))
-    if d.get('side_1') not in (None, '', []) or d.get('side_2') not in (None, '', []):
-        blocks.append(_section_title(inner_w, s, 'Противники', theme))
-        blocks.append(_battle_side_cells(inner_w, s, d.get('side_1'), d.get('side_2'), theme, side1_flags, side2_flags))
-    for title, left_key, right_key in [
-        ('Командующие', 'commander_1', 'commander_2'),
-        ('Силы сторон', 'strength_1', 'strength_2'),
-        ('Потери', 'losses_1', 'losses_2'),
-    ]:
-        if d.get(left_key) not in (None, '', []) or d.get(right_key) not in (None, '', []):
-            blocks.append(_section_title(inner_w, s, title, theme))
-            blocks.append(_battle_text_cells(inner_w, s, d.get(left_key), d.get(right_key), theme))
-    if d.get('casualties_civilian') not in (None, '', []):
-        blocks.append(_row(inner_w, s, 'Жертвы среди гражданских', d['casualties_civilian'], theme))
     return blocks
+
+
+def _field_blocks(f, w, s, theme, flags1, flags2):
+    if f.comparison == "sides":
+        cells = _battle_side_cells(w, s, f.value, f.right, theme, flags1, flags2)
+    elif f.comparison == "pair":
+        cells = _battle_text_cells(w, s, f.value, f.right, theme)
+    else:
+        return [_row(w, s, f.label, f.value, theme)]
+    return [_section_title(w, s, f.label, theme), cells]
+
+
+def _column_block(cols, w, s, theme, flags1, flags2):
+    gap = int(COLUMN_GAP * s)
+    col_w = (w - (len(cols) - 1) * gap) // len(cols)
+    parts = []
+    for col in cols:
+        blocks = []
+        for title, fields in col:
+            if title:
+                blocks.append(_section_title(col_w, s, title, theme))
+            for f in fields:
+                blocks.extend(_field_blocks(f, col_w, s, theme, flags1, flags2))
+        parts.append(blocks)
+    height = max(sum(img.height for img in blocks) for blocks in parts)
+    image = Image.new("RGB", (w, height), theme.panel)
+    draw = ImageDraw.Draw(image)
+    for i, blocks in enumerate(parts):
+        x = i * (col_w + gap)
+        if i:
+            draw.line((x - gap // 2, 0, x - gap // 2, height), fill=theme.border, width=max(1, int(s)))
+        y = 0
+        for block in blocks:
+            image.paste(block, (x, y))
+            y += block.height
+    return image
 
 
 def _section_title(w: int, s: float, title: str, theme: Theme) -> Image.Image:
@@ -1393,14 +1412,22 @@ def render_pillow(
         _ACTIVE_FONT_REG = _ACTIVE_FONT_BOLD = None
     d = page.data
     s = PILLOW_SCALE.get(quality, PILLOW_SCALE["high"])
-    card_w = int(360 * s)
+    horizontal = has_wide_layout(tpl.key, theme.key) and d.get("_horizontal") is True
+    cols = column_groups(tpl, d, theme.key) if horizontal else []
+    card_w = int((wide_width(len(cols)) if horizontal else 360) * s)
     bw = max(1, int(theme.border_width * s))
     inner_w = card_w - bw * 2
+    media_w = min(inner_w, int(360 * s) - bw * 2)
     blocks = [_header(inner_w, s, tpl, page, theme)]
 
     row_index = 0
+    flags1, flags2 = [], []
     if tpl.key == "battle":
-        blocks.extend(_battle_blocks(page, root, inner_w, s, theme))
+        main, flags1, flags2, _ = _battle_media_items(d, root)
+        blocks.extend(_battle_images(page, root, media_w, s, theme, main))
+        if not horizontal:
+            for f in battle_rows(d):
+                blocks.extend(_field_blocks(f, inner_w, s, theme, flags1, flags2))
     else:
         media = []
         for i, value in enumerate(page_images(d)):
@@ -1408,14 +1435,14 @@ def render_pillow(
             if media_path:
                 media.append((media_path, image_caption(d, value, i)))
         if media:
-            pic = _gallery(inner_w, s, media, theme, symbols=theme.key == "light" and tpl.key == "country")
+            pic = _gallery(media_w, s, media, theme, symbols=theme.key == "light" and tpl.key == "country")
             if pic:
                 blocks.append(pic)
 
         # гимн (полоска как в вики)
         anthem = str(d.get("anthem") or "").strip()
         if anthem:
-            blocks.append(_anthem_block(inner_w, s, anthem, str(d.get("anthem_duration") or "").strip(), theme))
+            blocks.append(_anthem_block(media_w, s, anthem, str(d.get("anthem_duration") or "").strip(), theme))
 
         # карты территорий
         maps = []
@@ -1424,10 +1451,13 @@ def render_pillow(
             if media_path:
                 maps.append((media_path, map_image_caption(d, value)))
         if maps:
-            pic = _gallery(inner_w, s, maps, theme)
+            pic = _gallery(media_w, s, maps, theme)
             if pic:
                 blocks.append(pic)
 
+    if cols:
+        blocks.append(_column_block(cols, inner_w, s, theme, flags1, flags2))
+    if not horizontal and tpl.key != "battle":
         groups = country_groups(tpl, d) if theme.key == "light" and tpl.key == "country" else _standard_groups(tpl, d)
         for title, fields in groups:
             if title:
@@ -1444,7 +1474,7 @@ def render_pillow(
                     blocks.append(_row(inner_w, s, label, d[key], theme))
 
 
-    custom = [
+    custom = [] if horizontal else [
         x
         for x in d.get("custom_fields") or []
         if isinstance(x, dict) and x.get("value") not in (None, "")
@@ -1455,7 +1485,7 @@ def render_pillow(
             row_index += 1
             blocks.append(_row(inner_w, s, x.get("name", "Поле"), x.get("value", ""), theme, alternate=(row_index % 2 == 0)))
 
-    for sec in d.get("sections") or []:
+    for sec in ([] if horizontal else d.get("sections") or []):
         if not isinstance(sec, dict):
             continue
         rows = [
@@ -1486,7 +1516,7 @@ def render_pillow(
     x += bw
     y += bw
     for block in blocks:
-        img.paste(block, (x, y))
+        img.paste(block, (x + (inner_w - block.width) // 2, y))
         y += block.height
 
     img.save(path, "PNG", compress_level=6, dpi=(144, 144))

@@ -47,6 +47,47 @@ class WikipediaTests(unittest.TestCase):
 
 
 class WikipediaBrowserTests(unittest.IsolatedAsyncioTestCase):
+    async def test_landscape_breaks_after_six_filled_rows_in_both_renderers(self):
+        from PIL import Image
+        from playwright.async_api import async_playwright
+
+        data = {
+            "_horizontal": True,
+            "description": "Описание остается внизу",
+            "sections": [{
+                "title": "Свой раздел",
+                "fields": [
+                    {"name": f"Поле {i}", "value": f"Значение {i}"} for i in range(1, 14)
+                ] + [{"name": "Пустое поле", "value": ""}],
+            }],
+        }
+        page = Page(1, "country", "Кефирстан", data=data)
+        with tempfile.TemporaryDirectory() as tmp:
+            fallback = render_pillow(page, tmp, "standard", Path(tmp) / "preview.png", False)
+            with Image.open(fallback) as image:
+                self.assertGreater(image.width, 1_600)
+            async with async_playwright() as pw:
+                try:
+                    browser = await pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+                except Exception as exc:
+                    self.skipTest(f"Chromium unavailable: {exc}")
+                try:
+                    tab = await browser.new_page(viewport={"width": 880, "height": 900})
+                    await tab.set_content(make_html(page, work_dir=tmp, watermark=False))
+                    cols = tab.locator(".wiki-col")
+                    self.assertEqual(await cols.count(), 3)
+                    for idx, numbers in enumerate((range(1, 7), range(7, 13), [13])):
+                        col = cols.nth(idx)
+                        self.assertEqual(await col.locator("h2").inner_text(), "Свой раздел")
+                        self.assertEqual(await col.locator(".label").all_text_contents(), [f"Поле {i}" for i in numbers])
+                    self.assertEqual(await tab.locator(".description-text").inner_text(), data["description"])
+                    png = Path(tmp) / "browser.png"
+                    await tab.locator("#infobox").screenshot(path=png)
+                    with Image.open(png) as image:
+                        self.assertGreater(image.width, 1_080)
+                finally:
+                    await browser.close()
+
     async def test_templates_fit_and_show_full_text(self):
         from playwright.async_api import async_playwright
         from PIL import Image

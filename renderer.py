@@ -13,7 +13,7 @@ from models import Page
 from templates import Field, Template, get_template
 from themes import Theme, get_theme
 from fonts_catalog import css_family_name, font_css_for_family
-from wiki_layout import country_groups
+from wiki_layout import COLUMN_GAP, battle_rows, column_groups, country_groups, has_wide_layout, wide_width
 from parliament_layout import fitted_hemicycle, hemicycle_layout, seat_colors, PARLIAMENT_LAYOUT_VERSION
 
 QUALITY_SCALE = {"standard": 1.5, "high": 2.0, "ultra": 2.5}
@@ -193,30 +193,25 @@ def battle_two_col_section(title: str, left: object, right: object) -> str:
     )
 
 
+def battle_gallery(main) -> str:
+    if not main:
+        return ""
+    img, caption = main
+    cap = f"<figcaption>{value_html(caption)}</figcaption>" if caption else ""
+    return f'<div class="gallery single"><figure><img src="{img}" alt="">{cap}</figure></div>'
+
+
+def field_html(f, flags1=(), flags2=()) -> str:
+    if f.comparison == "sides":
+        return battle_side_section(f.label, f.value, f.right, flags1, flags2)
+    if f.comparison == "pair":
+        return battle_two_col_section(f.label, f.value, f.right)
+    return row(f.label, f.value)
+
+
 def battle_sections(data: dict, work_dir: str | Path) -> tuple[str, str]:
-    main, flags1, flags2, extras = battle_media(data, work_dir)
-    gallery = ''
-    if main:
-        img, caption = main
-        cap = f"<figcaption>{value_html(caption)}</figcaption>" if caption else ''
-        gallery = f'<div class="gallery single"><figure><img src="{img}" alt="">{cap}</figure></div>'
-
-    top = []
-    for label, key in (("Дата", "date"), ("Место", "place"), ("Итог", "result"), ("Территориальные изменения", "territorial_changes")):
-        if data.get(key) not in (None, '', []):
-            top.append(row(label, data[key]))
-
-    body = ''.join(top)
-    body += battle_side_section('Противники', data.get('side_1'), data.get('side_2'), flags1, flags2)
-    body += battle_two_col_section('Командующие', data.get('commander_1'), data.get('commander_2'))
-    body += battle_two_col_section('Силы сторон', data.get('strength_1'), data.get('strength_2'))
-    body += battle_two_col_section('Потери', data.get('losses_1'), data.get('losses_2'))
-    if data.get('casualties_civilian') not in (None, '', []):
-        body += row('Жертвы среди гражданских', data['casualties_civilian'])
-
-    # Extra battle images are intentionally not rendered inside the infobox.
-    # A Wikipedia-style infobox is a compact summary: main image + map are enough.
-    return gallery, body
+    main, flags1, flags2, _ = battle_media(data, work_dir)
+    return battle_gallery(main), "".join(field_html(f, flags1, flags2) for f in battle_rows(data))
 
 
 
@@ -463,6 +458,20 @@ def stripe_rows(body: str) -> str:
         cls = 'row row-alt' if i % 2 == 0 else 'row'
         out.append(f'<div class="{cls}">' + part)
     return ''.join(out)
+
+
+def columns_html(cols, flags1, flags2) -> str:
+    parts = []
+    for col in cols:
+        groups = []
+        for title, fields in col:
+            content = "".join(field_html(f, flags1, flags2) for f in fields)
+            if title:
+                content = f'<section><h2>{esc(title)}</h2>{content}</section>'
+            groups.append(content)
+        parts.append(f'<div class="wiki-col">{"".join(groups)}</div>')
+    return f'<div class="wiki-columns">{"".join(parts)}</div>' if parts else ""
+
 
 def make_mirotorets_html(
     page: Page,
@@ -727,8 +736,16 @@ def make_html(
     subtitle = d.get(tpl.subtitle_key, "") if tpl.subtitle_key else ""
     description = d.get("description", "")
 
-    gallery_extra, body = standard_sections(tpl, d, work_dir)
-    if theme.key == "light" and tpl.key == "country":
+    horizontal = has_wide_layout(tpl.key, theme.key) and d.get("_horizontal") is True
+    cols = column_groups(tpl, d, theme.key) if horizontal else []
+    if horizontal:
+        gallery_extra, flags1, flags2 = "", (), ()
+        if tpl.key == "battle":
+            main, flags1, flags2, _ = battle_media(d, work_dir)
+            gallery_extra = battle_gallery(main)
+        body = columns_html(cols, flags1, flags2)
+    elif theme.key == "light" and tpl.key == "country":
+        gallery_extra = ""
         body = "".join(
             (f'<section><h2>{esc(name)}</h2>' if name else '<section>')
             + "".join(row(f.label, d[f.key]) for f in fields) + '</section>'
@@ -737,6 +754,8 @@ def make_html(
         for key, label in (("alt_name", "Другие названия"), ("motto", "Девиз")):
             if d.get(key):
                 body += row(label, d[key])
+    else:
+        gallery_extra, body = standard_sections(tpl, d, work_dir)
 
     gallery = gallery_extra
     if tpl.key != "battle":
@@ -797,8 +816,9 @@ def make_html(
             f'<div class="description-text">{value_html(description)}</div></section>'
         )
 
-    body = body + custom_fields(d) + custom_sections(d) + desc_html
-    body = stripe_rows(body)
+    if not horizontal:
+        body += custom_fields(d) + custom_sections(d)
+    body = stripe_rows(body) + desc_html
     vars_ = theme.css_vars()
     extra_font_css = font_css_for_family(font_key, work_dir, user_id)
     fam = css_family_name(font_key)
@@ -821,10 +841,20 @@ def make_html(
 html, body {{ margin: 0; padding: 0; background: var(--background); color: var(--text); }}
 body {{ padding: 12px; font-family: var(--font); font-size: 16px; line-height: 1.45; }}
 .sheet {{
-  position: relative; width: 360px; overflow: hidden; margin: 0 auto;
+  position: relative; width: {wide_width(len(cols)) if horizontal else 360}px; overflow: hidden; margin: 0 auto;
   background: var(--panel); border: var(--border-width) solid var(--border);
   border-radius: 0;
 }}
+.wiki-columns {{
+  display: grid; grid-template-columns: repeat({max(1, len(cols))}, minmax(0, 1fr));
+  gap: {COLUMN_GAP}px;
+}}
+.wiki-col {{ min-width: 0; position: relative; }}
+.wiki-col + .wiki-col::before {{
+  content: ""; position: absolute; inset: 0 auto 0 -{COLUMN_GAP // 2}px;
+  border-left: 1px solid var(--border);
+}}
+body:has(.wiki-columns) {{ min-width: max-content; }}
 header {{ padding: 8px 10px 6px; text-align: center; background: var(--panel); border-bottom: 0; }}
 .kind {{ margin-bottom: 2px; color: var(--text-secondary); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: none; }}
 h1 {{ margin: 0; overflow-wrap: anywhere; font: 700 23px/1.2 var(--heading-font); color: var(--text); }}
