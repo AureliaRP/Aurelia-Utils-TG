@@ -222,7 +222,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         before = len(self.session.calls)
         await self.click_message(home, "maps:open")
         size = list(self.session.messages.values())[-1]
-        self.assertIn("1/7", size.caption)
+        self.assertIn("1/8", size.caption)
         await self.click_message(size, "maps:width:4096")
         first = list(self.session.messages.values())[-1]
         self.assertNotEqual(first.message_id, size.message_id)
@@ -249,8 +249,12 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         await self.click_message(list(self.session.messages.values())[-1], "maps:next")
         await self.click_message(list(self.session.messages.values())[-1], "maps:pole:both")
         await self.click_message(list(self.session.messages.values())[-1], "maps:next")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:rivers:off")
+        self.assertIn("Реки - выкл", list(self.session.messages.values())[-1].caption)
+        await self.click_message(list(self.session.messages.values())[-1], "maps:rivers:on")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:next")
         review = list(self.session.messages.values())[-1]
-        self.assertIn("7/7", review.caption)
+        self.assertIn("8/8", review.caption)
         self.assertIn("Оба", review.caption)
         await self.click_message(review, "maps:render")
         edits = (EditMessageText, EditMessageMedia, EditMessageReplyMarkup)
@@ -258,6 +262,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.db.get_draft(self.uid))["page_data"]["title"], "Кефирстан")
         doc = next(c for c in self.session.calls if isinstance(c, SendDocument))
         self.assertIn("Озера - до 630", doc.caption)
+        self.assertIn("Реки - вкл", doc.caption)
         with Image.open(BytesIO(doc.document.data)) as img:
             self.assertEqual(img.size, (4096, 2048))
             self.assertEqual(img.crop((0, 0, 4096, 1)).getextrema(), (1, 1))

@@ -4,13 +4,14 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw
 
+from map_coasts import kontury, land_mask
 from map_details import details
-from map_generator import LAND, MAX_ISLANDS, MAX_LAKES, WATER, MapCounts, _raster, maska, render_map
+from map_generator import LAND, MAX_ISLANDS, MAX_LAKES, WATER, MapCounts, maska, render_map
 
 
 class MapGeneratorTests(unittest.TestCase):
     def test_maximum_details_fit_on_a_map_with_one_continent(self):
-        chart = _raster(2057, 640, continents=1)
+        chart = land_mask(kontury(2057, 1), 640)
         islands, lakes = details(2057, chart, islands=MAX_ISLANDS, lakes=MAX_LAKES)
         self.assertEqual((len(islands), len(lakes)), (1440, 630))
 
@@ -67,6 +68,14 @@ class MapGeneratorTests(unittest.TestCase):
             colors = img.convert("RGB").getcolors(2)
             self.assertIsNotNone(colors)
             self.assertEqual({color for _, color in colors}, {LAND, WATER})
+
+    def test_rivers_cut_land_and_leave_polar_edges_untouched(self):
+        base = maska("2057", 2048, north=True, south=True)
+        wet = maska("2057", 2048, north=True, south=True, rivers=True)
+        self.assertTrue((wet <= base).all())
+        self.assertGreater(np.count_nonzero(wet != base), 200)
+        self.assertTrue(np.array_equal(wet[:210], base[:210]))
+        self.assertTrue(np.array_equal(wet[-210:], base[-210:]))
 
     def test_map_counts_control_each_kind_of_geography(self):
         base = maska("2057", 2048, counts=MapCounts(3, 0, 0))

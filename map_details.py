@@ -6,6 +6,8 @@ from math import floor
 import numpy as np
 from PIL import Image, ImageDraw
 
+from map_coasts import zalit
+
 
 def _rastoyanie(mask, limit):
     """Считаем защитный отступ от берега на обзорной сетке, со стыком по X."""
@@ -24,9 +26,11 @@ def _rastoyanie(mask, limit):
 def _kontur(rng, x, y, rx, angle, ratio):
     a = np.linspace(0, 2 * np.pi, 128, endpoint=False)
     r = np.ones_like(a)
-    for n, amp in ((2, .14), (3, .15), (5, .10), (8, .067), (13, .039),
-                   (21, .023), (33, .013), (49, .007)):
+    for n, amp in ((2, .14), (3, .16), (5, .093), (8, .060), (13, .035),
+                   (21, .025), (33, .012), (49, .007)):
         r += amp * np.sin(n * a + rng.uniform(0, 2 * np.pi))
+    bay = (a - rng.uniform(0, 2 * np.pi) + np.pi) % (2 * np.pi) - np.pi
+    r -= rng.uniform(.15, .39) * np.exp(-(bay / rng.uniform(.19, .45)) ** 2)
     u = rx * r * np.cos(a)
     v = rx * ratio * r * np.sin(a)
     c, s = np.cos(angle), np.sin(angle)
@@ -42,6 +46,7 @@ class Gruppa:
         self.centers = []
         self.polygons = []
         self.cells = defaultdict(list)
+        self.zones = []
 
     @staticmethod
     def _yacheiki(x, y, radius):
@@ -82,7 +87,7 @@ def _ozera(rng, land):
         return group
 
     systems = []
-    for system in range(6):
+    for system in range(7):
         rift = system % 3 == 0
         for i in rng.integers(len(spots), size=16):
             py, px = spots[i]
@@ -98,38 +103,75 @@ def _ozera(rng, land):
             continue
 
         systems.append((x, y))
+        group.zones.append((x, y, a, .095 if rift else .065, .026 if rift else .055))
         r = group.centers[-1][2]
         c, s = np.cos(a), np.sin(a)
-        for _ in range(int(rng.integers(10, 18))):
+        for _ in range(int(rng.integers(7, 14))):
             along = rng.normal(0, max(.039, r * 1.65))
             across = rng.normal(0, .014 if rift else .030)
             y1, x1 = y + s * along + c * across, x + c * along - s * across
-            group.add(rng, x1, y1, rng.uniform(.0045, .021), a + rng.normal(0, .44), rng.uniform(.33, .91))
+            group.add(rng, x1, y1, rng.uniform(.0045, .017), a + rng.normal(0, .43),
+                      rng.uniform(.25, .54) if rift else rng.uniform(.48, .86))
     return group
 
 
 def _ostrova(rng, land):
     dist = _rastoyanie(~land, 60)
-    shelf = np.argwhere((dist >= 4) & (dist <= 53))
+    shelf = np.argwhere((dist >= 4) & (dist <= 32))
+    deep = np.argwhere(dist >= 50)
     group = Gruppa(dist, margin=2, min_radius=.0028)
     h = land.shape[0]
     if not len(shelf):
         return group
 
-    for _ in range(10):
-        py, px = shelf[rng.integers(len(shelf))]
-        x, y = (px + .5) / h, (py + .5) / h
+    for chain in range(12):
+        sites = deep if chain >= 9 and len(deep) else shelf
+        for i in rng.integers(len(sites), size=12):
+            py, px = sites[i]
+            x, y = (px + .5) / h, (py + .5) / h
+            if .10 < y < .90 and all(
+                ((x - zx + 1) % 2 - 1) ** 2 + (y - zy) ** 2 > .13 ** 2
+                for zx, zy, *_ in group.zones
+            ):
+                break
+        else:
+            continue
         a = rng.uniform(0, 2 * np.pi)
+        if chain < 9:
+            dx = int(dist[py, (px + 4) % (2*h)]) - int(dist[py, (px - 4) % (2*h)])
+            dy = int(dist[min(h - 1, py + 4), px]) - int(dist[max(0, py - 4), px])
+            if dx or dy:
+                a = np.arctan2(dx, -dy) + rng.uniform(-.65, .65)
         c, s = np.cos(a), np.sin(a)
-        span = rng.uniform(.07, .175)
-        bend = rng.uniform(-.09, .09)
+        span = rng.uniform(.070, .195)
+        bend = rng.uniform(-.12, .12)
+        scale = rng.uniform(.026, .069) if chain < 9 else rng.uniform(.013, .038)
+        group.add(rng, x, y, scale * rng.uniform(.55, .91), a, rng.uniform(.42, .79))
         for t in np.linspace(-1, 1, int(rng.integers(15, 25))):
             along = t * span + rng.normal(0, .008)
-            across = t * t * bend + rng.normal(0, .017)
-            length = rng.uniform(.065, 1) ** 2 * .035 + .003
-            group.add(rng, x + c * along - s * across, y + s * along + c * across,
-                      length, a + rng.normal(0, .72), rng.uniform(.40, .96))
+            across = t * t * bend + rng.normal(0, .013)
+            length = rng.uniform(.08, 1) ** 2.3 * scale * (1 - .63 * abs(t)) + .0028
+            x1, y1 = x + c * along - s * across, y + s * along + c * across
+            group.add(rng, x1, y1, length, a + rng.normal(0, .67), rng.uniform(.39, .96))
+        for t in (-.68, .10, .68):
+            along, across = t * span, t * t * bend
+            group.zones.append((x + c * along - s * across, y + s * along + c * across, a, .080, .031))
     return group
+
+
+def _vesa(group, spots):
+    if not group.zones:
+        return None
+    xy = (spots.astype(float) + .5) / group.height
+    weights = np.full(len(spots), .0015)
+    for x, y, a, length, breadth in group.zones:
+        dx = (xy[:, 1] - x + 1) % 2 - 1
+        dy = xy[:, 0] - y
+        c, s = np.cos(a), np.sin(a)
+        along = (dx * c + dy * s) / length
+        across = (dy * c - dx * s) / breadth
+        weights += np.exp(-2 * (along * along + across * across))
+    return weights / weights.sum()
 
 
 def _dopolnit(rng, group, count, max_clearance, size, ratio):
@@ -142,7 +184,7 @@ def _dopolnit(rng, group, count, max_clearance, size, ratio):
         return
 
     h = group.height
-    for i in rng.integers(len(spots), size=ostalos * 40):
+    for i in rng.choice(len(spots), size=ostalos * 65, p=_vesa(group, spots)):
         y, x = spots[i]
         group.add(rng, (x + .5) / h, (y + .5) / h,
                   rng.uniform(*size), rng.uniform(0, 2 * np.pi), rng.uniform(*ratio))
@@ -157,8 +199,8 @@ def _kolichestvo(rng, group, count, max_clearance, size, ratio, normal_count, sm
     if count <= len(polys):
         if count == 0:
             return []
-        step = len(polys) / count
-        return [polys[int((i + .5) * step)] for i in range(count)]
+        indices = sorted(range(len(polys)), key=lambda i: group.centers[i][2], reverse=True)
+        return [polys[i] for i in indices[:count]]
 
     _dopolnit(rng, group, min(count, normal_count), max_clearance, size, ratio)
     if count > normal_count:
@@ -173,27 +215,20 @@ def details(seed, chart, *, islands=None, lakes=None):
     ostrova = _ostrova(rng, land)
     ozera = _ozera(rng, land)
     return (
-        _kolichestvo(np.random.default_rng(seed ^ 37), ostrova, islands, 53,
-                     (.003, .023), (.4, .92), 160, (.0028, .007)),
+        _kolichestvo(np.random.default_rng(seed ^ 37), ostrova, islands, 60,
+                     (.0025, .011), (.4, .92), 120, (.00061, .00192)),
         _kolichestvo(np.random.default_rng(seed ^ 142), ozera, lakes, 51,
-                     (.005, .015), (.28, .80), 70, (.0028, .0055)),
+                     (.005, .015), (.28, .80), 45, (.00063, .00185)),
     )
 
 
-def add_details(mapa, islands, lakes, meridian, north_fit, south_fit):
+def add_details(mapa, islands, lakes, meridian, north, south, *, overview=False):
     img = Image.fromarray(mapa)
     draw = ImageDraw.Draw(img)
-    h, w = mapa.shape
+    w = mapa.shape[1]
     for group, value in ((islands, 1), (lakes, 0)):
         for poly in group:
-            x, y = poly.T
-            x = (x - meridian) * h
-            y = (.5 + (y - .5) * np.where(y < .5, north_fit, south_fit)) * h
-            # Повторяем контур за стыком долгот, если он пересекает край.
-            x += (x[0] % w) - x[0]
-            draw.polygon(list(zip(x, y)), fill=value)
-            if x.min() < 0:
-                draw.polygon(list(zip(x + w, y)), fill=value)
-            if x.max() >= w:
-                draw.polygon(list(zip(x - w, y)), fill=value)
+            if overview and np.prod(np.ptp(poly, axis=0)) * (w / 2) ** 2 < 9:
+                continue
+            zalit(draw, poly, w, meridian, value, north, south)
     return np.array(img)
