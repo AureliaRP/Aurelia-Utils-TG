@@ -40,7 +40,7 @@ def _sosedi(p, w, h):
         yield base + w + right
 
 
-def reki(seed, land, lakes):
+def reki(seed, land, lakes, count=None):
     h, w = land.shape
     rng = np.random.default_rng(seed ^ 0x54B7)
     distance = _rastoyanie(land, 85)
@@ -78,11 +78,17 @@ def reki(seed, land, lakes):
         q = parent[p]
         area[q] += area[p]
 
-    mouths = sorted((area[p] for p in order if water[parent[p]]), reverse=True)
-    if not mouths:
+    outlets = _ustya(order, parent, water, area, w, count)
+    if not outlets:
         return []
-    threshold = max(39, mouths[min(len(mouths) - 1, 25)] * .31)
-    streams = [p for p in order if area[p] >= threshold]
+    streams = []
+    basin = [-1] * (h * w)
+    for p in order:
+        q = parent[p]
+        mouth = p if water[q] else basin[q]
+        basin[p] = mouth
+        if mouth in outlets and area[p] >= outlets[mouth]:
+            streams.append(p)
     upstream = [0] * (h * w)
     for p in streams:
         upstream[parent[p]] += 1
@@ -91,6 +97,7 @@ def reki(seed, land, lakes):
     for p in streams:
         if upstream[p] == 1:
             continue
+        threshold = outlets[basin[p]]
         xy = []
         q = p
         while True:
@@ -102,8 +109,20 @@ def reki(seed, land, lakes):
                 xy.append(((x + .5) / h, (y + .5) / h))
                 break
         if len(xy) > 2 or upstream[p] >= 2 or area[p] >= threshold * 1.6:
-            paths.append((_izgiby(np.asarray(xy), distance, rng), area[p] / threshold))
-    return paths
+            paths.append((p, q, _izgiby(np.asarray(xy), distance, rng), area[p] / threshold))
+    return _soedinit(paths, upstream, area)
+
+
+def _ustya(order, parent, water, area, w, count):
+    h = len(water) // w
+    depth = [0] * (w * h)
+    for p in reversed(order):
+        q = parent[p]
+        depth[q] = max(depth[q], depth[p] + 1)
+    minimum = 27 if count is None else 7
+    mouths = sorted((p for p in order if water[parent[p]] and depth[p] >= 5 and area[p] >= minimum),
+                    key=area.__getitem__, reverse=True)
+    return {p: max(4, min(40, area[p] / 6)) for p in mouths[:32 if count is None else count]}
 
 
 def _smooth(coords):
@@ -122,7 +141,7 @@ def _izgiby(coords, distance, rng):
     if end < .014:
         return coords
 
-    t = np.linspace(0, end, max(9, int(end * 2600)))
+    t = np.linspace(0, end, max(7, int(end * 210)))
     path = np.column_stack([np.interp(t, length, data) for data in coords.T])
     bends = rng.uniform(.009, .032, int(end / .009) + 1).cumsum()
     knots = np.r_[0, bends[bends < end], end]
@@ -143,17 +162,76 @@ def _izgiby(coords, distance, rng):
     return path + (curve * amplitude)[:, None] * normal
 
 
+def _edinichnyi(v):
+    return v / max(np.linalg.norm(v), 1e-8)
+
+
+def _soedinit(paths, upstream, area):
+    # Главное русло сохраняет направление по обе стороны слияния.
+    into = {}
+    out = {}
+    for p, q, xy, _ in paths:
+        if upstream[q] >= 2 and (q not in into or area[p] > into[q][0]):
+            into[q] = (area[p], _edinichnyi(xy[-1] - xy[-min(4, len(xy))]))
+        if upstream[p] >= 2:
+            out[p] = _edinichnyi(xy[min(3, len(xy) - 1)] - xy[0])
+    tangent = {}
+    for p in into.keys() & out.keys():
+        incoming, outgoing = into[p][1], out[p]
+        tangent[p] = _edinichnyi(incoming + outgoing) if incoming @ outgoing > -.75 else outgoing
+
+    joined = []
+    for p, q, xy, flow in paths:
+        length = np.r_[0, np.linalg.norm(np.diff(xy, axis=0), axis=1).cumsum()]
+        arm = min(.006, length[-1] * .21)
+        a, b = 1, len(xy) - 1
+        start, end = xy[:1], xy[-1:]
+        if p in tangent:
+            a = np.searchsorted(length, arm, side="right")
+            start = np.vstack((xy[0], xy[0] + tangent[p] * arm * .5))
+        if q in tangent:
+            b = np.searchsorted(length, length[-1] - arm)
+            approach = _edinichnyi(xy[-1] - xy[-min(4, len(xy))])
+            turn = tangent[q] if area[p] == into[q][0] else _edinichnyi(approach + 1.35 * tangent[q])
+            end = np.vstack((xy[-1] - turn * arm * .5, xy[-1]))
+        joined.append((np.vstack((start, xy[a:b], end)), flow))
+    return joined
+
+
+def _zakrugl(coords):
+    # У каждой дуги совпадают касательные с соседними прямыми участками.
+    keep = np.r_[True, np.linalg.norm(np.diff(coords, axis=0), axis=1) > 1e-8]
+    coords = coords[keep]
+    while len(coords) > 2:
+        legs = np.diff(coords, axis=0)
+        length = np.linalg.norm(legs, axis=1)
+        ends = (legs[:-1] * legs[1:]).sum(axis=1) < -.75 * length[:-1] * length[1:]
+        if not ends.any():
+            break
+        coords = coords[np.r_[True, ~ends, True]]
+        coords = coords[np.r_[True, np.linalg.norm(np.diff(coords, axis=0), axis=1) > 1e-8]]
+    if len(coords) < 3:
+        return coords
+    step = np.diff(coords, axis=0)
+    lengths = np.linalg.norm(step, axis=1)
+    d = .47 * np.minimum(lengths[:-1], lengths[1:])
+    mids = coords[1:-1]
+    a = mids - step[:-1] * (d / lengths[:-1])[:, None]
+    b = mids + step[1:] * (d / lengths[1:])[:, None]
+    t = np.linspace(0, 1, 16)[None, :, None]
+    bends = (1 - t)**2 * a[:, None] + 2*t*(1-t)*mids[:, None] + t**2 * b[:, None]
+    return np.vstack((coords[0], bends.reshape(-1, 2), coords[-1]))
+
+
 def draw_rivers(mapa, paths, north, south, overview):
     img = Image.fromarray(mapa)
     h, w = mapa.shape
     draw = ImageDraw.Draw(img)
     for points, flow in paths:
-        if overview and flow < 1.22:
-            continue
         y = shirota(points[:, 1], north, south)
-        xy = np.column_stack((points[:, 0], y)) * h
+        xy = _zakrugl(np.column_stack((points[:, 0], y))) * h
         xy[:, 0] += (xy[0, 0] % w) - xy[0, 0]
-        width = min(5, max(1, round(w * .00021 * flow ** .30)))
+        width = min(5, max(2 if overview else 1, round(w * .00021 * flow ** .30)))
         draw.line(list(map(tuple, xy)), fill=0, width=width, joint="curve")
         if xy[:, 0].min() < width:
             draw.line(list(map(tuple, xy + (w, 0))), fill=0, width=width, joint="curve")

@@ -8,6 +8,9 @@ from PIL import Image, ImageDraw
 
 from map_coasts import zalit
 
+RAZMAH_KONTURA = 1.55
+PROLIV = .0048
+
 
 def _rastoyanie(mask, limit):
     """Считаем защитный отступ от берега на обзорной сетке, со стыком по X."""
@@ -50,7 +53,7 @@ class Gruppa:
 
     @staticmethod
     def _yacheiki(x, y, radius):
-        r = 1.23 * radius
+        r = RAZMAH_KONTURA * radius + PROLIV / 2
         for i in range(floor((x - r) * 32), floor((x + r) * 32) + 1):
             for j in range(floor((y - r) * 32), floor((y + r) * 32) + 1):
                 yield i % 64, j
@@ -61,14 +64,14 @@ class Gruppa:
             return False
         h = self.height
         free = (int(self.coast[int(y * h), int(x * h)]) - self.margin) / h
-        radius = min(size, free / 1.55, min(y - .061, .939 - y) / 1.55)
+        radius = min(size, free / RAZMAH_KONTURA, min(y - .061, .939 - y) / RAZMAH_KONTURA)
         if radius < self.min_radius:
             return False
         cells = tuple(self._yacheiki(x, y, radius))
         for cell in cells:
             for cx, cy, r in self.cells.get(cell, ()):
                 dx = (x - cx + 1) % 2 - 1
-                if dx * dx + (y - cy) ** 2 < ((r + radius) * 1.23) ** 2:
+                if dx * dx + (y - cy) ** 2 < ((r + radius) * RAZMAH_KONTURA + PROLIV) ** 2:
                     return False
         center = (x, y, radius)
         for cell in cells:
@@ -81,7 +84,7 @@ class Gruppa:
 def _ozera(rng, land):
     dist = _rastoyanie(land, 51)
     spots = np.argwhere(dist >= 15)
-    group = Gruppa(dist, margin=4, min_radius=.0044)
+    group = Gruppa(dist, margin=3, min_radius=.0026)
     h = land.shape[0]
     if not len(spots):
         return group
@@ -95,7 +98,7 @@ def _ozera(rng, land):
             if any(((x - sx + 1) % 2 - 1) ** 2 + (y - sy) ** 2 < .145 ** 2 for sx, sy in systems):
                 continue
             a = rng.uniform(0, 2 * np.pi)
-            length = rng.uniform(.037, .083)
+            length = rng.uniform(.008, .018)
             ratio = rng.uniform(.24, .43) if rift else rng.uniform(.49, .85)
             if group.add(rng, x, y, length, a, ratio):
                 break
@@ -110,7 +113,7 @@ def _ozera(rng, land):
             along = rng.normal(0, max(.039, r * 1.65))
             across = rng.normal(0, .014 if rift else .030)
             y1, x1 = y + s * along + c * across, x + c * along - s * across
-            group.add(rng, x1, y1, rng.uniform(.0045, .017), a + rng.normal(0, .43),
+            group.add(rng, x1, y1, rng.uniform(.0026, .008), a + rng.normal(0, .43),
                       rng.uniform(.25, .54) if rift else rng.uniform(.48, .86))
     return group
 
@@ -119,7 +122,7 @@ def _ostrova(rng, land):
     dist = _rastoyanie(~land, 60)
     shelf = np.argwhere((dist >= 4) & (dist <= 32))
     deep = np.argwhere(dist >= 50)
-    group = Gruppa(dist, margin=2, min_radius=.0028)
+    group = Gruppa(dist, margin=2, min_radius=.0022)
     h = land.shape[0]
     if not len(shelf):
         return group
@@ -145,12 +148,12 @@ def _ostrova(rng, land):
         c, s = np.cos(a), np.sin(a)
         span = rng.uniform(.070, .195)
         bend = rng.uniform(-.12, .12)
-        scale = rng.uniform(.026, .069) if chain < 9 else rng.uniform(.013, .038)
+        scale = rng.uniform(.011, .022) if chain < 9 else rng.uniform(.008, .017)
         group.add(rng, x, y, scale * rng.uniform(.55, .91), a, rng.uniform(.42, .79))
         for t in np.linspace(-1, 1, int(rng.integers(15, 25))):
             along = t * span + rng.normal(0, .008)
             across = t * t * bend + rng.normal(0, .013)
-            length = rng.uniform(.08, 1) ** 2.3 * scale * (1 - .63 * abs(t)) + .0028
+            length = min(.022, rng.uniform(.08, 1) ** 2.3 * scale * (1 - .63 * abs(t)) + .0022)
             x1, y1 = x + c * along - s * across, y + s * along + c * across
             group.add(rng, x1, y1, length, a + rng.normal(0, .67), rng.uniform(.39, .96))
         for t in (-.68, .10, .68):
@@ -174,17 +177,20 @@ def _vesa(group, spots):
     return weights / weights.sum()
 
 
-def _dopolnit(rng, group, count, max_clearance, size, ratio):
+def _dopolnit(rng, group, count, max_clearance, size, ratio, *, dense=False):
     ostalos = count - len(group.polygons)
     if ostalos <= 0:
         return
-    lo = group.margin + 3
+    lo = group.margin + (2 if dense else 3)
     spots = np.argwhere((group.coast >= lo) & (group.coast <= max_clearance))
     if not len(spots):
         return
 
     h = group.height
-    for i in rng.choice(len(spots), size=ostalos * 65, p=_vesa(group, spots)):
+    picks = rng.choice(len(spots), size=ostalos * 52, p=_vesa(group, spots))
+    if dense:
+        picks = np.r_[picks, rng.permutation(len(spots))]
+    for i in picks:
         y, x = spots[i]
         group.add(rng, (x + .5) / h, (y + .5) / h,
                   rng.uniform(*size), rng.uniform(0, 2 * np.pi), rng.uniform(*ratio))
@@ -205,7 +211,7 @@ def _kolichestvo(rng, group, count, max_clearance, size, ratio, normal_count, sm
     _dopolnit(rng, group, min(count, normal_count), max_clearance, size, ratio)
     if count > normal_count:
         group.min_radius = small_size[0]
-        _dopolnit(rng, group, count, max_clearance, small_size, (.58, .96))
+        _dopolnit(rng, group, count, max_clearance, small_size, (.72, .96), dense=True)
     return polys
 
 
@@ -216,19 +222,17 @@ def details(seed, chart, *, islands=None, lakes=None):
     ozera = _ozera(rng, land)
     return (
         _kolichestvo(np.random.default_rng(seed ^ 37), ostrova, islands, 60,
-                     (.0025, .011), (.4, .92), 120, (.00061, .00192)),
+                     (.0022, .009), (.54, .94), 120, (.00162, .00245)),
         _kolichestvo(np.random.default_rng(seed ^ 142), ozera, lakes, 51,
-                     (.005, .015), (.28, .80), 45, (.00063, .00185)),
+                     (.0026, .008), (.48, .85), 45, (.00162, .00245)),
     )
 
 
-def add_details(mapa, islands, lakes, meridian, north, south, *, overview=False):
+def add_details(mapa, islands, lakes, meridian, north, south):
     img = Image.fromarray(mapa)
     draw = ImageDraw.Draw(img)
     w = mapa.shape[1]
     for group, value in ((islands, 1), (lakes, 0)):
         for poly in group:
-            if overview and np.prod(np.ptp(poly, axis=0)) * (w / 2) ** 2 < 9:
-                continue
             zalit(draw, poly, w, meridian, value, north, south)
     return np.array(img)

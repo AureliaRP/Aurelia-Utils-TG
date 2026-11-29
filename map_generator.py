@@ -18,6 +18,7 @@ PREVIEW_WIDTH = 1280
 MAX_CONTINENTS = 8
 MAX_ISLANDS = 1440
 MAX_LAKES = 630
+MAX_RIVERS = 100
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,10 +26,12 @@ class MapCounts:
     continents: int | None = None
     islands: int | None = None
     lakes: int | None = None
+    rivers: int | None = None
 
     def __post_init__(self):
         for count, lo, hi in ((self.continents, 1, MAX_CONTINENTS),
-                              (self.islands, 0, MAX_ISLANDS), (self.lakes, 0, MAX_LAKES)):
+                              (self.islands, 0, MAX_ISLANDS), (self.lakes, 0, MAX_LAKES),
+                              (self.rivers, 0, MAX_RIVERS)):
             if count is not None and (not isinstance(count, int) or not lo <= count <= hi):
                 raise ValueError("Количество вне диапазона")
 
@@ -44,12 +47,12 @@ def _maska(sid, width, north, south, counts, *, overview=False, rivers=False):
     meridian = (int(cut) + 0.5) * 2 / len(columns)
     islands, lakes = details(seed, chart, islands=counts.islands, lakes=counts.lakes)
     mapa = land_mask(geography, width, north, south, meridian)
-    mapa = add_details(mapa, islands, lakes, meridian, north, south, overview=overview)
-    if rivers:
+    mapa = add_details(mapa, islands, lakes, meridian, north, south)
+    if rivers and counts.rivers != 0:
         land = add_details(land_mask(geography, 640, meridian=meridian),
                            islands, (), meridian, False, False).astype(bool)
         dry = add_details(land.astype(np.uint8), (), lakes, meridian, False, False)
-        mapa = draw_rivers(mapa, reki(seed, land, land & (dry == 0)), north, south, overview)
+        mapa = draw_rivers(mapa, reki(seed, land, land & (dry == 0), counts.rivers), north, south, overview)
     return mapa
 
 
@@ -61,6 +64,7 @@ def maska(sid: str, width: int, *, north=False, south=False, counts=MapCounts(),
 
 def _preview(mapa):
     small_mask = Image.fromarray(mapa).point([0] + [255] * 255)
+    small_mask = small_mask.resize((PREVIEW_WIDTH, PREVIEW_WIDTH // 2), Image.Resampling.LANCZOS)
     preview = Image.new("RGB", small_mask.size, WATER)
     preview.paste(LAND, mask=small_mask)
     small = BytesIO()
@@ -77,7 +81,7 @@ def _png(mapa):
 
 
 def render_map_preview(sid: str, *, north=False, south=False, counts=MapCounts(), rivers=True) -> bytes:
-    return _preview(_maska(sid, PREVIEW_WIDTH, north, south, counts, overview=True, rivers=rivers))
+    return _preview(_maska(sid, PREVIEW_WIDTH * 2, north, south, counts, overview=True, rivers=rivers))
 
 
 def render_map_png(sid: str, width: int, *, north=False, south=False, counts=MapCounts(), rivers=True) -> bytes:

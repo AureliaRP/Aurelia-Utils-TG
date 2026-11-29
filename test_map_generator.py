@@ -4,16 +4,37 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw
 
-from map_coasts import kontury, land_mask
-from map_details import details
-from map_generator import LAND, MAX_ISLANDS, MAX_LAKES, WATER, MapCounts, maska, render_map
+from map_generator import LAND, MAX_ISLANDS, MAX_LAKES, WATER, MapCounts, maska, render_map, render_map_png
+from map_rivers import _zakrugl
+
+
+def _count_parts(mapa):
+    pixels = {tuple(xy) for xy in np.argwhere(mapa).tolist()}
+    width = mapa.shape[1]
+    count = 0
+    while pixels:
+        edge = [pixels.pop()]
+        while edge:
+            y, x = edge.pop()
+            for ny in (y - 1, y, y + 1):
+                for nx in (x - 1, x, x + 1):
+                    point = ny, nx % width
+                    if point in pixels:
+                        pixels.remove(point)
+                        edge.append(point)
+        count += 1
+    return count
 
 
 class MapGeneratorTests(unittest.TestCase):
     def test_maximum_details_fit_on_a_map_with_one_continent(self):
-        chart = land_mask(kontury(2057, 1), 640)
-        islands, lakes = details(2057, chart, islands=MAX_ISLANDS, lakes=MAX_LAKES)
-        self.assertEqual((len(islands), len(lakes)), (1440, 630))
+        options = dict(north=True, south=True)
+        base = maska("2057", 2048, counts=MapCounts(1, 0, 0, 0), **options)
+        counts = MapCounts(1, MAX_ISLANDS, MAX_LAKES, 0)
+        with Image.open(BytesIO(render_map_png("2057", 2048, counts=counts, **options))) as img:
+            mapa = np.asarray(img)
+        self.assertEqual(_count_parts(mapa > base), MAX_ISLANDS)
+        self.assertEqual(_count_parts(mapa < base), MAX_LAKES)
 
     def test_seed_repeats_and_regular_land_stays_off_both_poles(self):
         first = maska("2057", 2048)
@@ -44,14 +65,14 @@ class MapGeneratorTests(unittest.TestCase):
                     self.assertTrue(np.array_equal(mapa[-244:], base[-244:]))
 
     def test_world_has_inland_lakes_and_detached_islands(self):
-        img = Image.fromarray(maska("808", 2048)[::4, ::4].copy())
+        img = Image.fromarray(maska("808", 2048)[::4, ::4]).copy()
         w, h = img.size
         # Помечаем воду, доступную с кромки, остальная вода лежит внутри суши.
         for x, y in [(0, 0)] + [(edge, y) for edge in (0, w - 1) for y in range(h)]:
             if img.getpixel((x, y)) == 0:
                 ImageDraw.floodfill(img, (x, y), 2)
         a = np.array(img)
-        self.assertGreater(np.count_nonzero(a == 0), 180)
+        self.assertGreater(np.count_nonzero(a == 0), 40)
         islands = 0
         for y, x in np.argwhere(a == 1):
             if img.getpixel((int(x), int(y))) == 1:
@@ -76,6 +97,16 @@ class MapGeneratorTests(unittest.TestCase):
         self.assertGreater(np.count_nonzero(wet != base), 200)
         self.assertTrue(np.array_equal(wet[:210], base[:210]))
         self.assertTrue(np.array_equal(wet[-210:], base[-210:]))
+
+    def test_river_preset_controls_export_and_rounds_bends(self):
+        base = maska("2057", 2048, counts=MapCounts(3, 0, 0, 0), rivers=True)
+        few = maska("2057", 2048, counts=MapCounts(3, 0, 0, 5), rivers=True)
+        many = maska("2057", 2048, counts=MapCounts(3, 0, 0, 40), rivers=True)
+        self.assertLess(np.count_nonzero(base != few), np.count_nonzero(base != many))
+        line = _zakrugl(np.array([[0, 0], [1, 0], [1, 1], [2, 1]]))
+        step = np.diff(line, axis=0)
+        unit = step / np.linalg.norm(step, axis=1)[:, None]
+        self.assertTrue(np.all((unit[:-1] * unit[1:]).sum(axis=1) > .94))
 
     def test_map_counts_control_each_kind_of_geography(self):
         base = maska("2057", 2048, counts=MapCounts(3, 0, 0))

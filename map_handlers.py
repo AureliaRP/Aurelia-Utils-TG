@@ -15,7 +15,7 @@ from aiogram.types import BufferedInputFile, CallbackQuery, InlineKeyboardMarkup
 
 from db import Db
 from drafts import park_flow
-from map_generator import MAX_CONTINENTS, MAX_ISLANDS, MAX_LAKES, SIZES, MapCounts, render_map_png, render_map_preview
+from map_generator import MAX_CONTINENTS, MAX_ISLANDS, MAX_LAKES, MAX_RIVERS, SIZES, MapCounts, render_map_png, render_map_preview
 from ui import ib
 
 router = Router(name="maps")
@@ -29,17 +29,18 @@ POLYUSA = {
 STEPS = (
     ("width", "Размер PNG", "Выбери разрешение для скачивания"),
     ("seed", "Сид", "Пришли число или слово в 1 строку. Тот же сид с теми же настройками повторит карту"),
-    ("continents", "Материковые массивы", "Выбери число крупных массивов. Соседние берега могут соединяться"),
+    ("continents", "Материки", "Выбери число отдельных материков без учета полярных"),
     ("islands", "Острова", "Сколько островов добавить вдоль берегов и в архипелагах?"),
     ("lakes", "Озера", "Сколько озер добавить внутри материков?"),
     ("pole", "Полярные материки", "Выбери, у каких полюсов будет суша у края карты"),
-    ("rivers", "Реки", "Выбери, показывать ли русла и притоки"),
+    ("rivers", "Реки", "Выбери число главных рек. Притоки добавляются автоматически"),
     ("review", "Проверка карты", "Скачай PNG или вернись к нужному шагу"),
 )
 COUNTS = {
     "continents": (1, MAX_CONTINENTS, (1, 3, 5, MAX_CONTINENTS)),
     "islands": (0, MAX_ISLANDS, (0, 30, 80, MAX_ISLANDS)),
     "lakes": (0, MAX_LAKES, (0, 10, 30, MAX_LAKES)),
+    "rivers": (0, MAX_RIVERS, (0, 15, 40, MAX_RIVERS)),
 }
 LAST_STEP = len(STEPS) - 1
 
@@ -65,21 +66,22 @@ def _amount(n, prefix=""):
 def opisanie(d: dict) -> str:
     width = d["map_width"]
     counts = (
-        f'Материковые массивы - {_amount(d["map_continents"])}'
+        f'Материки - {_amount(d["map_continents"])}'
         f' - Острова - {_amount(d["map_islands"], "до ")}'
         f' - Озера - {_amount(d["map_lakes"], "до ")}'
     )
     return (
         f'{_chislo(width)} × {_chislo(width // 2)} PNG - Полюса - {POLYUSA[d["map_pole"]][0]}'
-        + f'\n{counts}\nРеки - {"вкл" if d["map_rivers"] else "выкл"}'
+        + f'\n{counts}\nГлавные реки - {_amount(d["map_rivers"], "до ")}'
         + f'\nСид <code>{escape(d["map_seed"])}</code>'
     )
 
 
 def _render_args(d):
     _, north, south = POLYUSA[d["map_pole"]]
-    return dict(north=north, south=south, rivers=d["map_rivers"], counts=MapCounts(
+    return dict(north=north, south=south, counts=MapCounts(
         continents=d["map_continents"], islands=d["map_islands"], lakes=d["map_lakes"],
+        rivers=d["map_rivers"],
     ))
 
 
@@ -101,9 +103,6 @@ def _step_markup(d, key, step):
     elif key == "pole":
         poles = [_choice(v[0], key, p, d["map_pole"] == p) for p, v in POLYUSA.items()]
         rows.extend([poles[:2], poles[2:]])
-    elif key == "rivers":
-        rows.append([_choice("С реками", key, "on", d["map_rivers"]),
-                     _choice("Без рек", key, "off", not d["map_rivers"])])
 
     nav = []
     if step:
@@ -123,11 +122,9 @@ async def show_map_step(msg: Message, state: FSMContext, **changes) -> None:
     if key in COUNTS:
         lo, hi, _ = COUNTS[key]
         hint += f" Пришли число от {_chislo(lo)} до {_chislo(hi)} или выбери кнопку"
-    if key == "review":
-        hint += "\nСамые мелкие острова и озера видны в PNG"
     caption = f"<b>{step + 1}/{len(STEPS)} - {title}</b>\n{hint}\n\n{opisanie(d)}"
     args = _render_args(d)
-    preview_key = (d["map_seed"], args["north"], args["south"], args["counts"], args["rivers"])
+    preview_key = (d["map_seed"], args["north"], args["south"], args["counts"])
     preview = d.get("map_preview") if preview_key == d.get("map_preview_key") else None
     if preview is None:
         async with map_lock:
@@ -155,7 +152,7 @@ async def open_maps(target: Message | CallbackQuery, state: FSMContext, db: Db) 
     await state.set_data(dict(
         map_step=0, map_seed=novyi_sid(), map_width=SIZES[0], map_pole="none",
         map_continents=None, map_islands=None, map_lakes=None,
-        map_rivers=True,
+        map_rivers=None,
     ))
     await state.set_state(MapSetup.options)
     await show_map_step(msg, state)
@@ -223,8 +220,6 @@ async def options(q: CallbackQuery, state: FSMContext) -> None:
             changes["map_width"] = int(value)
         elif key == "pole" and value in POLYUSA:
             changes["map_pole"] = value
-        elif key == "rivers" and value in {"on", "off"}:
-            changes["map_rivers"] = value == "on"
         elif key in COUNTS:
             try:
                 count = _parse_count(key, value)

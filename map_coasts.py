@@ -79,47 +79,65 @@ def _noise(rng, t, n):
 
 def _bereg(nodes, rng, strength=1.0):
     line = _spline(nodes)
-    tangent = np.roll(line, -1, axis=0) - np.roll(line, 1, axis=0)
+    ring = np.vstack((line, line[0]))
+    length = np.r_[0, np.linalg.norm(np.diff(ring, axis=0), axis=1).cumsum()]
+    t = np.linspace(0, 1, 4096, endpoint=False)
+    line = np.column_stack([np.interp(t * length[-1], length, axis) for axis in ring.T])
+    back = line - np.roll(line, 24, axis=0)
+    front = np.roll(line, -24, axis=0) - line
+    tangent = front + back
     normal = np.column_stack((-tangent[:, 1], tangent[:, 0]))
     normal /= np.maximum(np.linalg.norm(normal, axis=1)[:, None], 1e-7)
-    lengths = np.linalg.norm(line - np.roll(line, 1, axis=0), axis=1)
-    t = (np.cumsum(lengths) - lengths) / lengths.sum()
+    # На узких мысах и в глубине бухт шероховатость тише.
+    bend = np.linalg.norm(front - back, axis=1) / (24 * length[-1] / len(t))
+    room = 1 / (1 + 8 * bend**2)
     rough = .72 + .46 * _noise(rng, t, 6)
     d = sum(amp * _noise(rng, t, n) for n, amp in (
-        (14, .072), (39, .050), (89, .030), (205, .015),
-        (421, .009), (829, .005), (1679, .002), (3001, .001),
+        (14, .070), (39, .040), (89, .020), (205, .009),
+        (421, .0045), (829, .0018), (1679, .0007),
     ))
-    return line + (strength * rough * d)[:, None] * normal
+    return line + (strength * rough * d * room)[:, None] * normal
 
 
 def _kontinenty(rng, n):
     order = rng.permutation(len(KONTURY))
     sizes = rng.uniform(.47, 1.48, n) ** 2
     sizes /= sizes.sum()
-    slots = .62 + np.sqrt(sizes)
-    slots *= 2 / slots.sum()
-    sites = (rng.uniform(0, 2) + np.cumsum(slots) - slots / 2) % 2
-    bands = rng.permutation(np.linspace(.27, .73, n)) if n > 1 else (.5,)
     land = []
     total = rng.uniform(.55, .72) if n > 1 else rng.uniform(.30, .43)
-    for i, (x, y, share) in enumerate(zip(sites, bands, sizes)):
+    for i, ((xmin, ymin, xmax, ymax), share) in enumerate(zip(_sektora(rng, n), sizes)):
         nodes = np.array(KONTURY[order[i % len(KONTURY)]])
-        nodes *= rng.uniform(.84, 1.15, (len(nodes), 1))
-        nodes += rng.normal(0, .076, nodes.shape)
+        nodes *= rng.uniform(.90, 1.10, (len(nodes), 1))
+        nodes += rng.normal(0, .047, nodes.shape)
         line = _bereg(nodes, rng, rng.uniform(.8, 1.35))
         area = .5 * abs(np.dot(line[:, 0], np.roll(line[:, 1], 1)) - np.dot(line[:, 1], np.roll(line[:, 0], 1)))
         stretch = rng.uniform(.79, 1.35)
         line *= (stretch * rng.choice((-1, 1)), rng.choice((-1, 1)) / stretch)
         line = _rotate(line * np.sqrt(total * share / area), rng.uniform(-np.pi, np.pi))
-        # Полярный отступ задает положение материка целиком.
-        span = np.ptp(line[:, 1])
-        if span > .72:
-            line[:, 1] *= .72 / span
-        y = np.clip(y + rng.uniform(-.081, .081),
-                    OCEAN_EDGE + .016 - line[:, 1].min(),
-                    1 - OCEAN_EDGE - .016 - line[:, 1].max())
-        land.append(line + (x + rng.uniform(-.06, .06), y))
+        # Между секторами остается море, даже если соседние берега очень выступают.
+        room = np.array((xmax - xmin, ymax - ymin))
+        line *= np.minimum(1, room / np.ptp(line, axis=0))
+        lo = (xmin, ymin) - line.min(axis=0)
+        hi = (xmax, ymax) - line.max(axis=0)
+        land.append(line + lo + (hi - lo) * rng.uniform(.17, .83, size=2))
     return land
+
+
+def _sektora(rng, n):
+    pairs = int(rng.integers(n // 4, n // 2 + 1)) if n >= 4 else 0
+    layout = rng.permutation([2] * pairs + [1] * (n - 2 * pairs))
+    widths = rng.uniform(.72, 1.44, len(layout)) * np.where(layout == 2, 1.22, 1)
+    widths *= 2 / widths.sum()
+    left = rng.uniform(0, 2)
+    for rows, width in zip(layout, widths):
+        x0, x1 = left + .023, left + width - .023
+        if rows == 1:
+            yield x0, .08, x1, .92
+        else:
+            bay = rng.uniform(.43, .57)
+            yield x0, .08, x1, bay - .027
+            yield x0, bay + .027, x1, .92
+        left += width
 
 
 def _polar(shape, rng, south):
