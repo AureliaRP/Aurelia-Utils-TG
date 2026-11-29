@@ -51,10 +51,14 @@ def novyi_sid() -> str:
     return str(100_000_000 + randbelow(900_000_000))
 
 
+def _chislo(n):
+    return f"{n:,}".replace(",", " ")
+
+
 def _amount(n, prefix=""):
     if n is None:
         return "авто"
-    return (prefix if n else "") + str(n)
+    return (prefix if n else "") + _chislo(n)
 
 
 def opisanie(d: dict) -> str:
@@ -65,7 +69,7 @@ def opisanie(d: dict) -> str:
         f' · Озера - {_amount(d["map_lakes"], "до ")}'
     )
     return (
-        f'{width:,} × {width // 2:,} PNG · Полюса - {POLYUSA[d["map_pole"]][0]}'.replace(",", " ")
+        f'{_chislo(width)} × {_chislo(width // 2)} PNG · Полюса - {POLYUSA[d["map_pole"]][0]}'
         + f'\n{counts}\nСид <code>{escape(d["map_seed"])}</code>'
     )
 
@@ -90,7 +94,7 @@ def _step_markup(d, key, step):
     elif key in COUNTS:
         _, _, presets = COUNTS[key]
         current = d[f"map_{key}"]
-        buttons = [_choice(str(n), key, n, n == current) for n in presets]
+        buttons = [_choice(_chislo(n), key, n, n == current) for n in presets]
         rows.extend([buttons, [_choice("Авто", key, "auto", current is None)]])
     elif key == "pole":
         poles = [_choice(v[0], key, p, d["map_pole"] == p) for p, v in POLYUSA.items()]
@@ -113,7 +117,7 @@ async def show_map_step(msg: Message, state: FSMContext, **changes) -> None:
     key, title, hint = STEPS[step]
     if key in COUNTS:
         lo, hi, _ = COUNTS[key]
-        hint += f" Пришли число от {lo} до {hi} или выбери кнопку"
+        hint += f" Пришли число от {_chislo(lo)} до {_chislo(hi)} или выбери кнопку"
     caption = f"<b>{step + 1}/{len(STEPS)} · {title}</b>\n{hint}\n\n{opisanie(d)}"
     args = _render_args(d)
     preview_key = (d["map_seed"], args["north"], args["south"], args["counts"])
@@ -153,7 +157,8 @@ def _parse_count(key, raw):
     if raw == "auto":
         return None
     lo, hi, _ = COUNTS[key]
-    if len(raw) <= 3 and raw.isascii() and raw.isdecimal() and lo <= int(raw) <= hi:
+    raw = "".join(raw.split())
+    if len(raw) <= len(str(hi)) and raw.isascii() and raw.isdecimal() and lo <= int(raw) <= hi:
         return int(raw)
     raise ValueError
 
@@ -173,7 +178,7 @@ async def set_map_value(msg: Message, state: FSMContext) -> None:
         try:
             value = _parse_count(key, raw)
         except ValueError:
-            await msg.answer(f"Пришли число от {lo} до {hi}")
+            await msg.answer(f"Пришли число от {_chislo(lo)} до {_chislo(hi)}")
             return
     else:
         await msg.answer("Выбери вариант кнопкой под картой")

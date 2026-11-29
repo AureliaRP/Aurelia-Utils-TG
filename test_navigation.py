@@ -236,13 +236,16 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         continents = list(self.session.messages.values())[-1]
         await self.click_message(continents, "maps:continents:3")
         await self.click_message(list(self.session.messages.values())[-1], "maps:next")
-        await self.message("1600")
-        self.assertIn("160", list(self.session.messages.values())[-1].text)
-        await self.message("12")
+        await self.message("1 441")
+        self.assertIn("1 440", list(self.session.messages.values())[-1].text)
+        await self.message("1 440")
         islands = list(self.session.messages.values())[-1]
-        self.assertIn("Острова - до 12", islands.caption)
+        self.assertIn("Острова - до 1 440", islands.caption)
         await self.click_message(islands, "maps:next")
-        await self.click_message(list(self.session.messages.values())[-1], "maps:lakes:0")
+        lakes = list(self.session.messages.values())[-1]
+        await self.message("631")
+        self.assertIn("630", list(self.session.messages.values())[-1].text)
+        await self.click_message(lakes, "maps:lakes:630")
         await self.click_message(list(self.session.messages.values())[-1], "maps:next")
         await self.click_message(list(self.session.messages.values())[-1], "maps:pole:both")
         await self.click_message(list(self.session.messages.values())[-1], "maps:next")
@@ -254,7 +257,7 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(isinstance(c, edits) for c in self.session.calls[before:]))
         self.assertEqual((await self.db.get_draft(self.uid))["page_data"]["title"], "Кефирстан")
         doc = next(c for c in self.session.calls if isinstance(c, SendDocument))
-        self.assertIn("Озера - 0", doc.caption)
+        self.assertIn("Озера - до 630", doc.caption)
         with Image.open(BytesIO(doc.document.data)) as img:
             self.assertEqual(img.size, (4096, 2048))
             self.assertEqual(img.crop((0, 0, 4096, 1)).getextrema(), (1, 1))

@@ -4,10 +4,16 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw
 
-from map_generator import LAND, WATER, MapCounts, maska, render_map
+from map_details import details
+from map_generator import LAND, MAX_ISLANDS, MAX_LAKES, WATER, MapCounts, _raster, maska, render_map
 
 
 class MapGeneratorTests(unittest.TestCase):
+    def test_maximum_details_fit_on_a_map_with_one_continent(self):
+        chart = _raster(2057, 640, continents=1)
+        islands, lakes = details(2057, chart, islands=MAX_ISLANDS, lakes=MAX_LAKES)
+        self.assertEqual((len(islands), len(lakes)), (1440, 630))
+
     def test_seed_repeats_and_regular_land_stays_off_both_poles(self):
         first = maska("2057", 2048)
         self.assertTrue(np.array_equal(first, maska("2057", 2048)))

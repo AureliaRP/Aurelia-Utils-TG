@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from collections import defaultdict
+from math import floor
+
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -38,6 +41,14 @@ class Gruppa:
         self.min_radius = min_radius
         self.centers = []
         self.polygons = []
+        self.cells = defaultdict(list)
+
+    @staticmethod
+    def _yacheiki(x, y, radius):
+        r = 1.23 * radius
+        for i in range(floor((x - r) * 32), floor((x + r) * 32) + 1):
+            for j in range(floor((y - r) * 32), floor((y + r) * 32) + 1):
+                yield i % 64, j
 
     def add(self, rng, x, y, size, angle, ratio):
         x %= 2
@@ -48,11 +59,16 @@ class Gruppa:
         radius = min(size, free / 1.55, min(y - .061, .939 - y) / 1.55)
         if radius < self.min_radius:
             return False
-        for cx, cy, r in self.centers:
-            dx = (x - cx + 1) % 2 - 1
-            if dx * dx + (y - cy) ** 2 < ((r + radius) * 1.23) ** 2:
-                return False
-        self.centers.append((x, y, radius))
+        cells = tuple(self._yacheiki(x, y, radius))
+        for cell in cells:
+            for cx, cy, r in self.cells.get(cell, ()):
+                dx = (x - cx + 1) % 2 - 1
+                if dx * dx + (y - cy) ** 2 < ((r + radius) * 1.23) ** 2:
+                    return False
+        center = (x, y, radius)
+        for cell in cells:
+            self.cells[cell].append(center)
+        self.centers.append(center)
         self.polygons.append(_kontur(rng, x, y, radius, angle, ratio))
         return True
 
@@ -116,7 +132,25 @@ def _ostrova(rng, land):
     return group
 
 
-def _kolichestvo(rng, group, count, max_clearance, size, ratio):
+def _dopolnit(rng, group, count, max_clearance, size, ratio):
+    ostalos = count - len(group.polygons)
+    if ostalos <= 0:
+        return
+    lo = group.margin + 3
+    spots = np.argwhere((group.coast >= lo) & (group.coast <= max_clearance))
+    if not len(spots):
+        return
+
+    h = group.height
+    for i in rng.integers(len(spots), size=ostalos * 40):
+        y, x = spots[i]
+        group.add(rng, (x + .5) / h, (y + .5) / h,
+                  rng.uniform(*size), rng.uniform(0, 2 * np.pi), rng.uniform(*ratio))
+        if len(group.polygons) == count:
+            break
+
+
+def _kolichestvo(rng, group, count, max_clearance, size, ratio, normal_count, small_size):
     polys = group.polygons
     if count is None:
         return polys
@@ -126,16 +160,10 @@ def _kolichestvo(rng, group, count, max_clearance, size, ratio):
         step = len(polys) / count
         return [polys[int((i + .5) * step)] for i in range(count)]
 
-    lo = group.margin + 3
-    spots = np.argwhere((group.coast >= lo) & (group.coast <= max_clearance))
-    if len(spots):
-        for i in rng.integers(len(spots), size=(count - len(polys)) * 40):
-            y, x = spots[i]
-            h = group.height
-            group.add(rng, (x + .5) / h, (y + .5) / h,
-                      rng.uniform(*size), rng.uniform(0, 2 * np.pi), rng.uniform(*ratio))
-            if len(polys) == count:
-                break
+    _dopolnit(rng, group, min(count, normal_count), max_clearance, size, ratio)
+    if count > normal_count:
+        group.min_radius = small_size[0]
+        _dopolnit(rng, group, count, max_clearance, small_size, (.58, .96))
     return polys
 
 
@@ -145,8 +173,10 @@ def details(seed, chart, *, islands=None, lakes=None):
     ostrova = _ostrova(rng, land)
     ozera = _ozera(rng, land)
     return (
-        _kolichestvo(np.random.default_rng(seed ^ 37), ostrova, islands, 53, (.003, .023), (.4, .92)),
-        _kolichestvo(np.random.default_rng(seed ^ 142), ozera, lakes, 51, (.005, .015), (.28, .80)),
+        _kolichestvo(np.random.default_rng(seed ^ 37), ostrova, islands, 53,
+                     (.003, .023), (.4, .92), 160, (.0028, .007)),
+        _kolichestvo(np.random.default_rng(seed ^ 142), ozera, lakes, 51,
+                     (.005, .015), (.28, .80), 70, (.0028, .0055)),
     )
 
 
