@@ -27,14 +27,16 @@ def _count_parts(mapa):
 
 
 class MapGeneratorTests(unittest.TestCase):
-    def test_maximum_details_fit_on_a_map_with_one_continent(self):
+    def test_maximum_details_fit_on_sparse_and_crowded_maps(self):
         options = dict(north=True, south=True)
-        base = maska("2057", 2048, counts=MapCounts(1, 0, 0, 0), **options)
-        counts = MapCounts(1, MAX_ISLANDS, MAX_LAKES, 0)
-        with Image.open(BytesIO(render_map_png("2057", 2048, counts=counts, **options))) as img:
-            mapa = np.asarray(img)
-        self.assertEqual(_count_parts(mapa > base), MAX_ISLANDS)
-        self.assertEqual(_count_parts(mapa < base), MAX_LAKES)
+        for n in (1, 8):
+            with self.subTest(continents=n):
+                base = maska("2057", 2048, counts=MapCounts(n, 0, 0, 0), **options)
+                counts = MapCounts(n, MAX_ISLANDS, MAX_LAKES, 0)
+                with Image.open(BytesIO(render_map_png("2057", 2048, counts=counts, **options))) as img:
+                    mapa = np.asarray(img)
+                self.assertEqual(_count_parts(mapa > base), MAX_ISLANDS)
+                self.assertEqual(_count_parts(mapa < base), MAX_LAKES)
 
     def test_seed_repeats_and_regular_land_stays_off_both_poles(self):
         first = maska("2057", 2048)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 OCEAN_EDGE = .06
 POLAR_LIMIT = .22
@@ -99,21 +99,75 @@ def _bereg(nodes, rng, strength=1.0):
     return line + (strength * rough * d * room)[:, None] * normal
 
 
+def _materik(rng, index, size):
+    nodes = np.array(KONTURY[index])
+    nodes *= rng.uniform(.90, 1.10, (len(nodes), 1))
+    nodes += rng.normal(0, .047, nodes.shape)
+    line = _bereg(nodes, rng, rng.uniform(.8, 1.35))
+    stretch = rng.uniform(.79, 1.35)
+    line *= (stretch * rng.choice((-1, 1)), rng.choice((-1, 1)) / stretch)
+    return _rotate(line * np.sqrt(size / ploshad(line)), rng.uniform(-np.pi, np.pi))
+
+
+def ploshad(poly):
+    x, y = poly.T
+    return .5 * abs(x @ np.roll(y, 1) - y @ np.roll(x, 1))
+
+
+def _rassadit(rng, n, order):
+    # Сохраняем разницу размеров от крупнейшего материка до малых.
+    sizes = np.geomspace(1, rng.uniform(.15, .24), n) * rng.uniform(.87, 1.13, n)
+    sizes *= rng.uniform(.55, .72) / sizes.sum()
+    shapes = [_materik(rng, i, size) for i, size in zip(order, sizes)]
+    h, w = 160, 320
+    sea = int(.087 * h)
+    x, y = np.arange(w)[None, :], np.arange(h)[:, None]
+    seam = int(rng.integers(w))
+    ocean = (seam + int(rng.integers(w // 4, 3 * w // 4))) % w
+    dy = y - rng.uniform(.32, .69) * h
+    dx = (x - ocean + w // 2) % w - w // 2 + dy * rng.uniform(-.55, .55)
+    taken = (dx / rng.uniform(.19, .31) / h) ** 2 + (dy / rng.uniform(.26, .39) / h) ** 2 < 1
+    taken[:, np.abs((x[0] - seam + w // 2) % w - w // 2) < 4] = True
+    land = []
+    for shape in shapes:
+        line = shape - shape.min(axis=0)
+        line *= min(1, (h - 2 * sea - 9) / (line[:, 1].max() * h))
+        for _ in range(8):
+            pw, ph = (line.max(axis=0) * h).astype(int) + 1
+            img = Image.new("L", (pw + 8, ph + 8))
+            ImageDraw.Draw(img).polygon(list(map(tuple, line * h + 4)), fill=1)
+            footprint = np.asarray(img).astype(bool)
+            margin = np.asarray(img.filter(ImageFilter.MaxFilter(9))).astype(bool)
+            # Дублируем долготы, чтобы пролив сохранялся и на стыке карты.
+            used = np.concatenate((taken, taken[:, :pw + 8]), axis=1)
+            for x, y in zip(rng.integers(w, size=160), rng.integers(sea, h - sea - ph + 1, size=160)):
+                if np.any(used[y - 4:y + ph + 4, x:x + pw + 8] & margin):
+                    continue
+                cols = np.arange(x + 4, x + 4 + pw) % w
+                taken[y:y + ph, cols] |= footprint[4:-4, 4:-4]
+                land.append(line + ((x + 4) / h, y / h))
+                break
+            else:
+                line *= .91
+                continue
+            break
+        else:
+            return []
+    return land
+
+
 def _kontinenty(rng, n):
     order = rng.permutation(len(KONTURY))
     sizes = rng.uniform(.47, 1.48, n) ** 2
     sizes /= sizes.sum()
+    if n >= 6:
+        packed = _rassadit(rng, n, order)
+        if packed:
+            return packed
     land = []
     total = rng.uniform(.55, .72) if n > 1 else rng.uniform(.30, .43)
     for i, ((xmin, ymin, xmax, ymax), share) in enumerate(zip(_sektora(rng, n), sizes)):
-        nodes = np.array(KONTURY[order[i % len(KONTURY)]])
-        nodes *= rng.uniform(.90, 1.10, (len(nodes), 1))
-        nodes += rng.normal(0, .047, nodes.shape)
-        line = _bereg(nodes, rng, rng.uniform(.8, 1.35))
-        area = .5 * abs(np.dot(line[:, 0], np.roll(line[:, 1], 1)) - np.dot(line[:, 1], np.roll(line[:, 0], 1)))
-        stretch = rng.uniform(.79, 1.35)
-        line *= (stretch * rng.choice((-1, 1)), rng.choice((-1, 1)) / stretch)
-        line = _rotate(line * np.sqrt(total * share / area), rng.uniform(-np.pi, np.pi))
+        line = _materik(rng, order[i], total * share)
         # Между секторами остается море, даже если соседние берега очень выступают.
         room = np.array((xmax - xmin, ymax - ymin))
         line *= np.minimum(1, room / np.ptp(line, axis=0))

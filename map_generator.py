@@ -7,8 +7,8 @@ from io import BytesIO
 import numpy as np
 from PIL import Image
 
-from map_coasts import kontury, land_mask
-from map_details import add_details, details
+from map_coasts import kontury, land_mask, ploshad
+from map_details import POROG_OZER, add_details, details
 from map_rivers import draw_rivers, reki
 
 SIZES = (2048, 4096, 8192)
@@ -51,7 +51,11 @@ def _maska(sid, width, north, south, counts, *, overview=False, rivers=False):
     if rivers and counts.rivers != 0:
         land = add_details(land_mask(geography, 640, meridian=meridian),
                            islands, (), meridian, False, False).astype(bool)
-        dry = add_details(land.astype(np.uint8), (), lakes, meridian, False, False)
+        # При густой сетке мелкие озера не перетягивают каждое ближайшее русло.
+        ruslovye = lakes
+        if counts.lakes is not None and counts.lakes > POROG_OZER:
+            ruslovye = [p for p in lakes if ploshad(p) > .00005]
+        dry = add_details(land.astype(np.uint8), (), ruslovye, meridian, False, False)
         mapa = draw_rivers(mapa, reki(seed, land, land & (dry == 0), counts.rivers), north, south, overview)
     return mapa
 

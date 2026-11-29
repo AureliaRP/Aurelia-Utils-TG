@@ -10,6 +10,7 @@ from map_coasts import zalit
 
 RAZMAH_KONTURA = 1.55
 PROLIV = .0048
+POROG_OZER = 80
 
 
 def _rastoyanie(mask, limit):
@@ -162,11 +163,9 @@ def _ostrova(rng, land):
     return group
 
 
-def _vesa(group, spots):
-    if not group.zones:
-        return None
+def _vesa(group, spots, background):
     xy = (spots.astype(float) + .5) / group.height
-    weights = np.full(len(spots), .0015)
+    weights = np.full(len(spots), background)
     for x, y, a, length, breadth in group.zones:
         dx = (xy[:, 1] - x + 1) % 2 - 1
         dy = xy[:, 0] - y
@@ -177,7 +176,7 @@ def _vesa(group, spots):
     return weights / weights.sum()
 
 
-def _dopolnit(rng, group, count, max_clearance, size, ratio, *, dense=False):
+def _dopolnit(rng, group, count, max_clearance, size, ratio, *, dense=False, background=.0015):
     ostalos = count - len(group.polygons)
     if ostalos <= 0:
         return
@@ -187,7 +186,8 @@ def _dopolnit(rng, group, count, max_clearance, size, ratio, *, dense=False):
         return
 
     h = group.height
-    picks = rng.choice(len(spots), size=ostalos * 52, p=_vesa(group, spots))
+    weights = _vesa(group, spots, background) if group.zones else None
+    picks = rng.choice(len(spots), size=ostalos * 52, p=weights)
     if dense:
         picks = np.r_[picks, rng.permutation(len(spots))]
     for i in picks:
@@ -215,16 +215,63 @@ def _kolichestvo(rng, group, count, max_clearance, size, ratio, normal_count, sm
     return polys
 
 
+def _ozernye_polya(rng, group, count):
+    # Чередуем вытянутые долины с рассыпанными по окрестностям небольшими озерами.
+    todo = count - len(group.polygons)
+    if todo <= 0:
+        return
+    h = group.height
+    spots = (np.argwhere(group.coast >= 8) + .5) / h
+    fields = min(29, max(3, todo // 16))
+    centers = [(x, y) for x, y, *_ in group.zones]
+    group.min_radius = .00162
+    if len(spots):
+        for field in range(fields):
+            for y, x in spots[rng.integers(len(spots), size=20)]:
+                if all(((x - cx + 1) % 2 - 1) ** 2 + (y - cy) ** 2 > .080**2 for cx, cy in centers):
+                    break
+            else:
+                continue
+            centers.append((x, y))
+
+            valley = field % 3 == 0
+            a = rng.uniform(0, 2 * np.pi)
+            long = rng.uniform(.033, .081)
+            wide = rng.uniform(.005, .013) if valley else rng.uniform(.017, .038)
+            bend = rng.uniform(-.035, .035)
+            c, s = np.cos(a), np.sin(a)
+            target = max(2, round(.62 * todo / fields * rng.uniform(.53, 1.45)))
+            for _ in range(target * 9):
+                u = rng.uniform(-1, 1)
+                along, across = u * long, u * u * bend + rng.normal(0, wide)
+                ratio = rng.uniform(.33, .64) if valley else rng.uniform(.62, .94)
+                size = .00178 + .0071 * rng.beta(.85, 3.4)
+                angle = a + np.arctan2(2 * u * bend, long) + rng.normal(0, .31 if valley else .95)
+                if group.add(rng, x + c * along - s * across, y + s * along + c * across, size, angle, ratio):
+                    target -= 1
+                    if target == 0 or len(group.polygons) == count:
+                        break
+            if len(group.polygons) == count:
+                return
+
+    _dopolnit(rng, group, count, 51, (.00162, .0036), (.62, .98), dense=True, background=.36)
+
+
 def details(seed, chart, *, islands=None, lakes=None):
     rng = np.random.default_rng(seed)
     land = chart.astype(bool)
     ostrova = _ostrova(rng, land)
     ozera = _ozera(rng, land)
+    oz_rng = np.random.default_rng(seed ^ 142)
+    oz_count = min(lakes, POROG_OZER) if lakes is not None else None
+    oz = _kolichestvo(oz_rng, ozera, oz_count, 51, (.0026, .008), (.48, .85), 45, (.00162, .00245))
+    if lakes is not None and lakes > POROG_OZER:
+        _ozernye_polya(oz_rng, ozera, lakes)
+        oz = ozera.polygons[:lakes]
     return (
         _kolichestvo(np.random.default_rng(seed ^ 37), ostrova, islands, 60,
                      (.0022, .009), (.54, .94), 120, (.00162, .00245)),
-        _kolichestvo(np.random.default_rng(seed ^ 142), ozera, lakes, 51,
-                     (.0026, .008), (.48, .85), 45, (.00162, .00245)),
+        oz,
     )
 
 
