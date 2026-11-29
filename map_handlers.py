@@ -34,7 +34,7 @@ STEPS = (
     ("lakes", "Озера", "Сколько озер добавить внутри материков?"),
     ("pole", "Полярные материки", "Выбери, у каких полюсов будет суша у края карты"),
     ("rivers", "Реки", "Выбери число главных рек. Притоки добавляются автоматически"),
-    ("review", "Проверка карты", "Скачай PNG или вернись к нужному шагу"),
+    ("review", "Вид карты", "Выбери контур или рельеф и скачай PNG"),
 )
 COUNTS = {
     "continents": (1, MAX_CONTINENTS, (1, 3, 5, MAX_CONTINENTS)),
@@ -73,13 +73,14 @@ def opisanie(d: dict) -> str:
     return (
         f'{_chislo(width)} × {_chislo(width // 2)} PNG - Полюса - {POLYUSA[d["map_pole"]][0]}'
         + f'\n{counts}\nГлавные реки - {_amount(d["map_rivers"], "до ")}'
+        + f'\nВид - {"Рельеф" if d.get("map_relief") else "Контур"}'
         + f'\nСид <code>{escape(d["map_seed"])}</code>'
     )
 
 
 def _render_args(d):
     _, north, south = POLYUSA[d["map_pole"]]
-    return dict(north=north, south=south, counts=MapCounts(
+    return dict(north=north, south=south, relief=d.get("map_relief", False), counts=MapCounts(
         continents=d["map_continents"], islands=d["map_islands"], lakes=d["map_lakes"],
         rivers=d["map_rivers"],
     ))
@@ -87,6 +88,11 @@ def _render_args(d):
 
 def _choice(label, action, value, active):
     return ib(("✓ " if active else "") + label, f"maps:{action}:{value}")
+
+
+def _styli(d):
+    relief = d.get("map_relief", False)
+    return [_choice("Контур", "style", 0, not relief), _choice("Рельеф", "style", 1, relief)]
 
 
 def _step_markup(d, key, step):
@@ -103,6 +109,8 @@ def _step_markup(d, key, step):
     elif key == "pole":
         poles = [_choice(v[0], key, p, d["map_pole"] == p) for p, v in POLYUSA.items()]
         rows.extend([poles[:2], poles[2:]])
+    elif key == "review":
+        rows.append(_styli(d))
 
     nav = []
     if step:
@@ -124,7 +132,7 @@ async def show_map_step(msg: Message, state: FSMContext, **changes) -> None:
         hint += f" Пришли число от {_chislo(lo)} до {_chislo(hi)} или выбери кнопку"
     caption = f"<b>{step + 1}/{len(STEPS)} - {title}</b>\n{hint}\n\n{opisanie(d)}"
     args = _render_args(d)
-    preview_key = (d["map_seed"], args["north"], args["south"], args["counts"])
+    preview_key = (d["map_seed"], args["north"], args["south"], args["counts"], args["relief"])
     preview = d.get("map_preview") if preview_key == d.get("map_preview_key") else None
     if preview is None:
         async with map_lock:
@@ -152,7 +160,7 @@ async def open_maps(target: Message | CallbackQuery, state: FSMContext, db: Db) 
     await state.set_data(dict(
         map_step=0, map_seed=novyi_sid(), map_width=SIZES[0], map_pole="none",
         map_continents=None, map_islands=None, map_lakes=None,
-        map_rivers=None,
+        map_rivers=None, map_relief=False,
     ))
     await state.set_state(MapSetup.options)
     await show_map_step(msg, state)
@@ -214,6 +222,8 @@ async def options(q: CallbackQuery, state: FSMContext) -> None:
         changes["map_step"] = 0
     elif action == "random" and key in {"seed", "review"}:
         changes.update(map_seed=novyi_sid(), map_step=1)
+    elif action == "style" and key == "review" and args in (["0"], ["1"]):
+        changes["map_relief"] = args[0] == "1"
     elif action == key and len(args) == 1:
         value = args[0]
         if key == "width" and value in {str(w) for w in SIZES}:
@@ -242,6 +252,7 @@ async def sdelat_kartu(msg: Message, state: FSMContext, d: dict) -> None:
             BufferedInputFile(png, filename=f"map_{width}_{short}.png"),
             caption=opisanie(d), parse_mode="HTML",
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                _styli(d),
                 [ib("К настройкам", "maps:options"), ib("Другой сид", "maps:random")],
                 [ib("В меню", "menu:home")],
             ]),

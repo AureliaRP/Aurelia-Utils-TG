@@ -7,8 +7,9 @@ from io import BytesIO
 import numpy as np
 from PIL import Image
 
-from map_coasts import kontury, land_mask, ploshad
-from map_details import POROG_OZER, add_details, details
+from map_coasts import kontury, land_img, land_mask, ploshad
+from map_details import POROG_OZER, add_details, details, draw_details
+from map_relief import atlas, doshd, vysoty
 from map_rivers import draw_rivers, reki
 
 SIZES = (2048, 4096, 8192)
@@ -36,7 +37,7 @@ class MapCounts:
                 raise ValueError("Количество вне диапазона")
 
 
-def _maska(sid, width, north, south, counts, *, overview=False, rivers=False):
+def _karta(sid, width, north, south, counts, *, overview=False, rivers=False, relief=False):
     digest = blake2b(sid.encode("utf-8"), digest_size=16).digest()
     seed = int.from_bytes(digest, "little")
     # Ставим стык на океанском меридиане и держим его при смене размера или полюсов.
@@ -45,56 +46,65 @@ def _maska(sid, width, north, south, counts, *, overview=False, rivers=False):
     columns = chart.sum(axis=0)
     cut = (12 * columns + sum(np.roll(columns, k) for k in range(-15, 16))).argmin()
     meridian = (int(cut) + 0.5) * 2 / len(columns)
-    islands, lakes = details(seed, chart, islands=counts.islands, lakes=counts.lakes)
-    mapa = land_mask(geography, width, north, south, meridian)
-    mapa = add_details(mapa, islands, lakes, meridian, north, south)
-    if rivers and counts.rivers != 0:
+    z = vysoty(np.random.default_rng(seed ^ 0x21A5), chart.astype(bool))
+    islands, lakes = details(seed, chart, z, islands=counts.islands, lakes=counts.lakes)
+    mapa = land_img(geography, width, north, south, meridian)
+    draw_details(mapa, islands, (), meridian, north, south)
+    if relief:
+        bereg = mapa.copy()
+    draw_details(mapa, (), lakes, meridian, north, south)
+    draw_flow = rivers and counts.rivers != 0
+    if draw_flow or relief:
         land = add_details(land_mask(geography, 640, meridian=meridian),
                            islands, (), meridian, False, False).astype(bool)
+        z = np.roll(z, -int(cut), axis=1)
+        rain = doshd(z, land)
+    if draw_flow:
         # При густой сетке мелкие озера не перетягивают каждое ближайшее русло.
         ruslovye = lakes
         if counts.lakes is not None and counts.lakes > POROG_OZER:
             ruslovye = [p for p in lakes if ploshad(p) > .00005]
         dry = add_details(land.astype(np.uint8), (), ruslovye, meridian, False, False)
-        mapa = draw_rivers(mapa, reki(seed, land, land & (dry == 0), counts.rivers), north, south, overview)
+        paths = reki(seed, land, land & (dry == 0), z, rain, counts.rivers)
+        draw_rivers(mapa, paths, north, south, overview)
+    if relief:
+        shelf = land_mask(geography, 1280, north, south, meridian)
+        krupnye = [p for p in islands if ploshad(p) > .00021]
+        shelf = add_details(shelf, krupnye, (), meridian, north, south).astype(bool)
+        return atlas(mapa, bereg, shelf, z, rain, north, south)
+
+    mapa.putpalette(bytes((*WATER, *LAND)))
     return mapa
 
 
 def maska(sid: str, width: int, *, north=False, south=False, counts=MapCounts(), rivers=False) -> np.ndarray:
     if width not in SIZES:
         raise ValueError("Недоступный размер карты")
-    return _maska(sid, width, north, south, counts, rivers=rivers)
+    return np.asarray(_karta(sid, width, north, south, counts, rivers=rivers))
 
 
-def _preview(mapa):
-    small_mask = Image.fromarray(mapa).point([0] + [255] * 255)
-    small_mask = small_mask.resize((PREVIEW_WIDTH, PREVIEW_WIDTH // 2), Image.Resampling.LANCZOS)
-    preview = Image.new("RGB", small_mask.size, WATER)
-    preview.paste(LAND, mask=small_mask)
+def render_map_preview(sid: str, *, north=False, south=False, counts=MapCounts(), rivers=True,
+                       relief=False) -> bytes:
+    img = _karta(sid, PREVIEW_WIDTH * 2, north, south, counts, overview=True, rivers=rivers, relief=relief)
+    preview = img.convert("RGB").resize((PREVIEW_WIDTH, PREVIEW_WIDTH // 2), Image.Resampling.LANCZOS)
     small = BytesIO()
     preview.save(small, "JPEG", quality=92, subsampling=0)
     return small.getvalue()
 
 
-def _png(mapa):
-    img = Image.fromarray(mapa)
-    img.putpalette(bytes((*WATER, *LAND)))
+def render_map_png(sid: str, width: int, *, north=False, south=False, counts=MapCounts(), rivers=True,
+                   relief=False) -> bytes:
+    if width not in SIZES:
+        raise ValueError("Недоступный размер карты")
+    img = _karta(sid, width, north, south, counts, rivers=rivers, relief=relief)
     full = BytesIO()
-    img.save(full, "PNG", bits=1)
+    img.save(full, "PNG", bits=1, compress_level=4)
     return full.getvalue()
 
 
-def render_map_preview(sid: str, *, north=False, south=False, counts=MapCounts(), rivers=True) -> bytes:
-    return _preview(_maska(sid, PREVIEW_WIDTH * 2, north, south, counts, overview=True, rivers=rivers))
-
-
-def render_map_png(sid: str, width: int, *, north=False, south=False, counts=MapCounts(), rivers=True) -> bytes:
-    return _png(maska(sid, width, north=north, south=south, counts=counts, rivers=rivers))
-
-
 def render_map(sid: str, width: int, *, north=False, south=False, counts=MapCounts(),
-               rivers=True) -> tuple[bytes, bytes]:
+               rivers=True, relief=False) -> tuple[bytes, bytes]:
     return (
-        render_map_preview(sid, north=north, south=south, counts=counts, rivers=rivers),
-        render_map_png(sid, width, north=north, south=south, counts=counts, rivers=rivers),
+        render_map_preview(sid, north=north, south=south, counts=counts, rivers=rivers, relief=relief),
+        render_map_png(sid, width, north=north, south=south, counts=counts, rivers=rivers, relief=relief),
     )

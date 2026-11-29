@@ -5,43 +5,6 @@ from PIL import Image, ImageDraw, ImageFilter
 
 OCEAN_EDGE = .06
 POLAR_LIMIT = .22
-# Контуры служат опорными точками для разных типов материкового берега.
-KONTURY = (
-    ((-.92,-.50),(-.66,-.73),(-.34,-.69),(-.23,-.42),(.03,-.56),(.24,-.81),
-     (.60,-.73),(.95,-.48),(.81,-.25),(.57,-.26),(.53,-.05),(.82,.10),
-     (.76,.35),(.43,.45),(.42,.66),(.17,.92),(-.04,.78),(-.21,.32),
-     (-.47,.36),(-.71,.53),(-.97,.43),(-.80,.13),(-1.02,-.12)),
-    ((-.89,-.50),(-.54,-.87),(-.21,-.76),(.04,-.89),(.37,-.62),(.39,-.32),
-     (.70,-.34),(1.00,-.17),(.85,.05),(.55,.03),(.77,.34),(.49,.48),
-     (.31,.32),(.15,.56),(.05,.98),(-.16,.81),(-.28,.54),(-.56,.37),
-     (-.81,.14),(-.78,-.11),(-.97,-.18)),
-    ((-1.04,-.60),(-.84,-.80),(-.48,-.75),(-.20,-.90),(.18,-.77),
-     (.43,-.81),(.60,-.51),(.95,-.54),(.87,-.26),(.58,-.32),(.23,-.36),
-     (.13,-.11),(.28,.02),(.61,.01),(.72,.25),(.49,.47),(.30,.37),
-     (.12,.52),(.20,.78),(-.08,.88),(-.43,.67),(-.38,.34),(-.68,.26),
-     (-.91,.45),(-1.08,.29),(-.91,-.08),(-.80,-.26)),
-    ((-.80,-.68),(-.49,-.92),(-.21,-.82),(.12,-.75),(.04,-.56),(.32,-.45),
-     (.68,-.50),(1.02,-.38),(.88,-.13),(.57,.02),(.78,.19),(.81,.49),
-     (.55,.66),(.30,.55),(.12,.72),(-.22,.83),(-.56,.71),(-.74,.45),
-     (-.48,.23),(-.29,.00),(-.34,-.18),(-.62,-.21),(-.97,-.33)),
-    ((-1.05,-.22),(-.88,-.54),(-.63,-.66),(-.50,-.53),(-.25,-.77),(.10,-.79),
-     (.34,-.55),(.35,-.30),(.68,-.43),(.94,-.20),(.81,.04),(1.05,.31),
-     (.74,.48),(.53,.24),(.27,.20),(.19,.47),(.32,.69),(.12,.91),
-     (-.28,.76),(-.37,.49),(-.62,.38),(-.53,.14),(-.87,.18)),
-    ((-1.02,-.15),(-.91,-.49),(-.68,-.72),(-.33,-.64),(-.09,-.82),(.09,-.62),
-     (.36,-.57),(.47,-.34),(.83,-.32),(.98,-.08),(.69,.13),(.46,.04),
-     (.56,.34),(.25,.59),(.06,.56),(-.11,.79),(-.40,.70),(-.54,.42),
-     (-.35,.19),(-.48,-.02),(-.71,.15),(-.99,.21)),
-    ((-1.02,-.42),(-.86,-.71),(-.60,-.84),(-.39,-.71),(-.07,-.79),(.25,-.66),
-     (.47,-.58),(.66,-.42),(.49,-.23),(.66,-.04),(.91,-.05),(1.10,.12),
-     (.95,.37),(.71,.44),(.46,.66),(.13,.75),(-.04,.56),(-.34,.67),
-     (-.59,.61),(-.67,.40),(-.49,.22),(-.71,.09),(-.92,.14),(-.86,-.09)),
-    ((-.95,-.71),(-.72,-.88),(-.46,-.69),(-.32,-.39),(-.09,-.33),(.15,-.57),
-     (.47,-.66),(.64,-.49),(.51,-.28),(.75,-.16),(.98,.02),(.93,.25),
-     (.62,.36),(.39,.29),(.12,.54),(.22,.72),(-.04,.94),(-.28,.84),
-     (-.35,.60),(-.19,.34),(-.48,.30),(-.58,.04),(-.76,-.10),(-.91,-.31)),
-)
-
 POLYUSA = (
     ((1.01,.04),(.83,.23),(.81,.44),(.50,.58),(.34,.38),(.10,.42),
      (.08,.76),(-.19,.70),(-.39,.80),(-.57,.53),(-.47,.30),(-.73,.24),
@@ -99,13 +62,46 @@ def _bereg(nodes, rng, strength=1.0):
     return line + (strength * rough * d * room)[:, None] * normal
 
 
-def _materik(rng, index, size):
-    nodes = np.array(KONTURY[index])
-    nodes *= rng.uniform(.90, 1.10, (len(nodes), 1))
-    nodes += rng.normal(0, .047, nodes.shape)
-    line = _bereg(nodes, rng, rng.uniform(.8, 1.35))
-    stretch = rng.uniform(.79, 1.35)
-    line *= (stretch * rng.choice((-1, 1)), rng.choice((-1, 1)) / stretch)
+def _materik(rng, size):
+    # Поднятия, гряды и впадины по принципу редактора высот Azgaar.
+    t = np.linspace(0, 1, 4096, endpoint=False)
+    ang = t * (2 * np.pi)
+    r = np.linspace(0, 2.55, 102, dtype=np.float32)[:, None]
+    x = (r * np.cos(ang)).astype(np.float32)
+    y = (r * np.sin(ang)).astype(np.float32)
+    wide, tall = rng.uniform(.69, 1.35, 2)
+    z = np.exp(-((x / wide)**2 + (y / tall)**2))
+    for sign, num in ((1, int(rng.integers(4, 8))), (-1, int(rng.integers(3, 6)))):
+        for a in rng.uniform(0, 2 * np.pi, num):
+            along = x * np.cos(a) + y * np.sin(a)
+            across = y * np.cos(a) - x * np.sin(a)
+            along -= rng.uniform(.65, 1.07)
+            across -= rng.uniform(-.19, .19)
+            length = rng.uniform(.31, .62)
+            breadth = rng.uniform(.12, .35)
+            z += sign * rng.uniform(.18, .62) * np.exp(-((along / length)**2 + (across / breadth)**2))
+    level = rng.uniform(.31, .39)
+    # Снимаем рельеф от ядра плиты до моря, не захватывая отдельные шельфовые пики.
+    descent = np.minimum(np.diff(z, axis=0), -.0017)
+    z[1:] = z[:1] + np.cumsum(descent, axis=0)
+    j = np.argmax(z < level, axis=0)
+    j = np.clip(j, 1, len(r) - 1)
+    col = np.arange(len(t))
+    high, low = z[j - 1, col], z[j, col]
+    f = np.clip((high - level) / np.maximum(high - low, 1e-5), 0, 1)
+    coast = r[j - 1, 0] + (r[1, 0] - r[0, 0]) * f
+    coast = sum(np.roll(coast, k) * (11 - abs(k)) for k in range(-10, 11)) / 121
+    coast += sum(amp * _noise(rng, t, n) for n, amp in (
+        (13, .036), (33, .027), (73, .016), (163, .009),
+        (403, .0037), (829, .0012), (1501, .00045),
+    ))
+    x = coast * np.cos(ang)
+    y = coast * np.sin(ang)
+    # Два гладких сдвига изгибают полуострова и заливы без пересечения берега.
+    x += .30 * np.sin(y * 2.9 + rng.uniform(0, 6.3)) + .12 * np.sin(y * 5.7 + rng.uniform(0, 6.3))
+    y += .23 * np.sin(x * 2.9 + rng.uniform(0, 6.3)) + .095 * np.sin(x * 6.1 + rng.uniform(0, 6.3))
+    line = np.column_stack((x, y))
+    line *= rng.choice((-1, 1), size=2)
     return _rotate(line * np.sqrt(size / ploshad(line)), rng.uniform(-np.pi, np.pi))
 
 
@@ -114,11 +110,11 @@ def ploshad(poly):
     return .5 * abs(x @ np.roll(y, 1) - y @ np.roll(x, 1))
 
 
-def _rassadit(rng, n, order):
+def _rassadit(rng, n):
     # Сохраняем разницу размеров от крупнейшего материка до малых.
-    sizes = np.geomspace(1, rng.uniform(.15, .24), n) * rng.uniform(.87, 1.13, n)
+    sizes = np.geomspace(1, rng.uniform(.19, .29) if n > 5 else rng.uniform(.29, .57), n) * rng.uniform(.87, 1.13, n)
     sizes *= rng.uniform(.55, .72) / sizes.sum()
-    shapes = [_materik(rng, i, size) for i, size in zip(order, sizes)]
+    shapes = [_materik(rng, size) for size in sizes]
     h, w = 160, 320
     sea = int(.087 * h)
     x, y = np.arange(w)[None, :], np.arange(h)[:, None]
@@ -157,17 +153,16 @@ def _rassadit(rng, n, order):
 
 
 def _kontinenty(rng, n):
-    order = rng.permutation(len(KONTURY))
     sizes = rng.uniform(.47, 1.48, n) ** 2
     sizes /= sizes.sum()
-    if n >= 6:
-        packed = _rassadit(rng, n, order)
+    if n >= 3:
+        packed = _rassadit(rng, n)
         if packed:
             return packed
     land = []
     total = rng.uniform(.55, .72) if n > 1 else rng.uniform(.30, .43)
-    for i, ((xmin, ymin, xmax, ymax), share) in enumerate(zip(_sektora(rng, n), sizes)):
-        line = _materik(rng, order[i], total * share)
+    for (xmin, ymin, xmax, ymax), share in zip(_sektora(rng, n), sizes):
+        line = _materik(rng, total * share)
         # Между секторами остается море, даже если соседние берега очень выступают.
         room = np.array((xmax - xmin, ymax - ymin))
         line *= np.minimum(1, room / np.ptp(line, axis=0))
@@ -245,7 +240,7 @@ def zalit(draw, poly, w, meridian, color, north=False, south=False):
         draw.polygon(list(zip(x - w, y)), fill=color)
 
 
-def land_mask(geography, width, north=False, south=False, meridian=0.0):
+def land_img(geography, width, north=False, south=False, meridian=0.0):
     land, north_cap, south_cap = geography
     mask = Image.new("L", (width, width // 2))
     draw = ImageDraw.Draw(mask)
@@ -255,4 +250,8 @@ def land_mask(geography, width, north=False, south=False, meridian=0.0):
         zalit(draw, north_cap, width, meridian, 1)
     if south:
         zalit(draw, south_cap, width, meridian, 1)
-    return np.asarray(mask)
+    return mask
+
+
+def land_mask(geography, width, north=False, south=False, meridian=0.0):
+    return np.asarray(land_img(geography, width, north, south, meridian))

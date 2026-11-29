@@ -3,48 +3,32 @@ from __future__ import annotations
 from heapq import heapify, heappop, heappush
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import ImageDraw
 
 from map_coasts import shirota
 from map_details import _rastoyanie
-
-
-def _relief(rng, land, lakes, distance):
-    depth = distance / 85
-    h, w = land.shape
-    height = np.zeros(land.shape, dtype=np.float32)
-    for rows, cols, amp in ((7, 13, .56), (15, 29, .37), (31, 61, .16), (57, 113, .05)):
-        tile = rng.random((rows, cols))
-        pad = np.concatenate((tile[:, -1:], tile, tile[:, :1]), axis=1)
-        field = Image.fromarray(pad.astype(np.float32))
-        field = field.resize((w, h), Image.Resampling.BICUBIC, box=(1, 0, cols + 1, rows))
-        height += np.asarray(field) * amp
-    height = (depth ** .63) * (.51 + height) + height * .31
-    height[lakes] *= .52
-    return height.ravel().tolist()
 
 
 def _sosedi(p, w, h):
     y, x = divmod(p, w)
     left, right = (x - 1) % w, (x + 1) % w
     base = y * w
+    diagonal = right if y % 2 else left
     yield base + left
     yield base + right
     if y:
         yield base - w + x
-        yield base - w + left
-        yield base - w + right
+        yield base - w + diagonal
     if y + 1 < h:
         yield base + w + x
-        yield base + w + left
-        yield base + w + right
+        yield base + w + diagonal
 
 
-def reki(seed, land, lakes, count=None):
+def reki(seed, land, lakes, z, rain, count=None):
     h, w = land.shape
     rng = np.random.default_rng(seed ^ 0x54B7)
     distance = _rastoyanie(land, 85)
-    elev = _relief(rng, land, lakes, distance)
+    elev = np.where(lakes, z * .48, z).ravel().tolist()
     coast = distance == 1
     water = (~land).ravel().tolist()
     # Priority-Flood раздает каждому участку сток в ближайшую открытую долину.
@@ -70,11 +54,8 @@ def reki(seed, land, lakes, count=None):
             parent[q] = p
             heappush(heap, (max(elev[q], z + .000045), q))
 
-    area = [1.0] * (w * h)
-    latitude = np.linspace(-1, 1, h)
-    rain = (.74 + .33*np.exp(-(latitude/.26)**2) + .21*np.sin(3.6*latitude)**2).tolist()
+    area = (rain.ravel() * 3.8 + .30).tolist()
     for p in reversed(order):
-        area[p] += rain[p // w] - 1
         q = parent[p]
         area[q] += area[p]
 
@@ -94,6 +75,7 @@ def reki(seed, land, lakes, count=None):
         upstream[parent[p]] += 1
 
     paths = []
+    phases = rng.uniform(0, 2 * np.pi, 4)
     for p in streams:
         if upstream[p] == 1:
             continue
@@ -102,14 +84,15 @@ def reki(seed, land, lakes, count=None):
         q = p
         while True:
             y, x = divmod(q, w)
-            xy.append(((x + .5) / h, (y + .5) / h))
+            xy.append(((x + .31 + .50 * (y % 2)) / h, (y + .5) / h))
             q = parent[q]
             if water[q] or upstream[q] != 1:
                 y, x = divmod(q, w)
-                xy.append(((x + .5) / h, (y + .5) / h))
+                offset = .50 if water[q] else .31 + .50 * (y % 2)
+                xy.append(((x + offset) / h, (y + .5) / h))
                 break
         if len(xy) > 2 or upstream[p] >= 2 or area[p] >= threshold * 1.6:
-            paths.append((p, q, _izgiby(np.asarray(xy), distance, rng), area[p] / threshold))
+            paths.append((p, q, _izgiby(np.asarray(xy), distance, phases), area[p] / threshold))
     return _soedinit(paths, upstream, area)
 
 
@@ -122,7 +105,24 @@ def _ustya(order, parent, water, area, w, count):
     minimum = 27 if count is None else 7
     mouths = sorted((p for p in order if water[parent[p]] and depth[p] >= 5 and area[p] >= minimum),
                     key=area.__getitem__, reverse=True)
-    return {p: max(4, min(40, area[p] / 6)) for p in mouths[:32 if count is None else count]}
+    amount = 32 if count is None else count
+    if amount == 0:
+        return {}
+    gap2 = max(3, w // 91)**2
+    chosen = {}
+    coords = []
+    skipped = []
+    for p in mouths:
+        y, x = divmod(p, w)
+        if any(min(abs(x - cx), w - abs(x - cx))**2 + (y - cy)**2 < gap2 for cx, cy in coords):
+            skipped.append(p)
+            continue
+        chosen[p] = max(4, min(40, area[p] / 6))
+        coords.append((x, y))
+        if len(chosen) == amount:
+            return chosen
+    chosen.update((p, max(4, min(40, area[p] / 6))) for p in skipped[:amount - len(chosen)])
+    return chosen
 
 
 def _smooth(coords):
@@ -133,33 +133,23 @@ def _smooth(coords):
     return coords
 
 
-def _izgiby(coords, distance, rng):
+def _izgiby(coords, distance, phases):
     coords[:, 0] = np.unwrap(coords[:, 0] * np.pi) / np.pi
-    coords = _smooth(coords)
-    length = np.r_[0, np.linalg.norm(np.diff(coords, axis=0), axis=1).cumsum()]
-    end = length[-1]
-    if end < .014:
-        return coords
-
-    t = np.linspace(0, end, max(7, int(end * 210)))
-    path = np.column_stack([np.interp(t, length, data) for data in coords.T])
-    bends = rng.uniform(.009, .032, int(end / .009) + 1).cumsum()
-    knots = np.r_[0, bends[bends < end], end]
-    sign = rng.choice((-1, 1))
-    values = rng.uniform(.22, 1, len(knots)) * (-1) ** np.arange(len(knots)) * sign
-    values[[0, -1]] = 0
-    i = np.minimum(np.searchsorted(knots, t, side="right") - 1, len(knots) - 2)
-    f = (t - knots[i]) / (knots[i + 1] - knots[i])
-    curve = values[i] + (values[i + 1] - values[i]) * f * f * (3 - 2*f)
-    tangent = np.gradient(path, axis=0)
-    normal = np.column_stack((-tangent[:, 1], tangent[:, 0]))
-    normal /= np.maximum(np.linalg.norm(normal, axis=1)[:, None], 1e-7)
+    # Соседние русла изгибаются одним непрерывным полем.
     h, w = distance.shape
-    i = np.clip((path[:, 1] * h).astype(int), 0, h - 1)
-    j = (path[:, 0] % 2 * h).astype(int) % w
-    clearance = np.maximum(0, (distance[i, j].astype(float) - 1) / h) * .59
-    amplitude = np.minimum(clearance, min(.0105, end * .137))
-    return path + (curve * amplitude)[:, None] * normal
+    x, y = coords.T
+    i = np.clip((y * h).astype(int), 0, h - 1)
+    j = (x % 2 * h).astype(int) % w
+    inset = np.maximum(0, distance[i, j].astype(float) - 1)
+    scale = np.minimum(.0071, inset / h * .30)
+    a, b, c, d = phases
+    dx = .65 * np.sin(np.pi * (13*x + 9*y) + a) + .35 * np.sin(np.pi * (25*x - 17*y) + b)
+    dy = .65 * np.sin(np.pi * (8*x - 14*y) + c) + .35 * np.sin(np.pi * (17*x + 27*y) + d)
+    curve = coords + scale[:, None] * np.column_stack((dx, dy))
+    if len(curve) < 5:
+        return _smooth(curve)
+    inner = (curve[1:-2:2] + curve[2:-1:2]) * .5
+    return _smooth(np.vstack((curve[0], inner, curve[-1])))
 
 
 def _edinichnyi(v):
@@ -183,7 +173,7 @@ def _soedinit(paths, upstream, area):
     joined = []
     for p, q, xy, flow in paths:
         length = np.r_[0, np.linalg.norm(np.diff(xy, axis=0), axis=1).cumsum()]
-        arm = min(.006, length[-1] * .21)
+        arm = min(.0024, length[-1] * .21)
         a, b = 1, len(xy) - 1
         start, end = xy[:1], xy[-1:]
         if p in tangent:
@@ -223,9 +213,8 @@ def _zakrugl(coords):
     return np.vstack((coords[0], bends.reshape(-1, 2), coords[-1]))
 
 
-def draw_rivers(mapa, paths, north, south, overview):
-    img = Image.fromarray(mapa)
-    h, w = mapa.shape
+def draw_rivers(img, paths, north, south, overview):
+    w, h = img.size
     draw = ImageDraw.Draw(img)
     for points, flow in paths:
         y = shirota(points[:, 1], north, south)
@@ -237,4 +226,3 @@ def draw_rivers(mapa, paths, north, south, overview):
             draw.line(list(map(tuple, xy + (w, 0))), fill=0, width=width, joint="curve")
         if xy[:, 0].max() > w - width:
             draw.line(list(map(tuple, xy - (w, 0))), fill=0, width=width, joint="curve")
-    return np.asarray(img)

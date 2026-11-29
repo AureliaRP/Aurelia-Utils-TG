@@ -42,11 +42,12 @@ def _kontur(rng, x, y, rx, angle, ratio):
 
 
 class Gruppa:
-    def __init__(self, coast, margin, min_radius):
+    def __init__(self, coast, margin, min_radius, basseiny=None):
         self.coast = coast
         self.height = coast.shape[0]
         self.margin = margin
         self.min_radius = min_radius
+        self.basseiny = basseiny
         self.centers = []
         self.polygons = []
         self.cells = defaultdict(list)
@@ -82,18 +83,22 @@ class Gruppa:
         return True
 
 
-def _ozera(rng, land):
+def _ozera(rng, land, z):
     dist = _rastoyanie(land, 51)
     spots = np.argwhere(dist >= 15)
-    group = Gruppa(dist, margin=3, min_radius=.0026)
+    slope = np.hypot(*np.gradient(z))
+    basseiny = .035 + np.exp(-3.6 * z - 24 * slope)
+    group = Gruppa(dist, margin=3, min_radius=.0026, basseiny=basseiny)
     h = land.shape[0]
     if not len(spots):
         return group
 
+    weights = basseiny[spots[:, 0], spots[:, 1]]
+    weights /= weights.sum()
     systems = []
     for system in range(7):
         rift = system % 3 == 0
-        for i in rng.integers(len(spots), size=16):
+        for i in rng.choice(len(spots), size=16, p=weights):
             py, px = spots[i]
             x, y = (px + .5) / h, (py + .5) / h
             if any(((x - sx + 1) % 2 - 1) ** 2 + (y - sy) ** 2 < .145 ** 2 for sx, sy in systems):
@@ -173,6 +178,8 @@ def _vesa(group, spots, background):
         along = (dx * c + dy * s) / length
         across = (dy * c - dx * s) / breadth
         weights += np.exp(-2 * (along * along + across * across))
+    if group.basseiny is not None:
+        weights *= group.basseiny[spots[:, 0], spots[:, 1]]
     return weights / weights.sum()
 
 
@@ -186,7 +193,7 @@ def _dopolnit(rng, group, count, max_clearance, size, ratio, *, dense=False, bac
         return
 
     h = group.height
-    weights = _vesa(group, spots, background) if group.zones else None
+    weights = _vesa(group, spots, background) if group.zones or group.basseiny is not None else None
     picks = rng.choice(len(spots), size=ostalos * 52, p=weights)
     if dense:
         picks = np.r_[picks, rng.permutation(len(spots))]
@@ -221,13 +228,16 @@ def _ozernye_polya(rng, group, count):
     if todo <= 0:
         return
     h = group.height
-    spots = (np.argwhere(group.coast >= 8) + .5) / h
+    cells = np.argwhere(group.coast >= 8)
+    spots = (cells + .5) / h
     fields = min(29, max(3, todo // 16))
     centers = [(x, y) for x, y, *_ in group.zones]
     group.min_radius = .00162
     if len(spots):
+        weights = group.basseiny[cells[:, 0], cells[:, 1]]
+        weights /= weights.sum()
         for field in range(fields):
-            for y, x in spots[rng.integers(len(spots), size=20)]:
+            for y, x in spots[rng.choice(len(spots), size=20, p=weights)]:
                 if all(((x - cx + 1) % 2 - 1) ** 2 + (y - cy) ** 2 > .080**2 for cx, cy in centers):
                     break
             else:
@@ -257,11 +267,11 @@ def _ozernye_polya(rng, group, count):
     _dopolnit(rng, group, count, 51, (.00162, .0036), (.62, .98), dense=True, background=.36)
 
 
-def details(seed, chart, *, islands=None, lakes=None):
+def details(seed, chart, z, *, islands=None, lakes=None):
     rng = np.random.default_rng(seed)
     land = chart.astype(bool)
     ostrova = _ostrova(rng, land)
-    ozera = _ozera(rng, land)
+    ozera = _ozera(rng, land, z)
     oz_rng = np.random.default_rng(seed ^ 142)
     oz_count = min(lakes, POROG_OZER) if lakes is not None else None
     oz = _kolichestvo(oz_rng, ozera, oz_count, 51, (.0026, .008), (.48, .85), 45, (.00162, .00245))
@@ -275,11 +285,14 @@ def details(seed, chart, *, islands=None, lakes=None):
     )
 
 
-def add_details(mapa, islands, lakes, meridian, north, south):
-    img = Image.fromarray(mapa)
+def draw_details(img, islands, lakes, meridian, north, south):
     draw = ImageDraw.Draw(img)
-    w = mapa.shape[1]
     for group, value in ((islands, 1), (lakes, 0)):
         for poly in group:
-            zalit(draw, poly, w, meridian, value, north, south)
+            zalit(draw, poly, img.width, meridian, value, north, south)
+
+
+def add_details(mapa, islands, lakes, meridian, north, south):
+    img = Image.fromarray(mapa)
+    draw_details(img, islands, lakes, meridian, north, south)
     return np.array(img)

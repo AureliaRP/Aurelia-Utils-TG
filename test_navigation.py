@@ -259,11 +259,24 @@ class NavigationTests(unittest.IsolatedAsyncioTestCase):
         review = list(self.session.messages.values())[-1]
         self.assertIn("8/8", review.caption)
         self.assertIn("Оба", review.caption)
+        await self.click_message(review, "maps:style:1")
+        physical = list(self.session.messages.values())[-1]
+        self.assertIn("Вид - Рельеф", physical.caption)
+        self.assertNotEqual(review.message_id, physical.message_id)
+        await self.click_message(physical, "maps:render")
+        relief = next(c for c in self.session.calls if isinstance(c, SendDocument))
+        self.assertIn("Вид - Рельеф", relief.caption)
+        with Image.open(BytesIO(relief.document.data)) as img:
+            self.assertEqual(img.size, (4096, 2048))
+            self.assertEqual(img.mode, "RGB")
+        await self.click_message(list(self.session.messages.values())[-1], "maps:style:0")
+        review = list(self.session.messages.values())[-1]
+        self.assertIn("Вид - Контур", review.caption)
         await self.click_message(review, "maps:render")
         edits = (EditMessageText, EditMessageMedia, EditMessageReplyMarkup)
         self.assertFalse(any(isinstance(c, edits) for c in self.session.calls[before:]))
         self.assertEqual((await self.db.get_draft(self.uid))["page_data"]["title"], "Кефирстан")
-        doc = next(c for c in self.session.calls if isinstance(c, SendDocument))
+        doc = next(c for c in reversed(self.session.calls) if isinstance(c, SendDocument))
         self.assertIn("Озера - до 630", doc.caption)
         self.assertIn("Главные реки - до 24", doc.caption)
         with Image.open(BytesIO(doc.document.data)) as img:
