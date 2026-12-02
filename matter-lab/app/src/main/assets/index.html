@@ -1,0 +1,276 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#111720"><title>Matter Lab</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#10151d;color:#e3eaf3;font:14px system-ui,sans-serif;overscroll-behavior:none}body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}button,input,select{font:inherit;color:inherit}button,select{border:1px solid #293747;background:#19232f;border-radius:8px;min-height:42px;padding:8px 12px;cursor:pointer}button:active{background:#30445a}button.on{border-color:#68d7c0;background:#203d40;color:#a6f5e1}button:focus-visible,input:focus-visible{outline:2px solid #70d8c3}header{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#151e29;border-bottom:1px solid #293747;flex:none}header strong{font-size:15px;letter-spacing:1.6px;color:#a5e8dc}header small{font-size:10px;color:#8b9db0;display:block;letter-spacing:1px}header .spacer{flex:1}#stats{font-size:11px;color:#9eb0c4;white-space:nowrap}main{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}#stage{flex:1;min-width:0;position:relative;background:#0b1017;overflow:hidden;touch-action:none}#screen{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}#probe{position:absolute;top:10px;left:10px;pointer-events:none;background:#111a25cc;border:1px solid #344454;padding:7px 10px;border-radius:7px;font:11px monospace;white-space:pre-line;display:none}#hint{position:absolute;left:10px;bottom:9px;color:#98aabd;font-size:10px;pointer-events:none;background:#111a25aa;padding:5px;border-radius:4px}aside{width:260px;max-width:45%;background:#151e29;border-left:1px solid #293747;display:flex;flex-direction:column;min-height:0}#categories{display:flex;gap:5px;overflow:auto;padding:7px;scrollbar-width:none;flex:none}#categories button{white-space:nowrap;min-height:35px;font-size:12px;padding:5px 9px}#search{width:calc(100% - 14px);margin:0 7px 7px;background:#101720;border:1px solid #304052;border-radius:7px;padding:9px;min-height:36px}#materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0 7px 8px;overflow:auto;align-content:start;flex:1;min-height:0}#materials button{display:flex;align-items:center;gap:5px;min-height:40px;padding:5px;font-size:11px;text-align:left;overflow:hidden;line-height:1.15}#materials i{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #ffffff20}#selection{border-top:1px solid #293747;padding:8px;font-size:11px;color:#aab8c8;min-height:38px;flex:none}footer{flex:none;background:#151e29;border-top:1px solid #293747;padding:6px;display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none}footer button{white-space:nowrap;min-height:44px;font-size:12px;padding:6px 10px}footer label{display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}input[type=range]{accent-color:#69d5bd;width:85px}dialog{border:1px solid #36485a;border-radius:14px;background:#19232f;color:#e3eaf3;width:min(440px,94vw);max-height:88vh;overflow:auto;padding:18px}dialog::backdrop{background:#070c13bb}dialog h2{margin:0 0 12px;font-size:18px}dialog section{display:grid;gap:8px;margin:12px 0}dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px}dialog input[type=checkbox]{accent-color:#69d5bd;width:22px;height:22px}dialog .actions{display:flex;gap:7px;flex-wrap:wrap}#toast{position:absolute;bottom:55px;left:50%;transform:translateX(-50%);background:#253a44;padding:9px 14px;border:1px solid #527f85;border-radius:8px;z-index:5;pointer-events:none;opacity:0;transition:opacity .15s}body.hide aside{display:none}@media(orientation:portrait){main{flex-direction:column}aside{width:100%;max-width:none;height:34%;min-height:160px;border-left:0;border-top:1px solid #293747}#materials{grid-template-columns:repeat(3,minmax(0,1fr))}header strong{font-size:13px}header button{padding:7px;min-height:40px}header small{display:none}#stats{font-size:10px}#selection{padding:5px;min-height:26px}}@media(max-height:430px) and (orientation:landscape){aside{width:225px}header{padding:3px 7px}header button{min-height:34px;padding:5px 8px}footer{padding:3px}footer button{min-height:40px}#selection{padding:5px;min-height:26px}}
+</style></head><body><header><div><strong>MATTER LAB</strong><small>PHYSICS SANDBOX / 0.1</small></div><div class="spacer"></div><span id="stats">—</span><button id="pause">Ⅱ</button><button id="single">▷|</button><button id="palette">▦</button><button id="menu">☰</button></header><main><div id="stage"><canvas id="screen"></canvas><div id="probe"></div><div id="hint">2 пальца: масштаб и перемещение</div></div><aside><div id="categories"></div><input id="search" placeholder="Поиск материала…" autocomplete="off"><div id="materials"></div><div id="selection"></div></aside></main><footer><button data-tool="paint" class="on">Кисть</button><button data-tool="erase">Ластик</button><button data-tool="line">Линия</button><button data-tool="rect">Прямоугольник</button><button data-tool="heat">Нагрев</button><button data-tool="cool">Холод</button><button data-tool="spark">Ток</button><button data-tool="pressure">Давление</button><button data-tool="vacuum">Вакуум</button><button data-tool="wind">Ветер →</button><button data-tool="inspect">Щуп</button><button data-tool="toggle">Вкл/выкл</button><button data-tool="pan">Камера</button><label>Радиус <input id="radius" type="range" min="1" max="24" value="4"><span id="rad">4</span></label><button id="undo">↶</button><button id="view">Вид: обычный</button><button id="zoomreset">1:1</button></footer><dialog id="settings"><h2>Лаборатория</h2><section><label>Мир <select id="size"><option value="240,160">240 × 160 / экономный</option><option value="360,240" selected>360 × 240 / стандарт</option><option value="480,320">480 × 320 / высокий</option><option value="640,400">640 × 400 / тяжелый</option></select></label><button id="resize">Создать мир выбранного размера</button><label>Скорость <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Гравитация <select id="gravity"><option value="1">Вниз</option><option value="0">Нет</option><option value="-1">Вверх</option></select></label><label>Температура среды <input id="ambient" type="number" min="-250" max="1000" value="20" style="width:85px;background:#101720;border:1px solid #344454;border-radius:6px;padding:6px"></label><label>Теплопередача <input id="heatEnabled" type="checkbox" checked></label><label>Поле давления <input id="airEnabled" type="checkbox" checked></label><label>Электричество <input id="elecEnabled" type="checkbox" checked></label><label>Свечение <input id="glowEnabled" type="checkbox" checked></label><label>Заменять частицы кистью <input id="replace" type="checkbox"></label></section><section><label>Сценарий <select id="preset"><option value="lab">Тепловая лаборатория</option><option value="circuit">Электрическая схема</option><option value="layers">Плотность жидкостей</option><option value="life">Биом</option><option value="volcano">Вулкан</option></select></label><button id="loadpreset">Загрузить сценарий</button></section><div class="actions"><button id="save">Сохранить</button><button id="load">Восстановить</button><button id="export">Экспорт</button><button id="import">Импорт</button><button id="clear">Очистить мир</button><button id="close">Закрыть</button></div><input type="file" id="file" accept=".json,application/json" hidden></dialog><div id="toast"></div><script>
+function catalogue(){
+ const a=[{id:0,n:"Пустота",key:"empty",g:"Пустота",s:0,c:0x10151d,d:0,k:0,cap:1}];
+ const S="Сыпучие",L="Жидкости",G="Газы",R="Твердые",E="Электрика",B="Жизнь",X="Энергия",T="Техника";
+ function add(g,s,key,n,c,d,k,extra={}){a.push({id:a.length,g,s,key,n,c:parseInt(c,16),d,k,cap:1,...extra});}
+ const powder=(key,n,c,d=1,k=.08,o={})=>add(S,1,key,n,c,d,k,o);
+ const liquid=(key,n,c,d=1,k=.12,o={})=>add(L,2,key,n,c,d,k,o);
+ const gas=(key,n,c,d=.1,k=.03,o={})=>add(G,3,key,n,c,d,k,o);
+ const solid=(key,n,c,d=2,k=.08,o={})=>add(R,4,key,n,c,d,k,o);
+ const electric=(key,n,c,o={})=>add(E,4,key,n,c,4,.45,o);
+ const bio=(key,n,c,s=4,o={})=>add(B,s,key,n,c,1,.08,o);
+ const energy=(key,n,c,o={})=>add(X,3,key,n,c,.02,.1,{glow:1,...o});
+ const tech=(key,n,c,o={})=>add(T,4,key,n,c,4,.15,o);
+ powder("sand","Песок","cbb078",1.65,.08,{melt:1700,to:"glassmol"});
+ powder("soil","Почва","71503b",1.35,.1);powder("clay","Глина","a36f5a",1.7,.11,{melt:1000,to:"ceramic"});
+ powder("gravel","Гравий","929399",2.4,.15);powder("dust","Пыль","9c928a",.35,.04);
+ powder("ash","Зола","807d7d",.5,.05);powder("snow","Снег","d6e8f4",.3,.09,{melt:0,to:"water"});
+ powder("salt","Соль","efeded",2.16,.13,{dissolve:"brine",melt:801,to:"saltsmol"});
+ powder("sugar","Сахар","e9d8b8",1.6,.06,{dissolve:"syrup",burn:185});
+ powder("coal","Уголь","3b3b40",1.4,.12,{burn:450});powder("charcoal","Древесный уголь","4f4643",.5,.06,{burn:350});
+ powder("sawdust","Опилки","ba8851",.2,.04,{burn:245});powder("flour","Мука","e8d9bc",.55,.04,{burn:220});
+ powder("ironpow","Железная пыль","827e79",7.8,.65,{melt:1538,to:"ironmol",cond:1});
+ powder("copperpow","Медная пыль","bf714d",8.9,.8,{melt:1085,to:"coppermol",cond:1});
+ powder("alupow","Алюминиевая пыль","b9c3cf",2.7,.65,{melt:660,to:"alumol",cond:1});
+ powder("rust","Ржавчина","a74e2a",3.5,.1);powder("limestone","Известняк","c4c0ac",2.7,.15,{corrode:1});
+ powder("chalk","Мел","e2e1cd",1.4,.1,{corrode:1});powder("sulfur","Сера","d9cd4b",2.1,.07,{melt:115,to:"sulfurmol",burn:230});
+ powder("quartz","Кварц","c4b8cb",2.65,.14,{melt:1710,to:"glassmol"});powder("basaltpow","Базальтовая крошка","535969",2.9,.14,{melt:1200,to:"lava"});
+ powder("magnetite","Магнетит","434b54",5.2,.2,{mag:1});powder("peat","Торф","5c4134",.6,.05,{burn:250});
+ powder("corkpow","Пробковая крошка","b78c60",.24,.03,{burn:270});powder("gypsum","Гипс","d1c9be",2.3,.08);
+ powder("pumice","Пемза","aaa5a2",.7,.06);powder("talc","Тальк","c8c9bc",.8,.05);
+ powder("graphitepow","Графитовая пыль","50535a",2.2,.35,{cond:1,burn:650});
+ liquid("water","Вода","367cdb",1,.24,{cap:4,freeze:0,frozen:"ice",boil:100,vapor:"steam"});
+ liquid("brine","Соленая вода","6599ce",1.12,.24,{cap:3.7,freeze:-8,frozen:"ice",boil:105,vapor:"steam",cond:1});
+ liquid("oil","Масло","9c8037",.88,.06,{burn:290,vis:3,cap:2});
+ liquid("fuel","Горючая жидкость","a17c55",.74,.06,{burn:230,boil:115,vapor:"fuelgas"});
+ liquid("alcohol","Спирт","b7c8e3",.79,.09,{burn:360,boil:78,vapor:"alcoholgas",freeze:-114,frozen:"alcoholice"});
+ liquid("acid","Кислота","86c341",1.25,.13,{acid:1,vis:2});
+ liquid("base","Щелочь","9d9cf2",1.15,.13,{base:1,vis:2});
+ liquid("syrup","Сироп","b88b49",1.35,.08,{vis:7,burn:260,boil:120,vapor:"steam"});
+ liquid("honey","Мед","dba02f",1.42,.08,{vis:12,burn:300});
+ liquid("glycerin","Глицерин","b8b2ad",1.26,.1,{vis:6,boil:290,vapor:"steam",burn:370});
+ liquid("mud","Грязь","79543d",1.45,.1,{vis:6,boil:110,vapor:"soil"});
+ liquid("mercury","Ртуть","a9b5c5",13.5,.42,{cond:1,freeze:-39,frozen:"mercurys",boil:357,vapor:"mercurygas"});
+ liquid("lava","Лава","ef5d24",2.8,.2,{temp:1250,freeze:850,frozen:"basalt",glow:1,vis:7,cap:1.5});
+ liquid("ironmol","Жидкое железо","ffc378",7,.6,{temp:1600,freeze:1538,frozen:"iron",glow:1,cond:1});
+ liquid("coppermol","Жидкая медь","ff9856",8,.75,{temp:1150,freeze:1085,frozen:"copper",glow:1,cond:1});
+ liquid("alumol","Жидкий алюминий","ffd9a8",2.4,.6,{temp:730,freeze:660,frozen:"aluminum",glow:1,cond:1});
+ liquid("glassmol","Расплав стекла","ffbf67",2.4,.16,{temp:1800,freeze:950,frozen:"glass",vis:12,glow:1});
+ liquid("saltsmol","Расплав соли","e9c2a0",1.5,.2,{temp:850,freeze:801,frozen:"salt",cond:1,glow:.4});
+ liquid("sulfurmol","Жидкая сера","b78c2e",1.8,.1,{temp:140,freeze:115,frozen:"sulfur",burn:230});
+ liquid("waxmol","Жидкий воск","e1ce94",.8,.06,{temp:75,freeze:55,frozen:"wax",burn:260,vis:4});
+ liquid("leadmol","Жидкий свинец","d8a6a4",10.6,.3,{temp:370,freeze:327,frozen:"lead",cond:1});
+ liquid("tinmol","Жидкое олово","e4bfb1",7,.4,{temp:260,freeze:232,frozen:"tin",cond:1});
+ liquid("zincmol","Жидкий цинк","e2c6ad",6.6,.5,{temp:455,freeze:420,frozen:"zinc",cond:1});
+ liquid("goldmol","Жидкое золото","ffc542",17,.7,{temp:1120,freeze:1064,frozen:"gold",cond:1,glow:1});
+ liquid("silvermol","Жидкое серебро","ffe1af",9.3,.85,{temp:1010,freeze:962,frozen:"silver",cond:1,glow:1});
+ liquid("nitrogenl","Жидкий азот","80c8e0",.81,.1,{temp:-196,boil:-195.8,vapor:"nitrogen",freeze:-210,frozen:"nitrogens"});
+ liquid("oxygenl","Жидкий кислород","6ca5ed",1.14,.11,{temp:-184,boil:-183,vapor:"oxygen",freeze:-219,frozen:"oxygens"});
+ liquid("siliconeoil","Силиконовое масло","97a4ad",.96,.06,{vis:9,burn:450});
+ liquid("milk","Молоко","e9e4d7",1.03,.15,{boil:101,vapor:"steam",cap:3.8});
+ liquid("resin","Смола","ad6b37",1.1,.06,{vis:11,burn:280,freeze:10,frozen:"resins"});
+ liquid("coolant","Теплоноситель","35b8a8",1.1,.26,{freeze:-35,frozen:"coolantice",boil:115,vapor:"steam",cap:3.5});
+ gas("steam","Пар","aabdd2",.06,.08,{temp:120,condense:98,liquid:"water",cap:2});
+ gas("smoke","Дым","626670",.09,.025,{life:450});gas("oxygen","Кислород","82b7da",.12,.05,{oxid:1,condense:-183,liquid:"oxygenl"});
+ gas("nitrogen","Азот","8998b4",.1,.04,{condense:-196,liquid:"nitrogenl"});
+ gas("hydrogen","Водород","cab9e7",.018,.12,{burn:480});gas("helium","Гелий","e4c4a4",.02,.08);
+ gas("co2","Углекислый газ","8d8a9e",.2,.04,{condense:-79,liquid:"dryice"});
+ gas("argon","Аргон","9b91ce",.18,.03);gas("neon","Неон","e6a18b",.08,.04);
+ gas("methane","Метан","a3b09b",.07,.04,{burn:500});gas("fuelgas","Пары топлива","b89c7a",.2,.035,{burn:210,condense:55,liquid:"fuel"});
+ gas("alcoholgas","Пары спирта","a9a2c6",.15,.04,{burn:350,condense:75,liquid:"alcohol"});
+ gas("mercurygas","Пары ртути","b0a7bf",.7,.03,{condense:350,liquid:"mercury"});
+ gas("chlorine","Хлор","9cbd56",.3,.03);gas("ammonia","Аммиак","b8c5a1",.07,.05);
+ gas("fog","Туман","c5d5dc",.09,.05,{condense:3,liquid:"water",life:600});
+ gas("ozone","Озон","797dd2",.2,.04,{oxid:1,life:500});
+ gas("krypton","Криптон","aeb4dd",.35,.02);gas("xenon","Ксенон","a7c7f1",.55,.02);
+ gas("so2","Диоксид серы","bbb492",.28,.03);
+ solid("stone","Камень","777e8a",2.6,.16,{melt:1200,to:"lava"});
+ solid("basalt","Базальт","444a56",2.9,.15,{melt:1200,to:"lava"});
+ solid("granite","Гранит","a38d8e",2.7,.14,{melt:1250,to:"lava"});
+ solid("marble","Мрамор","d0cbd0",2.7,.13,{corrode:1});
+ solid("brick","Кирпич","9e5745",1.9,.1);solid("concrete","Бетон","858b90",2.4,.15,{corrode:1});
+ solid("ceramic","Керамика","bc9073",2.3,.1);solid("glass","Стекло","8bb3bf",2.5,.09,{melt:1400,to:"glassmol"});
+ solid("obsidian","Обсидиан","393447",2.4,.08,{melt:1100,to:"glassmol"});
+ solid("ice","Лед","91c5ed",.92,.17,{temp:-15,melt:0,to:"water",cap:2.1});
+ solid("dryice","Сухой лед","d5e0e6",1.56,.12,{temp:-80,melt:-78.5,to:"co2"});
+ solid("wood","Дерево","8e603c",.7,.045,{burn:275});
+ solid("paper","Бумага","e3d8ba",.8,.03,{burn:230});
+ solid("cardboard","Картон","b89767",.6,.03,{burn:235});
+ solid("rubber","Резина","545660",1.1,.035,{burn:350});
+ solid("plastic","Пластик","6986a4",.95,.04,{burn:390});
+ solid("pvc","ПВХ","a7b6c1",1.4,.035,{burn:440});
+ solid("foam","Пенопласт","e0e3e7",.05,.02,{burn:310});
+ solid("wax","Воск","e4d4a0",.9,.045,{melt:55,to:"waxmol",burn:260});
+ solid("iron","Железо","828993",7.8,.55,{cond:1,melt:1538,to:"ironmol",corrode:1,mag:1});
+ solid("steel","Сталь","b0b7c5",7.85,.45,{cond:1,melt:1500,to:"ironmol",corrode:1,mag:1});
+ solid("copper","Медь","c17d51",8.96,.8,{cond:1,melt:1085,to:"coppermol",corrode:1});
+ solid("aluminum","Алюминий","c7d0de",2.7,.7,{cond:1,melt:660,to:"alumol",corrode:1});
+ solid("lead","Свинец","77798f",11.3,.3,{cond:1,melt:327,to:"leadmol"});
+ solid("tin","Олово","b4b8c9",7.3,.4,{cond:1,melt:232,to:"tinmol"});
+ solid("zinc","Цинк","a7abb9",7.14,.5,{cond:1,melt:420,to:"zincmol",corrode:1});
+ solid("gold","Золото","e1b83d",19.3,.7,{cond:1,melt:1064,to:"goldmol"});
+ solid("silver","Серебро","cdd7e3",10.5,.85,{cond:1,melt:962,to:"silvermol"});
+ solid("titanium","Титан","a2aab8",4.5,.18,{cond:1});
+ solid("tungsten","Вольфрам","777e87",19.3,.48,{cond:1});
+ solid("nickel","Никель","a4a59d",8.9,.35,{cond:1,mag:1});
+ solid("chromium","Хром","c5c8d3",7.2,.4,{cond:1});
+ solid("brass","Латунь","c5a459",8.5,.4,{cond:1});
+ solid("bronze","Бронза","a97b49",8.8,.35,{cond:1});
+ solid("graphite","Графит","50535e",2.2,.35,{cond:1,burn:650});
+ solid("diamond","Алмаз","b4e1e4",3.5,.9,{burn:900});
+ solid("silicon","Кремний","7d8799",2.33,.4,{cond:1});
+ solid("mica","Слюда","b5a9a2",2.8,.03);solid("wool","Шерсть","b9a79a",.35,.02,{burn:250});
+ solid("cotton","Хлопок","e4ded0",.3,.02,{burn:240});
+ solid("mercurys","Твердая ртуть","afbdd0",14,.4,{temp:-50,melt:-39,to:"mercury",cond:1});
+ solid("alcoholice","Твердый спирт","9ca9cd",.9,.08,{temp:-125,melt:-114,to:"alcohol"});
+ solid("nitrogens","Твердый азот","a2d4eb",1,.07,{temp:-215,melt:-210,to:"nitrogenl"});
+ solid("oxygens","Твердый кислород","7c9ee9",1.4,.1,{temp:-225,melt:-219,to:"oxygenl"});
+ solid("resins","Твердая смола","a06d42",1.2,.05,{melt:35,to:"resin",burn:300});
+ solid("coolantice","Замерзший теплоноситель","7cd1c8",1.1,.15,{temp:-45,melt:-35,to:"coolant"});
+ bio("seed","Семена","b5a35b",1,{seed:1,burn:230});
+ bio("plant","Растение","5aab58",4,{plant:1,burn:170});
+ bio("grass","Трава","83b745",4,{plant:1,burn:150});
+ bio("leaf","Лист","78a75b",1,{burn:160});
+ bio("moss","Мох","6b8c49",4,{plant:1,burn:180});
+ bio("algae","Водоросли","45a776",2,{plant:1,burn:180,vis:2});
+ bio("root","Корень","956d45",4,{burn:220});
+ bio("fungus","Грибница","b5a9a1",4,{fungus:1,burn:180});
+ bio("bacteria","Бактерии","8fae58",2,{fungus:1,vis:3,burn:90});
+ bio("spore","Споры","bcaa8f",1,{seed:1,burn:130});
+ electric("wire","Провод","a18b63",{cond:1});
+ electric("battery","Источник тока","4db5a8",{cond:1,source:1});
+ electric("lamp","Лампа","7b7658",{cond:1,lamp:1});
+ electric("heater","Нагреватель","a45a45",{cond:1,heat:1});
+ electric("cooler","Охладитель","4c7baf",{cond:1,cool:1});
+ electric("switch","Переключатель","888da0",{cond:1,switch:1});
+ electric("resistor","Резистор","a98a75",{cond:.3,heat:.25});
+ electric("thermo","Термодатчик","a6b0b9",{cond:1,sense:1});
+ electric("diode","Диод →","bf8d6a",{cond:1,diode:1});
+ electric("capacitor","Конденсатор","8278b7",{cond:1,storage:1});
+ electric("ground","Заземление","5c6e7c",{cond:1,ground:1});
+ electric("ledr","Красный LED","b64b54",{cond:1,lamp:1,light:0xff384b});
+ electric("ledg","Зеленый LED","4ba87b",{cond:1,lamp:1,light:0x42ff9b});
+ electric("ledb","Синий LED","4b79b6",{cond:1,lamp:1,light:0x438cff});
+ electric("pressureSensor","Датчик давления","8992b4",{cond:1,psense:1});
+ energy("fire","Огонь","ff9c36",{temp:850,life:30});
+ energy("plasma","Плазма","cf7dff",{temp:4000,life:25});
+ energy("spark","Искра","fff19b",{temp:1000,life:9});
+ tech("wall","Неразрушимая стена","354454",{indestruct:1});
+ tech("insulator","Теплоизоляция","62647a",{k:0});
+ tech("drain","Поглотитель","472f4a",{drain:1});
+ tech("watergen","Источник воды","417dc7",{emit:"water"});
+ tech("sandgen","Источник песка","c3a366",{emit:"sand"});
+ tech("gasgen","Источник газа","a2a2b3",{emit:"steam"});
+ tech("firegen","Источник огня","da714a",{emit:"fire"});
+ tech("fan","Вентилятор →","628c95",{fan:1});
+ tech("magnet","Магнит","b54d69",{magnet:1});
+ tech("filter","Фильтр жидкости","526f89",{filter:1});
+ tech("replicator","Копировщик","8f6fa8",{copy:1});
+ tech("pump","Насос ↑","558b9a",{pump:1});
+ tech("conveyor","Конвейер →","8b8e63",{conveyor:1});
+ tech("radiator","Радиатор","b6a49a",{k:.9,radiator:1});
+ return a;
+}
+function createEngine(W,H,M,random=Math.random){
+ const N=W*H, by=Object.fromEntries(M.map(m=>[m.key,m.id])), id=new Uint16Array(N), temp=new Float32Array(N).fill(20), charge=new Float32Array(N), nextCharge=new Float32Array(N), age=new Uint16Array(N), stamp=new Uint32Array(N), shade=new Uint8Array(N), active=new Uint8Array(N);
+ const K=4,PW=Math.ceil(W/K),PH=Math.ceil(H/K),PN=PW*PH, pressure=new Float32Array(PN),p2=new Float32Array(PN),vx=new Float32Array(PN),vy=new Float32Array(PN);
+ let frame=0,gravity=1,ambient=20,air=true,heat=true,elec=true;
+ const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
+ const inb=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
+ const cell=(x,y)=>x+y*W;
+ const pc=(x,y)=>(x>>2)+(y>>2)*PW;
+ function put(i,m,t){if(i<0||i>=N)return;id[i]=m;temp[i]=t===undefined?(M[m].temp??ambient):t;charge[i]=0;age[i]=M[m].life??0;shade[i]=Math.floor(random()*23);stamp[i]=frame;active[i]=0;}
+ function trans(i,m,delta=0){const t=temp[i];put(i,typeof m==="string"?by[m]:m,t+delta);}
+ function swap(i,j){let v=id[i];id[i]=id[j];id[j]=v;v=temp[i];temp[i]=temp[j];temp[j]=v;v=charge[i];charge[i]=charge[j];charge[j]=v;v=age[i];age[i]=age[j];age[j]=v;v=shade[i];shade[i]=shade[j];shade[j]=v;v=active[i];active[i]=active[j];active[j]=v;stamp[i]=stamp[j]=frame;}
+ function move(i,x,y){if(!inb(x,y))return false;const j=cell(x,y);if(stamp[j]===frame)return false;const m=M[id[i]], b=M[id[j]];if(!id[j]||(b.s!==4&&m.s!==3&&b.d+.025<m.d&&y>Math.floor(i/W))||(m.s===3&&b.s===3&&b.d>m.d+.025&&y<Math.floor(i/W))){swap(i,j);return true;}return false;}
+ function neighbors(i,x,y,fn){if(x>0)fn(i-1);if(x<W-1)fn(i+1);if(y>0)fn(i-W);if(y<H-1)fn(i+W);}
+ function field(){
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=x+y*PW,l=x?pressure[i-1]:pressure[i],r=x<PW-1?pressure[i+1]:pressure[i],u=y?pressure[i-PW]:pressure[i],d=y<PH-1?pressure[i+PW]:pressure[i];vx[i]=clamp(vx[i]*.78+(l-r)*.18,-4,4);vy[i]=clamp(vy[i]*.78+(u-d)*.18,-4,4);p2[i]=clamp((pressure[i]*.58+(l+r+u+d)*.105)*.985,-12,12);}
+  pressure.set(p2);
+ }
+ function thermal(i,j){const a=M[id[i]],b=M[id[j]];if(!id[i]||!id[j])return;const c1=a.cap,c2=b.cap,q=(temp[j]-temp[i])*Math.min(a.k,b.k)*.18;temp[i]+=q/c1;temp[j]-=q/c2;}
+ function step(){
+ frame++; if(air)field();
+ if(heat)for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=cell(x,y);if(!id[i])continue;if(x+1<W)thermal(i,i+1);if(y+1<H)thermal(i,i+W);if(x===0||x===W-1||y===0||y===H-1||!id[i-1]||!id[i+1]||!id[i-W]||!id[i+W])temp[i]+=(ambient-temp[i])*.0008;}
+ if(elec){for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=cell(x,y),m=M[id[i]];let q=0;if(m.cond&&!m.ground&&(!m.switch||active[i])){if(m.source||(m.sense&&temp[i]>80)||(m.psense&&pressure[pc(x,y)]>1))q=1;else{let mx=0;neighbors(i,x,y,j=>{let b=M[id[j]];if(b.cond&&(!b.switch||active[j])&&!b.ground&&(!m.diode||j===i-1)&&(!b.diode||j===i-1))mx=Math.max(mx,charge[j]);});q=Math.max(charge[i]*(m.storage?.985:.68),mx*(.78+.18*m.cond));}}nextCharge[i]=q;}charge.set(nextCharge);}
+ for(let y=H-1;y>=0;y--){const rev=(frame+y)&1;for(let xx=0;xx<W;xx++){let x=rev?W-1-xx:xx,i=cell(x,y);if(!id[i]||stamp[i]===frame)continue;let m=M[id[i]],t=temp[i],q=charge[i],p=pc(x,y),r=random(),side=r<.5?-1:1;
+ if(m.heat&&q>.1)temp[i]+=m.heat*q*12;if(m.cool&&q>.1)temp[i]-=q*10;if(m.radiator)temp[i]+=(ambient-temp[i])*.016;
+ if(m.melt!==undefined&&t>=m.melt){trans(i,m.to,-Math.min(15,Math.abs(m.melt)*.015));continue;}
+ if(m.freeze!==undefined&&t<=m.freeze){trans(i,m.frozen,Math.min(8,Math.abs(m.freeze)*.015));continue;}
+ if(m.boil!==undefined&&t>=m.boil+pressure[p]*2){trans(i,m.vapor,-3);if(air)pressure[p]+= .14;continue;}
+ if(m.condense!==undefined&&t<=m.condense+pressure[p]*2){trans(i,m.liquid,2);continue;}
+ if(m.life){if(age[i]>0)age[i]--;if(!age[i]){if(m.key==="fire"&&r<.4)put(i,by.smoke,t*.4);else put(i,0);continue;}}
+ let wet=-1,hot=false,oxygen=false,food=-1;
+ if(m.burn||m.dissolve||m.acid||m.base||m.seed||m.plant||m.fungus||m.drain||m.copy||m.magnet||m.filter||m.key==="fire"||m.key==="spark"||m.key==="iron"||m.key==="soil"||m.oxid){
+ neighbors(i,x,y,j=>{let b=M[id[j]];
+ if(b.key==="water"||b.key==="brine")wet=j;
+ if(!id[j]||b.oxid)oxygen=true;
+ if(b.key==="fire"||b.key==="plasma"||b.key==="spark")hot=true;
+ if(b.key==="soil"||b.key==="wood"||b.key==="plant")food=j;
+ if(m.drain&&id[j]&&!b.indestruct&&!b.drain)put(j,0);
+ if(m.acid&&b.base&&random()<.1){trans(j,"brine");trans(i,"brine");}
+ if(m.acid&&b.corrode&&random()<.018){put(j,0);if(random()<.18)trans(i,"brine");}
+ if(m.key==="fire"){if(id[j])temp[j]+=Math.max(0,Math.min(22,(t-temp[j])*.06));if(b.oxid&&random()<.06)put(j,0);}
+ if(m.key==="spark"&&b.cond)charge[j]=1;
+ if(m.copy&&id[j]&&b.s!==4&&inb(x,y+1)&&!id[i+W]&&random()<.08)put(i+W,id[j],temp[j]);
+ });
+ }
+ if(id[i]!==m.id)continue;
+ if(m.dissolve&&wet>=0&&r<.06){trans(wet,m.dissolve);put(i,0);continue;}
+ if(m.key==="soil"&&wet>=0&&r<.01){trans(i,"mud");put(wet,0);continue;}
+ if(m.key==="iron"&&wet>=0&&r<.0002){trans(i,"rust");continue;}
+ if(m.burn!==undefined&&(t>=m.burn||hot&&r<.12)&&oxygen){trans(i,"fire",Math.max(0,720-t));if(air)pressure[p]+=.35;continue;}
+ if(m.key==="fire"&&wet>=0&&r<.15){temp[wet]+=8;put(i,by.smoke,100);continue;}
+ if(m.seed&&wet>=0&&food>=0&&t>5&&t<45&&r<.02){trans(i,"plant");continue;}
+ if((m.plant||m.fungus)&&wet>=0&&t>4&&t<42&&r<.003){let j=y>0?i-W:-1;if(j>=0&&!id[j]){put(j,m.id);put(wet,0);}}
+ if(m.emit&&r<.22&&y+1<H&&!id[i+W])put(i+W,by[m.emit]);
+ if(m.fan&&air){vx[p]=clamp(vx[p]+.65,-4,4);pressure[p]=clamp(pressure[p]+.025,-12,12);}
+ if(m.magnet&&r<.3){for(let d=2;d<=4;d++)for(let s of [-1,1])if(inb(x+s*d,y)&&inb(x+s*(d-1),y)){let j=i+s*d,k=i+s*(d-1);if(M[id[j]].mag&&M[id[j]].s===1&&!id[k])swap(j,k);}}
+ if(m.filter&&y>0&&y+1<H&&M[id[i-W]].s===2&&!id[i+W])swap(i-W,i+W);
+ if(m.pump&&y>0&&y+1<H&&M[id[i+W]].s===2&&!id[i-W])swap(i+W,i-W);
+ if(m.conveyor&&y>0&&x+1<W&&M[id[i-W]].s!==4&&id[i-W]&&!id[i-W+1])swap(i-W,i-W+1);
+ if(m.s===4)continue; if(m.vis&&r>1/m.vis)continue;
+ if(m.s===3){let drift=air?Math.sign(vx[p]):0;if(drift&&Math.abs(vx[p])>.5&&move(i,x+drift,y))continue;let dy=gravity===0?0:gravity>0?-1:1;if(move(i,x,y+dy)||move(i,x+side,y+dy)||move(i,x-side,y+dy)||move(i,x+side,y))continue;}
+ else {let dy=gravity===0?0:gravity>0?1:-1; if(dy&&(move(i,x,y+dy)||move(i,x+side,y+dy)||move(i,x-side,y+dy)))continue;if(m.s===2||!dy){if(move(i,x+side,y)||move(i,x-side,y))continue;}}
+ }}
+ }
+ function clear(){id.fill(0);temp.fill(ambient);charge.fill(0);age.fill(0);active.fill(0);stamp.fill(0);pressure.fill(0);vx.fill(0);vy.fill(0);}
+ function brush(x,y,r,tool,mat,replace=false){for(let yy=Math.max(0,y-r);yy<=Math.min(H-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(W-1,x+r);xx++){if((xx-x)**2+(yy-y)**2>r*r)continue;let i=cell(xx,yy),m=M[id[i]],p=pc(xx,yy);if(tool==="erase")put(i,0);else if(tool==="heat"&&id[i])temp[i]=clamp(temp[i]+35,-270,6000);else if(tool==="cool"&&id[i])temp[i]=clamp(temp[i]-35,-270,6000);else if(tool==="pressure")pressure[p]=clamp(pressure[p]+.12,-12,12);else if(tool==="vacuum")pressure[p]=clamp(pressure[p]-.12,-12,12);else if(tool==="wind")vx[p]=clamp(vx[p]+.12,-4,4);else if(tool==="spark"&&m.cond)charge[i]=1;else if(tool==="paint"&&(replace||!id[i]))put(i,mat);}}
+ return {W,H,N,M,by,id,temp,charge,age,shade,active,pressure,vx,vy,PW,PH,put,step,brush,clear,pc,cell,settings(o){if(o.gravity!==undefined)gravity=o.gravity;if(o.ambient!==undefined)ambient=o.ambient;if(o.air!==undefined)air=o.air;if(o.heat!==undefined)heat=o.heat;if(o.elec!==undefined)elec=o.elec;}};
+}
+const $=s=>document.getElementById(s),M=catalogue(),categories=[...new Set(M.slice(1).map(m=>m.g))],by=Object.fromEntries(M.map(m=>[m.key,m.id]));
+let E=createEngine(360,240,M), selected=by.sand,cat="Сыпучие",tool="paint",radius=4,paused=false,speed=1,mode=0,zoom=1,panX=0,panY=0,last=null,start=null,undo=[],pointers=new Map(),gesture=null,drawPointer=null,preview=null,toastTimer,frames=0,fps=0,lastFPS=performance.now(),ticks=0;
+const screen=$("screen"),ctx=screen.getContext("2d",{alpha:false}),raw=document.createElement("canvas"),light=document.createElement("canvas"),rc=raw.getContext("2d"),lc=light.getContext("2d");
+let pixels,lights;function buffers(){raw.width=light.width=E.W;raw.height=light.height=E.H;pixels=rc.createImageData(E.W,E.H);lights=lc.createImageData(E.W,E.H);}
+buffers();
+function toast(s){$("toast").textContent=s;$("toast").style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.opacity=0,1700);}
+function materialInfo(){let m=M[selected];$("selection").textContent=m.n+" · ρ "+m.d+" · "+(m.temp??20)+" °C"+(m.cond?" · проводник":"");}
+function palette(){let q=$("search").value.trim().toLowerCase();$("categories").replaceChildren(...categories.map(g=>{let b=document.createElement("button");b.textContent=g;b.className=g===cat?"on":"";b.onclick=()=>{cat=g;$("search").value="";palette();};return b;}));$("materials").replaceChildren(...M.filter(m=>m.id&&(q?m.n.toLowerCase().includes(q)||m.key.includes(q):m.g===cat)).map(m=>{let b=document.createElement("button"),i=document.createElement("i");i.style.background="#"+m.c.toString(16).padStart(6,"0");b.append(i,document.createTextNode(m.n));b.className=m.id===selected?"on":"";b.onclick=()=>{selected=m.id;if(!["paint","line","rect"].includes(tool))setTool("paint");palette();};return b;}));materialInfo();}
+$("search").oninput=palette;palette();
+function setTool(t){tool=t;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===t));$("probe").style.display=t==="inspect"?"block":"none";}
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function settings(){E.settings({gravity:+$("gravity").value,ambient:Math.max(-250,Math.min(1000,+$("ambient").value||0)),air:$("airEnabled").checked,heat:$("heatEnabled").checked,elec:$("elecEnabled").checked});speed=+$("speed").value;}
+["gravity","ambient","airEnabled","heatEnabled","elecEnabled","speed"].forEach(x=>$(x).onchange=settings);
+$("radius").oninput=e=>{radius=+e.target.value;$("rad").textContent=radius;};$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"▶":"Ⅱ";$("pause").classList.toggle("on",paused);};$("single").onclick=()=>{if(!paused)$("pause").click();E.step();};$("palette").onclick=()=>document.body.classList.toggle("hide");$("menu").onclick=()=>$("settings").showModal();$("close").onclick=()=>$("settings").close();
+const views=["обычный","температура","давление","электричество","плотность"];$("view").onclick=()=>{mode=(mode+1)%views.length;$("view").textContent="Вид: "+views[mode];};$("zoomreset").onclick=()=>{zoom=1;panX=panY=0;};
+function snapshot(){return {version:1,w:E.W,h:E.H,keys:M.map(m=>m.key),id:Array.from(E.id),t:Array.from(E.temp),q:Array.from(E.charge),age:Array.from(E.age),active:Array.from(E.active),pressure:Array.from(E.pressure),vx:Array.from(E.vx),vy:Array.from(E.vy)};}
+function history(){undo.push(snapshot());if(undo.length>5)undo.shift();}
+function restore(s){if(!s||s.version!==1||!Number.isInteger(s.w)||!Number.isInteger(s.h)||s.w<32||s.h<32||s.w*s.h>256000||!Array.isArray(s.keys)||!Array.isArray(s.id)||s.id.length!==s.w*s.h||!Array.isArray(s.t)||s.t.length!==s.id.length)throw Error("Некорректный формат");let e=createEngine(s.w,s.h,M);for(let i=0;i<e.N;i++){let key=s.keys[s.id[i]],m=by[key]??0,t=Number.isFinite(s.t[i])?Math.max(-270,Math.min(6000,s.t[i])):20;e.put(i,m,t);e.charge[i]=Math.max(0,Math.min(1,Number(s.q?.[i])||0));e.age[i]=Math.max(0,Math.min(65535,Number(s.age?.[i])||0));e.active[i]=s.active?.[i]?1:0;}for(let j=0;j<e.pressure.length;j++){e.pressure[j]=Math.max(-12,Math.min(12,Number(s.pressure?.[j])||0));e.vx[j]=Math.max(-4,Math.min(4,Number(s.vx?.[j])||0));e.vy[j]=Math.max(-4,Math.min(4,Number(s.vy?.[j])||0));}E=e;buffers();settings();zoom=1;panX=panY=0;}
+$("undo").onclick=()=>{if(undo.length){restore(undo.pop());toast("Отменено");}};
+$("save").onclick=()=>{try{localStorage.setItem("matterlab.world",JSON.stringify(snapshot()));toast("Мир сохранен");}catch{toast("Не хватает места для сохранения");}};
+$("load").onclick=()=>{try{let s=localStorage.getItem("matterlab.world");if(!s)return toast("Нет сохранения");history();restore(JSON.parse(s));$("settings").close();toast("Мир восстановлен");}catch{toast("Ошибка сохранения");}};
+$("export").onclick=()=>{let data=JSON.stringify(snapshot());if(window.AndroidBridge){window.AndroidBridge.exportWorld(data);return;}let url=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="matter-lab.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+$("import").onclick=()=>$("file").click();$("file").onchange=async()=>{try{let f=$("file").files[0];if(!f)return;if(f.size>20e6)throw Error();history();restore(JSON.parse(await f.text()));$("settings").close();toast("Импортировано");}catch{toast("Ошибка импорта");}finally{$("file").value="";}};
+$("clear").onclick=()=>{history();E.clear();$("settings").close();};$("resize").onclick=()=>{history();let [w,h]=$("size").value.split(",").map(Number);E=createEngine(w,h,M);buffers();settings();zoom=1;panX=panY=0;$("settings").close();};
+function box(x1,y1,x2,y2,k,t){for(let y=Math.max(0,Math.round(y1*E.H));y<Math.min(E.H,Math.round(y2*E.H));y++)for(let x=Math.max(0,Math.round(x1*E.W));x<Math.min(E.W,Math.round(x2*E.W));x++)E.put(E.cell(x,y),by[k],t);}
+function preset(p){E.clear();box(0,.92,1,1,"wall");if(p==="lab"){box(.08,.2,.1,.85,"glass");box(.35,.2,.37,.85,"glass");box(.08,.85,.37,.88,"glass");box(.1,.43,.35,.85,"water");box(.53,.69,.8,.85,"lava");box(.5,.85,.83,.88,"stone");box(.54,.44,.79,.51,"ice");box(.53,.51,.8,.54,"iron");box(.12,.15,.3,.2,"sand");}else if(p==="circuit"){box(.1,.35,.16,.41,"battery");box(.16,.37,.43,.39,"wire");box(.43,.35,.48,.41,"switch");box(.48,.37,.72,.39,"wire");box(.72,.34,.8,.42,"lamp");box(.24,.38,.26,.65,"wire");box(.2,.65,.3,.71,"heater");box(.17,.71,.33,.79,"ice");}else if(p==="layers"){box(.12,.15,.14,.84,"glass");box(.86,.15,.88,.84,"glass");box(.12,.84,.88,.87,"glass");box(.16,.65,.84,.83,"oil");box(.16,.48,.84,.62,"water");box(.16,.28,.84,.43,"mercury");}else if(p==="life"){box(.12,.67,.88,.84,"soil");box(.2,.63,.4,.67,"seed");box(.5,.6,.8,.67,"water");box(.12,.84,.88,.87,"stone");box(.2,.48,.3,.54,"plant");}else{for(let y=Math.floor(E.H*.35);y<E.H*.92;y++){let d=(y/E.H-.35)*.6;box(.5-d,y/E.H,.5+d,(y+1)/E.H,"basalt");}box(.47,.35,.53,.88,"lava");box(.35,.78,.65,.88,"lava");} }
+$("loadpreset").onclick=()=>{history();preset($("preset").value);$("settings").close();};
+function viewport(){let w=screen.clientWidth,h=screen.clientHeight,base=Math.min(w/E.W,h/E.H),s=base*zoom;return {w,h,s,x:(w-E.W*s)/2+panX,y:(h-E.H*s)/2+panY};}
+function coords(p){let v=viewport(),r=screen.getBoundingClientRect();return {x:Math.floor((p.clientX-r.left-v.x)/v.s),y:Math.floor((p.clientY-r.top-v.y)/v.s)};}
+function valid(p){return p.x>=0&&p.x<E.W&&p.y>=0&&p.y<E.H;}
+function line(a,b,t){let dx=b.x-a.x,dy=b.y-a.y,n=Math.max(1,Math.min(2000,Math.max(Math.abs(dx),Math.abs(dy))));for(let j=0;j<=n;j++)E.brush(Math.round(a.x+dx*j/n),Math.round(a.y+dy*j/n),radius,t,selected,$("replace").checked);}
+function probe(p){if(!valid(p))return;let i=E.cell(p.x,p.y),m=M[E.id[i]];$("probe").textContent=m.n+"  ["+p.x+", "+p.y+"]\n"+E.temp[i].toFixed(1)+" °C  ·  P "+E.pressure[E.pc(p.x,p.y)].toFixed(2)+"\nЗаряд "+E.charge[i].toFixed(2)+"  ·  ρ "+m.d;}
+function act(p){if(!valid(p))return;if(tool==="inspect"){probe(p);return;}if(tool==="toggle"){let i=E.cell(p.x,p.y);if(M[E.id[i]].switch){E.active[i]^=1;toast(E.active[i]?"Включено":"Выключено");}return;}E.brush(p.x,p.y,radius,tool,selected,$("replace").checked);}
+function pinchInfo(){let [a,b]=[...pointers.values()];return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};}
+screen.onpointerdown=e=>{e.preventDefault();screen.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);if(pointers.size===2){gesture={...pinchInfo(),z:zoom,px:panX,py:panY};drawPointer=null;start=last=preview=null;return;}if(pointers.size>1)return;drawPointer=e.pointerId;let p=coords(e);start=last=p;if(tool==="pan"){gesture={x:e.clientX,y:e.clientY,px:panX,py:panY};return;}if(tool!=="inspect")history();if(tool==="line"||tool==="rect"){preview=p;return;}act(p);};
+screen.onpointermove=e=>{if(!pointers.has(e.pointerId)){if(tool==="inspect")probe(coords(e));return;}pointers.set(e.pointerId,e);if(pointers.size>=2&&gesture){let p=pinchInfo();zoom=Math.max(1,Math.min(12,gesture.z*p.d/gesture.d));panX=gesture.px+p.x-gesture.x;panY=gesture.py+p.y-gesture.y;return;}if(e.pointerId!==drawPointer)return;if(tool==="pan"&&gesture){panX=gesture.px+e.clientX-gesture.x;panY=gesture.py+e.clientY-gesture.y;return;}let p=coords(e);if(tool==="line"||tool==="rect"){preview=p;return;}if(tool==="inspect"){probe(p);return;}if(tool!=="toggle"&&last)line(last,p,tool);last=p;};
+function finish(e){if(e.pointerId===drawPointer&&start&&preview){if(tool==="line")line(start,preview,"paint");if(tool==="rect"){let a=start,b=preview;line(a,{x:b.x,y:a.y},"paint");line({x:b.x,y:a.y},b,"paint");line(b,{x:a.x,y:b.y},"paint");line({x:a.x,y:b.y},a,"paint");}}pointers.delete(e.pointerId);if(!pointers.size){gesture=null;drawPointer=null;last=start=preview=null;}}
+screen.onpointerup=finish;screen.onpointercancel=e=>{pointers.delete(e.pointerId);gesture=null;drawPointer=null;last=start=preview=null;};screen.onwheel=e=>{e.preventDefault();zoom=Math.max(1,Math.min(12,zoom*Math.exp(-e.deltaY*.002)));};
+function heatColor(t){let z=Math.max(0,Math.min(1,(t+100)/1000));return [Math.min(255,z*510),Math.max(0,255*(1-Math.abs(z-.55)*2.1)),Math.max(0,255*(1-z*2))];}
+function render(){const p=pixels.data,l=lights.data;let count=0;for(let i=0;i<E.N;i++){let m=M[E.id[i]],t=E.temp[i],q=E.charge[i],j=i*4,red=m.c>>16,green=(m.c>>8)&255,blue=m.c&255,brightness=0;if(m.id){count++;let sh=E.shade[i]-11;red+=sh;green+=sh;blue+=sh;if(m.s===3&&!m.glow){red*=.68;green*=.68;blue*=.68;}if(m.key==="fire"){red=255;green=90+E.shade[i]*5;blue=30+E.shade[i];}if(t>550&&m.s!==3){let z=Math.min(1,(t-550)/1000);red=red*(1-z)+255*z;green=green*(1-z)+130*z;blue=blue*(1-z)+48*z;brightness=Math.max(brightness,z);}if(m.lamp&&q>.15){let c=m.light??0xffe6a0;red=c>>16;green=(c>>8)&255;blue=c&255;brightness=q;}if(m.switch&&E.active[i]){red=70;green=200;blue=145;}if(m.glow)brightness=Math.max(brightness,m.glow*(m.life?Math.min(1,E.age[i]/10):1));if(q>.3&&!m.lamp){red+=q*35;green+=q*40;blue+=q*20;}}
+ if(mode===1&&m.id)[red,green,blue]=heatColor(t);if(mode===2){let z=E.pressure[E.pc(i%E.W,(i/E.W)|0)];red=20+Math.max(0,z)*19;green=27+Math.abs(z)*5;blue=35+Math.max(0,-z)*19;if(m.s===4){red+=30;green+=30;blue+=30;}}if(mode===3){red=15+q*240;green=24+q*205;blue=34+q*100;}if(mode===4&&m.id){red=green=blue=Math.min(255,35+m.d*26);}p[j]=red;p[j+1]=green;p[j+2]=blue;p[j+3]=255;l[j]=red;l[j+1]=green;l[j+2]=blue;l[j+3]=mode===0?Math.round(Math.min(1,brightness)*220):0;}
+ rc.putImageData(pixels,0,0);lc.putImageData(lights,0,0);let v=viewport(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(v.w*d)),h=Math.max(1,Math.round(v.h*d));if(screen.width!==w||screen.height!==h){screen.width=w;screen.height=h;}ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle="#0b1017";ctx.fillRect(0,0,v.w,v.h);ctx.imageSmoothingEnabled=false;ctx.drawImage(raw,v.x,v.y,E.W*v.s,E.H*v.s);if(mode===0&&$("glowEnabled").checked){ctx.save();ctx.globalCompositeOperation="screen";ctx.globalAlpha=.78;ctx.filter="blur("+Math.max(2,v.s*2.7)+"px)";ctx.drawImage(light,v.x,v.y,E.W*v.s,E.H*v.s);ctx.filter="none";ctx.globalAlpha=.4;ctx.drawImage(light,v.x,v.y,E.W*v.s,E.H*v.s);ctx.restore();}ctx.strokeStyle="#344454";ctx.strokeRect(v.x,v.y,E.W*v.s,E.H*v.s);if(start&&preview){ctx.strokeStyle="#b9f5e1";ctx.lineWidth=1.5;ctx.beginPath();let x=v.x+(start.x+.5)*v.s,y=v.y+(start.y+.5)*v.s,xx=v.x+(preview.x+.5)*v.s,yy=v.y+(preview.y+.5)*v.s;if(tool==="rect")ctx.rect(x,y,xx-x,yy-y);else{ctx.moveTo(x,y);ctx.lineTo(xx,yy);}ctx.stroke();}return count;}
+let lastTime=performance.now(),acc=0;function loop(now){acc=Math.min(100,acc+now-lastTime);lastTime=now;if(!paused){let n=0;while(acc>=1000/30&&n<3){for(let j=0;j<speed;j++)E.step();ticks+=speed;acc-=1000/30;n++;}}else acc=0;let count=render();frames++;if(now-lastFPS>750){fps=Math.round(frames*1000/(now-lastFPS));$("stats").textContent=fps+" FPS · "+count.toLocaleString("ru-RU")+" ч.";frames=0;lastFPS=now;}requestAnimationFrame(loop);}document.addEventListener("keydown",e=>{if(e.target.matches("input,select"))return;if(e.code==="Space"){e.preventDefault();$("pause").click();}if(e.key==="Escape"&&$("settings").open)$("settings").close();if(e.ctrlKey&&e.key==="z"){e.preventDefault();$("undo").click();}});preset("lab");requestAnimationFrame(loop);
+</script></body></html>
