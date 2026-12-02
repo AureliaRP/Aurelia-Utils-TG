@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../app/src/main/assets/index.html'),'utf8');
+const source=html.split('<script>')[1].split('const $=s=>')[0];
+const context=vm.createContext({});vm.runInContext(source+'\nthis.catalogue=catalogue;this.createEngine=createEngine;',context);
+const M=context.catalogue(),e=context.createEngine(32,32,M,()=>.4),b=e.by,i=e.cell;
+assert.equal(new Set(M.map(x=>x.key)).size,M.length);
+for(const m of M)for(const k of ['to','frozen','vapor','liquid','emit','dissolve'])if(m[k])assert.notEqual(b[m[k]],undefined,m.key+' '+k);
+e.put(i(16,3),b.sand);for(let n=0;n<45;n++)e.step();assert.equal(e.id[i(16,31)],b.sand);
+e.clear();e.put(i(15,15),b.ice,20);e.step();assert(e.id.includes(b.water));
+e.clear();e.put(i(15,15),b.battery);e.put(i(16,15),b.wire);e.put(i(17,15),b.lamp);for(let n=0;n<8;n++)e.step();assert(e.charge[i(17,15)]>.5);
+e.clear();e.put(i(10,10),b.iron,100);e.put(i(11,10),b.iron,20);e.step();assert(e.temp[i(10,10)]<100&&e.temp[i(11,10)]>20);
+e.clear();for(let x=0;x<32;x++)e.put(i(x,31),b.wall);for(let x=3;x<29;x++)e.put(i(x,2),b.water);const n=e.id.filter(v=>v===b.water).length;for(let t=0;t<100;t++)e.step();assert.equal(e.id.filter(v=>v===b.water).length,n);
+console.log('Engine checks passed. Materials:',M.length-1);
